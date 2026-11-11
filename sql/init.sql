@@ -495,10 +495,18 @@ CREATE TABLE Surcharges_to_tickets_bonds (
         REFERENCES Surcharges(id) ON DELETE RESTRICT ON UPDATE RESTRICT
 ) ENGINE = InnoDB;
 
--- --------------------------------------------------------------------
--- Готово: 28 таблиць.
--- Бажані довідникові записи (статуси, дні тижня, типи) додаються окремим seed.sql.
--- Перевірка складу схеми після створення:
--- SELECT TABLE_NAME FROM information_schema.TABLES
--- WHERE TABLE_SCHEMA = 'museum_is' ORDER BY TABLE_NAME;
--- --------------------------------------------------------------------
+CREATE OR REPLACE VIEW Exhibits_view AS
+SELECT
+    e.*,
+    l.title AS current_location_title,
+    CONCAT_WS(' ', w.surname, w.name, w.fathers_name)
+        AS responsible_name,
+    pm.title AS preservation_method_title
+FROM Exhibits AS e
+JOIN Locations AS l
+    ON l.id = e.current_location
+JOIN Workers AS w
+    ON w.id = e.responsible_id
+LEFT JOIN Preservation_methods AS pm
+    ON pm.id = e.preservation_method_id;
+

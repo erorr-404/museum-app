@@ -3,6 +3,7 @@
 
   <div class="sidebar-brand">
     <a href="/" class="brand-link">
+      <i class="nav-icon bi bi-bank"></i>
       <span class="brand-text fw-light">
         MuseumIS
       </span>
@@ -16,7 +17,7 @@
         role="menu">
 
         <li class="nav-item">
-          <a href="/" class="nav-link active">
+          <a href="/" class="nav-link">
             <i class="nav-icon bi bi-speedometer2"></i>
             <p>Головна</p>
           </a>
@@ -50,12 +51,12 @@
           </a>
         </li>
 
-        <li class="nav-item">
+        <!-- <li class="nav-item">
           <a href="/restorations.php" class="nav-link">
             <i class="nav-icon bi bi-tools"></i>
             <p>Реставрації</p>
           </a>
-        </li>
+        </li> -->
 
         <li class="nav-item">
           <a href="/settings.php" class="nav-link">

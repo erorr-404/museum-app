@@ -1,7 +1,9 @@
 <?php
 
+use App\Core\Database;
+
 try {
-  $pdo = getConnection();
+  $pdo = Database::connect();
 
   $stmt = $pdo->query("SELECT VERSION() AS version");
   $result = $stmt->fetch();
