@@ -1,8 +1,10 @@
 import os
+from collections.abc import AsyncIterator
 from dataclasses import dataclass
 
 from sqlalchemy import URL, create_engine, text
 from sqlalchemy.orm import sessionmaker
+from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
 
 
 @dataclass
@@ -39,20 +41,20 @@ def get_credentials() -> DBCredentials:
 
 def construct_url(creds: DBCredentials) -> URL:
     url = URL.create(
-        drivername="mysql_pymysql",
+        drivername="mysql+asyncmy",
         username=creds.username,
         password=creds.password,
         host=creds.host,
         port=creds.port,
         database=creds.db_name,
-        query={"charset": "utf8mb"},
+        query={"charset": "utf8mb4"},
     )
 
     return url
 
 
 def get_engine(creds: DBCredentials):
-    engine = create_engine(
+    engine = create_async_engine(
         construct_url(creds),
         echo=True,
         pool_pre_ping=True,
@@ -62,10 +64,12 @@ def get_engine(creds: DBCredentials):
 
 
 engine = get_engine(get_credentials())
-SessionLocal = sessionmaker(bind=engine)
+
+AsyncSessionLocal = async_sessionmaker(
+    bind=engine, class_=AsyncSession, expire_on_commit=False
+)
 
 
-if __name__ == "__main__":
-    with engine.connect() as con:
-        row = con.execute(text("SELECT VERSION(), DATABASE()")).one()
-        print(row)
+async def get_db() -> AsyncIterator[AsyncSession]:
+    async with AsyncSessionLocal() as session:
+        yield session

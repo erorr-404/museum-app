@@ -1,3 +1,7 @@
+
+CREATE DATABASE IF NOT EXISTS `museum_is`;
+USE `museum_is`;
+
 -- MuseumIS — Percona Server for MySQL 8.4.
 -- Execute in the database selected by MYSQL_DATABASE in Docker Compose,
 -- or select the target database in the SQL client before running this file.
@@ -74,6 +78,19 @@ CREATE TABLE `Accounts` (
         AND `can_manage_files` IN (0, 1)
     )
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci;
+
+CREATE TABLE `Sessions` (
+    `token_hash` BINARY(32) NOT NULL,
+    `account_id` INT UNSIGNED NOT NULL,
+    `expires_at` DATETIME(6) NOT NULL,
+
+    PRIMARY KEY (`token_hash`),
+    KEY `ix_sessions_expiry` (`expires_at`),
+
+    CONSTRAINT `fk_sessions_account`
+        FOREIGN KEY (`account_id`) REFERENCES `Accounts` (`id`)
+        ON DELETE CASCADE
+) ENGINE = InnoDB;
 
 CREATE TABLE `Halls` (
     `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
