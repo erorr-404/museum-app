@@ -1,6 +1,3 @@
-
-    
-  
 -- MuseumIS — Percona Server for MySQL 8.4.
 -- Execute in the database selected by MYSQL_DATABASE in Docker Compose,
 -- or select the target database in the SQL client before running this file.
@@ -41,6 +38,41 @@ CREATE TABLE `Workers` (
         REFERENCES `Files` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
     CONSTRAINT `fk_workers_position` FOREIGN KEY (`position_id`)
         REFERENCES `Positions` (`id`) ON DELETE SET NULL
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci;
+
+CREATE TABLE `Accounts` (
+    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `login` VARCHAR(32) NOT NULL,
+    `is_active` BOOLEAN NOT NULL DEFAULT TRUE,
+    -- NULL disables password login until a hash is provisioned.
+    `password_hash` VARCHAR(255) CHARACTER SET ascii COLLATE ascii_bin NULL,
+    `worker_id` INT UNSIGNED NOT NULL,
+    `can_manage_workers` BOOLEAN NOT NULL DEFAULT FALSE,
+    `can_manage_positions` BOOLEAN NOT NULL DEFAULT FALSE,
+    `can_manage_accounts` BOOLEAN NOT NULL DEFAULT FALSE,
+    `can_manage_halls` BOOLEAN NOT NULL DEFAULT FALSE,
+    `can_manage_exhibits` BOOLEAN NOT NULL DEFAULT FALSE,
+    -- Includes the links in Exhibition_exhibits.
+    `can_manage_exhibitions` BOOLEAN NOT NULL DEFAULT FALSE,
+    `can_manage_tickets` BOOLEAN NOT NULL DEFAULT FALSE,
+    `can_manage_files` BOOLEAN NOT NULL DEFAULT FALSE,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_accounts_login` (`login`),
+    CONSTRAINT `fk_accounts_worker` FOREIGN KEY (`worker_id`)
+        REFERENCES `Workers` (`id`) ON DELETE RESTRICT,
+    CONSTRAINT `chk_is_active` CHECK (
+        `is_active` in (0, 1)
+    ),
+    CONSTRAINT `chk_accounts_permissions` CHECK (
+        `can_manage_workers` IN (0, 1)
+        AND `can_manage_positions` IN (0, 1)
+        AND `can_manage_accounts` IN (0, 1)
+        AND `can_manage_halls` IN (0, 1)
+        AND `can_manage_exhibits` IN (0, 1)
+        AND `can_manage_exhibitions` IN (0, 1)
+        AND `can_manage_tickets` IN (0, 1)
+        AND `can_manage_files` IN (0, 1)
+    )
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci;
 
 CREATE TABLE `Halls` (
@@ -116,3 +148,38 @@ CREATE TABLE `Tickets` (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci;
 
 
+-- The initial admin needs a worker because Accounts.worker_id is mandatory.
+-- These worker values are placeholders. The number is reserved for bootstrap.
+-- The admin has full permissions and password login is disabled until
+-- password_hash is set to an Argon2id hash generated outside this file.
+-- Provision with a parameterized UPDATE through an administrative script,
+-- or replace the placeholder in this SQL template using a trusted SQL client:
+-- UPDATE `Accounts` SET `password_hash` = '<encoded Argon2id hash>'
+-- WHERE `login` = 'admin' AND `password_hash` IS NULL;
+START TRANSACTION;
+
+INSERT INTO `Workers` (`first_name`, `second_name`, `date_of_birth`, `number`)
+VALUES ('Системний', 'Адміністратор', '1900-01-01', 'bootstrap-admin');
+
+SET @museumis_admin_worker_id = LAST_INSERT_ID();
+
+INSERT INTO `Accounts` (
+    `login`,
+    `password_hash`,
+    `worker_id`,
+    `can_manage_workers`,
+    `can_manage_positions`,
+    `can_manage_accounts`,
+    `can_manage_halls`,
+    `can_manage_exhibits`,
+    `can_manage_exhibitions`,
+    `can_manage_tickets`,
+    `can_manage_files`
+) VALUES (
+    'admin',
+    NULL,
+    @museumis_admin_worker_id,
+    TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE
+);
+
+COMMIT;
