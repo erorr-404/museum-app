@@ -9,6 +9,10 @@ sudo systemctl start docker
 docker compose up
 ```
 
+## TODO: ТУТ МАЄ БУТИ ЗОЛОТО ПОЛУБОТКА
+
+## TODO: If a user enters the wrong password five times, the account locks
+
 ## Використані бібліотеки та фреймворки
 
 - **FastAPI**: для побудова асинхронного HTTP API сервера

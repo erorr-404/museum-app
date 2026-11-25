@@ -23,3 +23,25 @@ class ExhibitCreate(BaseModel):
 class ExhibitRead(ExhibitCreate):
     model_config = ConfigDict(extra="forbid", from_attributes=True)
     id: NonNegativeInt
+
+
+class ExhibitQuery(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    name: str | None = Field(default=None, min_length=1, max_length=150)
+    period: str | None = Field(default=None, min_length=1, max_length=100)
+    condition: ExhibitCondition | None
+    hall_id: NonNegativeInt | None
+    responsible_id: NonNegativeInt | None
+
+    page: int = Field(default=1, ge=1)
+    page_size: int = Field(default=25, ge=1, le=255)
+    sort: Literal["name", "period", "condition", "hall_id"] = "name"
+    direction: Literal["asc", "desc"] = "asc"
+
+
+class ExhibitPage(BaseModel):
+    items: list[ExhibitRead]
+    page: int
+    page_size: int
+    total: int

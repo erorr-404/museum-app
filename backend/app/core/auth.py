@@ -20,7 +20,7 @@ class InvalidCredentials(Exception):
     pass
 
 
-class PERMISSION(enum.Enum):
+class PERMISSIONS(enum.Enum):
     WORKERS = "can_manage_workers"
     POSITIONS = "can_manage_positions"
     ACCOUNTS = "can_manage_accounts"
@@ -107,7 +107,7 @@ async def get_current_account(db: AsyncSession, token: str) -> Account | None:
 
 
 async def require_permission(
-    db: AsyncSession, token: str, permission: PERMISSION
+    db: AsyncSession, token: str, permission: PERMISSIONS
 ) -> bool:
     """Checks if Account, connected to this token has specific permission."""
     if not token or not token.isascii():

@@ -9,25 +9,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core import auth
 from app.db import get_db
 from app.models.positions import PositionCreate, PositionRead
-from app.routers.auth import SESSION_COOKIE_NAME
+from app.routers.helpers import validate_token_from_cookies
 from app.schemas.positions import Position
 
+# TODO: implement put
 router = APIRouter(
     prefix="/api/staff/positions",
     tags=["positions"],
     responses={404: {"description": "Not found"}},
 )
-
-
-def validate_token_from_cookies(request: Request) -> str:
-    """Returns token from cookies. If token is None, raises HTTPException with code 401."""
-    token: str | None = request.cookies.get(SESSION_COOKIE_NAME, None)
-
-    # * Цей endpoint тільки для працівників музею.
-    if token is None:
-        raise HTTPException(401, "You have to be authorized.")
-
-    return token
 
 
 @router.get("/", status_code=200)
@@ -68,7 +58,9 @@ async def remove_position(
     id: int, request: Request, db: Annotated[AsyncSession, Depends(get_db)]
 ) -> Response:
     token: str = validate_token_from_cookies(request)
-    has_permission = await auth.require_permission(db, token, auth.PERMISSION.POSITIONS)
+    has_permission = await auth.require_permission(
+        db, token, auth.PERMISSIONS.POSITIONS
+    )
 
     if not has_permission:
         raise HTTPException(403, "You do not have permission for this.")
@@ -98,7 +90,7 @@ async def create_position(
     token: str = validate_token_from_cookies(request)
 
     has_permission: bool = await auth.require_permission(
-        db, token, auth.PERMISSION.POSITIONS
+        db, token, auth.PERMISSIONS.POSITIONS
     )
 
     if not has_permission:
