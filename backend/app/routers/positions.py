@@ -3,19 +3,17 @@ from typing import Annotated, cast
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from sqlalchemy import delete, select
 from sqlalchemy.engine import CursorResult
-from sqlalchemy.exc import IntegrityError, OperationalError, SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core import auth
 from app.db import get_db
 from app.models.positions import PositionCreate, PositionRead
-from app.routers.helpers import db_write, require_staff_session, NonNegativeInt
+from app.routers.helpers import NonNegativeInt, db_write, require_staff_session
 from app.schemas.positions import Position
 
-# TODO: implement put
 router = APIRouter(
     prefix="/api/staff/positions",
-    tags=["positions"],
+    tags=["positions", "staff"],
     responses={404: {"description": "Not found"}},
 )
 
@@ -81,43 +79,36 @@ async def remove_position(
         return Response(status_code=204)
 
 
-# TODO: continue here
-@router.post("/", status_code=201, dependencies=[Depends(require_positions_permission)])
-async def create_position(
-    request: Request,
+@router.put(
+    "/{id}", status_code=200, dependencies=[Depends(require_positions_permission)]
+)
+async def update_position(
+    id: NonNegativeInt,
     payload: PositionCreate,
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> PositionRead:
-    token: str = await require_staff_session(request, db)
+    async with db_write(db):
+        position = await db.scalar(select(Position).where(Position.id == id))
 
-    has_permission: bool = await auth.require_permission(
-        db, token, auth.PERMISSIONS.POSITIONS
-    )
+        if position is None:
+            raise HTTPException(404, "Position not found.")
 
-    if not has_permission:
-        raise HTTPException(403, "You do not have permission to create positions.")
+        position.title = payload.title
 
-    try:
+        await db.flush()
+        return position_scheme_to_model(position)
+
+
+@router.post("/", status_code=201, dependencies=[Depends(require_positions_permission)])
+async def create_position(
+    payload: PositionCreate,
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> PositionRead:
+    async with db_write(db):
         new_position = Position(title=payload.title)
         db.add(new_position)
         await db.flush()  # INSERT виконується, і new_position.id вже доступний
 
-        position_model = PositionRead.model_validate(new_position)
+        position_model = position_scheme_to_model(new_position)
 
-        await db.commit()
         return position_model
-
-    except IntegrityError:
-        await db.rollback()
-        raise HTTPException(409, "Insert failed due to a constraint violation.")
-
-    except OperationalError:
-        await db.rollback()
-        raise HTTPException(500, "Insert failed.")
-
-    except SQLAlchemyError:
-        await db.rollback()
-        raise HTTPException(500, "SQLAlchemy error.")
-
-    except ValueError:
-        raise HTTPException(500, "Error during output validation.")

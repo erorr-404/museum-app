@@ -15,7 +15,7 @@ from app.schemas.exhibits import Exhibit
 
 router = APIRouter(
     prefix="/api/staff/exhibits",
-    tags=["exhibits"],
+    tags=["exhibits", "staff"],
     responses={404: {"description": "Not found"}},
 )
 

@@ -4,36 +4,31 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.config import ALLOWED_ORIGINS
+from app.config import ALLOWED_ORIGINS, SESSION_COOKIE_NAME, SESSION_COOKIE_PATH
 from app.core import auth
 from app.db import get_db
 from app.models.accounts import AccountRead
 from app.models.auth import LoginRequest
+from app.routers.helpers import validate_token_from_cookies
 
-router = APIRouter(prefix="/api/auth", tags=["auth"])
-
-SESSION_COOKIE_NAME = "museum_session"
-SESSION_COOKIE_PATH = "/api"
+router = APIRouter(prefix="/api/staff/auth", tags=["auth", "staff"])
 
 
-def verify_origin(request: Request) -> bool:
-    origin: str = request.headers.get("Origin", "")
-    return origin in ALLOWED_ORIGINS
+def verify_origin(request: Request):
+    origin = request.headers.get("Origin", None)
+    if origin is not None and origin not in ALLOWED_ORIGINS:
+        raise HTTPException(403, "Origin not allowed.")
 
 
-@router.post("/login", status_code=204)
+@router.post("/login", status_code=204, dependencies=[Depends(verify_origin)])
 async def login(
     payload: LoginRequest,
-    request: Request,
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> Response:
     # * перевіряє пароль по хешу
     # * якщо хеші збігаються
     # * в бд Sessions записується токен
     # * в Cookies зберігається токен сесії
-
-    if not verify_origin(request):
-        raise HTTPException(403, "Origin not allowed.")
 
     try:
         token = await auth.login(db, payload.login, payload.password.get_secret_value())
@@ -55,14 +50,12 @@ async def login(
     return response
 
 
-@router.post("/logout", status_code=204)
+@router.post("/logout", status_code=204, dependencies=[Depends(verify_origin)])
 async def logout(
     request: Request, db: Annotated[AsyncSession, Depends(get_db)]
 ) -> Response:
     # * видаляє з Cookies токен
     # * видаляє з БД Sessions запис про цей токен
-    if not verify_origin(request):
-        raise HTTPException(403, "Origin not allowed.")  # TODO: винести в verify_origin
 
     token = request.cookies.get(SESSION_COOKIE_NAME, None)
 
@@ -74,24 +67,16 @@ async def logout(
     return response
 
 
-@router.get("/me", status_code=200)
+@router.get("/me", status_code=200, dependencies=[Depends(verify_origin)])
 async def get_my_profile(
-    request: Request, db: Annotated[AsyncSession, Depends(get_db)]
+    db: Annotated[AsyncSession, Depends(get_db)],
+    token: Annotated[str, Depends(validate_token_from_cookies)],
 ) -> AccountRead:
-    if not verify_origin(request):
-        raise HTTPException(403, "Origin not allowed.")
-
-    token: str | None = request.cookies.get(SESSION_COOKIE_NAME, None)
-
-    if token is None or not token.isascii():
-        raise HTTPException(400, "Invalid token.")
-
     account = await auth.get_current_account(db, token)
 
     if account is None:
         raise HTTPException(401, "Session is not created.")
 
-    # TODO: робити JOIN Account з Worker аби отримувати всі дані
     try:
         return AccountRead.model_validate(account)
     except ValidationError as exc:
