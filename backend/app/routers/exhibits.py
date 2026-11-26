@@ -3,14 +3,14 @@ from typing import Annotated, cast
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from sqlalchemy import delete, select
 from sqlalchemy.engine import CursorResult
-from sqlalchemy.exc import IntegrityError, OperationalError, SQLAlchemyError
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core import auth
 from app.core.exhibits import list_exhibits
 from app.db import get_db
 from app.models.exhibits import ExhibitCreate, ExhibitPage, ExhibitQuery, ExhibitRead
-from app.routers.helpers import validate_token_from_cookies
+from app.routers.helpers import NonNegativeInt, db_write, require_staff_session
 from app.schemas.exhibits import Exhibit
 
 router = APIRouter(
@@ -20,13 +20,35 @@ router = APIRouter(
 )
 
 
-@router.get("/", status_code=200, response_model=ExhibitPage)
+async def require_exhibit_permission(
+    token: Annotated[str, Depends(require_staff_session)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> None:
+    """Raises 403 Forbidden HTTP exception if user account does not have permission to manage exhibits."""
+    if not await auth.require_permission(db, token, auth.PERMISSIONS.EXHIBITS):
+        raise HTTPException(403, "You do not have permission to manage exhibits.")
+
+
+def exhibit_scheme_to_model(exhibit: Exhibit):
+    """Converts Exhibit SQLALchemy scheme to Pydantic model. Raises HTTPException if validation fails."""
+    try:
+        return ExhibitRead.model_validate(exhibit)
+    except ValueError as e:
+        raise HTTPException(500, "Error during output validation.") from e
+
+
+@router.get(
+    "/",
+    status_code=200,
+    response_model=ExhibitPage,
+    dependencies=[Depends(require_staff_session)],
+)
 async def get_exhibits(
     request: Request,
     query: Annotated[ExhibitQuery, Query()],
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ExhibitPage:
-    validate_token_from_cookies(request)
+    await require_staff_session(request, db)
 
     try:
         items, total = await list_exhibits(db, query)
@@ -41,26 +63,15 @@ async def get_exhibits(
         raise HTTPException(500, "Error during output validation.")
 
     except SQLAlchemyError:
-        await db.rollback()
         raise HTTPException(500, "SQLAlchemy error.")
 
 
-@router.post("/", status_code=201)
+@router.post("/", status_code=201, dependencies=[Depends(require_exhibit_permission)])
 async def create_exhibit(
-    request: Request,
     payload: ExhibitCreate,
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ExhibitRead:
-    token: str = validate_token_from_cookies(request)
-
-    has_permission: bool = await auth.require_permission(
-        db, token, auth.PERMISSIONS.EXHIBITS
-    )
-
-    if not has_permission:
-        raise HTTPException(403, "You do not have permission to add exhibits.")
-
-    try:
+    async with db_write(db):
         new_exhibit = Exhibit(
             photo=payload.photo,
             name=payload.name,
@@ -73,37 +84,14 @@ async def create_exhibit(
         db.add(new_exhibit)
         await db.flush()
 
-        exhibit_model = ExhibitRead.model_validate(new_exhibit)
-
-        await db.commit()
-        return exhibit_model
-
-    except IntegrityError:
-        await db.rollback()
-        raise HTTPException(409, "Insert failed due to a constraint violation.")
-
-    except OperationalError:
-        await db.rollback()
-        raise HTTPException(500, "Insert failed.")
-
-    except SQLAlchemyError:
-        await db.rollback()
-        raise HTTPException(500, "SQLAlchemy error.")
-
-    except ValueError:
-        raise HTTPException(500, "Error during output validation.")
+        return exhibit_scheme_to_model(new_exhibit)
 
 
-@router.get("/{id}", status_code=200)
-async def get_exhibit(
-    id: int,
-    request: Request,
+@router.get("/{id}", status_code=200, dependencies=[Depends(require_staff_session)])
+async def get_exhibit_by_id(
+    id: NonNegativeInt,
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ExhibitRead:
-    if id < 0:
-        raise HTTPException(400, "Invalid id.")
-
-    validate_token_from_cookies(request)
 
     stmt = select(Exhibit).where(Exhibit.id == id)
     result = await db.scalar(stmt)
@@ -111,42 +99,46 @@ async def get_exhibit(
     if result is None:
         raise HTTPException(404, "Exhibit with this id was not found.")
 
-    return ExhibitRead.model_validate(result)
+    return exhibit_scheme_to_model(result)
 
 
-@router.put("/{id}")
-async def update_exhibit():
-    raise HTTPException(501, "Not implemented.")  # TODO: implement put
+@router.put(
+    "/{id}", status_code=200, dependencies=[Depends(require_exhibit_permission)]
+)
+async def update_exhibit(
+    id: NonNegativeInt,
+    payload: ExhibitCreate,
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> ExhibitRead:
+    async with db_write(db):
+        exhibit = await db.scalar(select(Exhibit).where(Exhibit.id == id))
+
+        if exhibit is None:
+            raise HTTPException(404, "Exhibit not found.")
+
+        #  саме тут ми змінюємо значення полів
+        for field, value in payload.model_dump().items():
+            setattr(exhibit, field, value)
+
+        await db.flush()
+        return exhibit_scheme_to_model(exhibit)
 
 
-@router.delete("/{id}")
+@router.delete(
+    "/{id}", status_code=204, dependencies=[Depends(require_exhibit_permission)]
+)
 async def remove_exhibit(
-    id: int,
+    id: NonNegativeInt,
     request: Request,
     db: Annotated[AsyncSession, Depends(get_db)],
 ):
-    if id < 0:
-        raise HTTPException(400, "Invalid id.")
-
-    token: str = validate_token_from_cookies(request)
-
-    has_permission = auth.require_permission(db, token, auth.PERMISSIONS.EXHIBITS)
-
-    if not has_permission:
-        raise HTTPException(403, "You are not allowed to delete exhibits.")
-
-    try:
+    async with db_write(db):
         stmt = delete(Exhibit).where(Exhibit.id == id)
         result = cast(
             CursorResult, await db.execute(stmt)
         )  # cast тут просто аби лінтер не сварився, бо rowcount оголошений у його підкласі
 
-        await db.commit()
-
-    except IntegrityError:
-        raise HTTPException(409, "The position could not be deleted.")
-
-    if result.rowcount == 0:
-        raise HTTPException(404, "Position not found.")
+        if result.rowcount == 0:
+            raise HTTPException(404, "Position not found.")
 
     return Response(status_code=204)

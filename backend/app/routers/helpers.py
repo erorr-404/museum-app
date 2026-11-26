@@ -1,5 +1,13 @@
-from fastapi import HTTPException, Request
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from typing import Annotated
 
+from fastapi import Depends, HTTPException, Path, Request
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core import auth
+from app.db import get_db
 from app.routers.auth import SESSION_COOKIE_NAME
 
 
@@ -11,3 +19,32 @@ def validate_token_from_cookies(request: Request) -> str:
         raise HTTPException(401, "You have to be authorized.")
 
     return token
+
+
+async def require_staff_session(
+    request: Request, db: Annotated[AsyncSession, Depends(get_db)]
+) -> str:
+    token = validate_token_from_cookies(request)
+    if not await auth.session_valid(db, token):
+        raise HTTPException(401, "Invalid or expired session.")
+    return token
+
+
+@asynccontextmanager
+async def db_write(db: AsyncSession) -> AsyncIterator[None]:
+    """Async context manager, that handles DB exceptions correctly and discards changes if any occurs."""
+    try:
+        yield
+        await db.commit()
+    except IntegrityError as exc:
+        await db.rollback()
+        raise HTTPException(409, "Changes violates a database constraint.") from exc
+    except SQLAlchemyError as exc:
+        await db.rollback()
+        raise HTTPException(500, "Could not save change.") from exc
+    except HTTPException:
+        await db.rollback()
+        raise
+
+
+NonNegativeInt = Annotated[int, Path(ge=0)]

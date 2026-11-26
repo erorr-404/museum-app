@@ -7,7 +7,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from . import Base
 
 
-class ExhibitCondition(enum.Enum):
+class ExhibitCondition(enum.StrEnum):
     needs_care = "Потребує реставрації"
     satisfactory = "Задовільний"
     good = "Хороший"

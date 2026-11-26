@@ -2,9 +2,13 @@ from datetime import date
 
 from sqlalchemy import CheckConstraint, Date, ForeignKey, String
 from sqlalchemy.dialects.mysql import INTEGER
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from . import Base
+from .exhibitions_exhibits_bond import ExhibitionToExhibitBond
+from .exhibits import Exhibit
+from .file import Files
+from .workers import Worker
 
 
 class Exhibition(Base):
@@ -19,7 +23,7 @@ class Exhibition(Base):
     )
     photo: Mapped[int | None] = mapped_column(
         ForeignKey(
-            "Files.id",
+            Files.id,
             name="fk_exhibitions_photo",
             ondelete="RESTRICT",
             onupdate="RESTRICT",
@@ -30,6 +34,12 @@ class Exhibition(Base):
     start_date: Mapped[date] = mapped_column(Date(), nullable=False)
     end_date: Mapped[date] = mapped_column(Date(), nullable=False)
     responsible_id: Mapped[int | None] = mapped_column(
-        ForeignKey("Workers.id", name="fk_exhibitions_responsible", ondelete="SET NULL"),
+        ForeignKey(Worker.id, name="fk_exhibitions_responsible", ondelete="SET NULL"),
         nullable=True,
+    )
+    exhibits: Mapped[list[Exhibit]] = relationship(
+        secondary=ExhibitionToExhibitBond.__table__,
+        order_by=Exhibit.id,
+        lazy="raise",
+        viewonly=True,
     )

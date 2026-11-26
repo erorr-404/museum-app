@@ -16,7 +16,7 @@ docker compose up
 ## Використані бібліотеки та фреймворки
 
 - **FastAPI**: для побудова асинхронного HTTP API сервера
-- - **Uvicorn**: запуск сервера FastAPI
+- **Uvicorn**: запуск сервера FastAPI
 - **Pydantic**: валідація HTTP запитів та відповідей
 - **SQLAlchemy**: робота з базою даних MySQL
 - **pwdlib**: для хешування паролю за алгоритмом **Argon2id**

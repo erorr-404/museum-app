@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core import auth
 from app.db import get_db
 from app.models.positions import PositionCreate, PositionRead
-from app.routers.helpers import validate_token_from_cookies
+from app.routers.helpers import db_write, require_staff_session, NonNegativeInt
 from app.schemas.positions import Position
 
 # TODO: implement put
@@ -20,24 +20,39 @@ router = APIRouter(
 )
 
 
-@router.get("/", status_code=200)
+async def require_positions_permission(
+    token: Annotated[str, Depends(require_staff_session)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> None:
+    """Raises 403 Forbidden HTTP exception if user account does not have permission to manage positions."""
+    if not await auth.require_permission(db, token, auth.PERMISSIONS.POSITIONS):
+        raise HTTPException(403, "You do not have permission to manage positions.")
+
+
+def position_scheme_to_model(position: Position):
+    """Converts Position SQLALchemy scheme to Pydantic model. Raises HTTPException if validation fails."""
+    try:
+        return PositionRead.model_validate(position)
+    except ValueError as e:
+        raise HTTPException(500, "Error during output validation.") from e
+
+
+@router.get("/", status_code=200, dependencies=[Depends(require_staff_session)])
 async def get_all_positions(
     request: Request, db: Annotated[AsyncSession, Depends(get_db)]
 ) -> list[PositionRead]:
-    validate_token_from_cookies(request)
 
     stmt = select(Position)
     result = await db.scalars(stmt)
-    positions = [PositionRead.model_validate(pos) for pos in result.all()]
+    positions = [position_scheme_to_model(pos) for pos in result.all()]
 
     return positions
 
 
-@router.get("/{id}", status_code=200)
+@router.get("/{id}", status_code=200, dependencies=[Depends(require_staff_session)])
 async def get_position(
-    id: int, request: Request, db: Annotated[AsyncSession, Depends(get_db)]
+    id: NonNegativeInt, db: Annotated[AsyncSession, Depends(get_db)]
 ) -> PositionRead:
-    validate_token_from_cookies(request)
 
     stmt = select(Position).where(Position.id == id)
     result: Position | None = await db.scalar(stmt)
@@ -45,49 +60,35 @@ async def get_position(
     if result is None:
         raise HTTPException(404, "Position not found.")
 
-    try:
-        position = PositionRead.model_validate(result)
-    except ValueError:
-        raise HTTPException(500, "Error during output validation.")
-
-    return position
+    return position_scheme_to_model(result)
 
 
-@router.delete("/{id}", status_code=202)
+@router.delete(
+    "/{id}", status_code=202, dependencies=[Depends(require_positions_permission)]
+)
 async def remove_position(
-    id: int, request: Request, db: Annotated[AsyncSession, Depends(get_db)]
+    id: NonNegativeInt, db: Annotated[AsyncSession, Depends(get_db)]
 ) -> Response:
-    token: str = validate_token_from_cookies(request)
-    has_permission = await auth.require_permission(
-        db, token, auth.PERMISSIONS.POSITIONS
-    )
-
-    if not has_permission:
-        raise HTTPException(403, "You do not have permission for this.")
-
-    try:
+    async with db_write(db):
         stmt = delete(Position).where(Position.id == id)
         result = cast(
             CursorResult, await db.execute(stmt)
         )  # cast тут просто аби лінтер не сварився, бо rowcount оголошений у його підкласі
-        await db.commit()
 
-    except IntegrityError:
-        raise HTTPException(409, "The position could not be deleted.")
+        if result.rowcount == 0:
+            raise HTTPException(404, "Position not found.")
 
-    if result.rowcount == 0:
-        raise HTTPException(404, "Position not found.")
-
-    return Response(status_code=204)
+        return Response(status_code=204)
 
 
-@router.post("/", status_code=201)
+# TODO: continue here
+@router.post("/", status_code=201, dependencies=[Depends(require_positions_permission)])
 async def create_position(
     request: Request,
     payload: PositionCreate,
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> PositionRead:
-    token: str = validate_token_from_cookies(request)
+    token: str = await require_staff_session(request, db)
 
     has_permission: bool = await auth.require_permission(
         db, token, auth.PERMISSIONS.POSITIONS
