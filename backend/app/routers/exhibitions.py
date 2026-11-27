@@ -49,8 +49,8 @@ def read_exhibition(exhibition: Exhibition) -> ExhibitionRead:
     """Validates Exhibition using ExhibitionRead Pydantic model."""
     try:
         return ExhibitionRead.model_validate(exhibition)
-    except ValidationError as exc:
-        raise HTTPException(500, "Error during output validation.") from exc
+    except ValidationError as e:
+        raise HTTPException(500, "Error during output validation.") from e
 
 
 @router.get("/", status_code=200, dependencies=[Depends(require_staff_session)])

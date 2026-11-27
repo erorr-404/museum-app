@@ -9,14 +9,14 @@ from sqlalchemy.orm import Mapped, mapped_column
 from . import Base
 
 
-class TicketCategory(enum.Enum):
+class TicketCategory(enum.StrEnum):
     regular = "Дорослий"
     student = "Студент"
     child = "Дитячий"
     pilga = "Пільговий"
 
 
-class TicketStatus(enum.Enum):
+class TicketStatus(enum.StrEnum):
     purchased = "purchased"
     used = "used"
     refunded = "refunded"
@@ -58,3 +58,6 @@ class Ticket(Base):
         ),
         nullable=False,
     )
+
+    def __str__(self) -> str:
+        return f"Ticket: id={self.id} exhibition_id={self.exhibition_id} issued_by={self.issued_by} category={self.category} price={self.price} purchased_at={self.purchased_at} status={self.status}"

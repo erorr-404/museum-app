@@ -44,11 +44,9 @@ def exhibit_scheme_to_model(exhibit: Exhibit):
     dependencies=[Depends(require_staff_session)],
 )
 async def get_exhibits(
-    request: Request,
     query: Annotated[ExhibitQuery, Query()],
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ExhibitPage:
-    await require_staff_session(request, db)
 
     try:
         items, total = await list_exhibits(db, query)
@@ -59,11 +57,11 @@ async def get_exhibits(
             total=total,
         )
 
-    except ValueError:
-        raise HTTPException(500, "Error during output validation.")
+    except ValueError as e:
+        raise HTTPException(500, "Error during output validation.") from e
 
-    except SQLAlchemyError:
-        raise HTTPException(500, "SQLAlchemy error.")
+    except SQLAlchemyError as e:
+        raise HTTPException(500, "SQLAlchemy error.") from e
 
 
 @router.post("/", status_code=201, dependencies=[Depends(require_exhibit_permission)])
@@ -129,7 +127,6 @@ async def update_exhibit(
 )
 async def remove_exhibit(
     id: NonNegativeInt,
-    request: Request,
     db: Annotated[AsyncSession, Depends(get_db)],
 ):
     async with db_write(db):
