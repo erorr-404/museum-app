@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 
-from app.routers import auth, exhibitions, halls, positions, ticket, workers
+from app.routers import auth, exhibitions, files, halls, positions, ticket, workers
 
 app = FastAPI(title="Museum API", docs_url="/api/docs", openapi_url="/api/openapi.json")
 
@@ -16,3 +16,4 @@ app.include_router(positions.router)
 app.include_router(halls.router)
 app.include_router(workers.router)
 app.include_router(ticket.router)
+app.include_router(files.router)

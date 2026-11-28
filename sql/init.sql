@@ -14,8 +14,11 @@ CREATE TABLE `Files` (
     `original_name` VARCHAR(50) NOT NULL,
     `size_bytes` INT NOT NULL,
     `uploaded_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `uploaded_by` INT UNSIGNED NULL,
+    `is_public` BOOLEAN NOT NULL DEFAULT FALSE,
     PRIMARY KEY (`id`),
-    CONSTRAINT `chk_files_size_positive` CHECK (`size_bytes` > 0)
+    CONSTRAINT `chk_files_size_positive` CHECK (`size_bytes` > 0),
+    CONSTRAINT `chk_files_is_public` CHECK (`is_public` IN (0, 1))
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci;
 
 CREATE TABLE `Positions` (
@@ -78,6 +81,11 @@ CREATE TABLE `Accounts` (
         AND `can_manage_files` IN (0, 1)
     )
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci;
+
+-- Accounts references Workers, which already references Files.
+ALTER TABLE `Files`
+    ADD CONSTRAINT `fk_files_uploaded_by` FOREIGN KEY (`uploaded_by`)
+        REFERENCES `Accounts` (`id`) ON DELETE RESTRICT;
 
 CREATE TABLE `Sessions` (
     `token_hash` BINARY(32) NOT NULL,

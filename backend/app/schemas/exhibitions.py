@@ -7,7 +7,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from . import Base
 from .exhibitions_exhibits_bond import ExhibitionToExhibitBond
 from .exhibits import Exhibit
-from .file import Files
+from .file import File
 from .workers import Worker
 
 
@@ -23,7 +23,7 @@ class Exhibition(Base):
     )
     photo: Mapped[int | None] = mapped_column(
         ForeignKey(
-            Files.id,
+            File.id,
             name="fk_exhibitions_photo",
             ondelete="RESTRICT",
             onupdate="RESTRICT",
