@@ -3,14 +3,15 @@ from datetime import date
 from pydantic import BaseModel, ConfigDict, Field, NonNegativeInt
 
 from app.models.accounts import AccountRead
+from app.models.worker_brief import WorkerBrief
 
-from . import PhotoURL
+from .files import FileRead
 
 
 class WorkerCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    photo: PhotoURL
+    photo: FileRead | None
     first_name: str = Field(max_length=20)
     second_name: str = Field(max_length=20)
     fathers_name: str | None = Field(max_length=20)

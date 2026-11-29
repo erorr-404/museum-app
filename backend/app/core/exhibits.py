@@ -2,6 +2,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import InstrumentedAttribute
 
+from app.core.files import load_photo
 from app.models.exhibits import ExhibitQuery
 from app.schemas.exhibits import Exhibit
 
@@ -34,6 +35,7 @@ async def list_exhibits(
 
     stmt = (
         select(Exhibit)
+        .options(load_photo(Exhibit.photo))
         .where(*filters)
         .order_by(order, Exhibit.id.asc())
         .offset((query.page - 1) * query.page_size)

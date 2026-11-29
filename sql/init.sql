@@ -14,7 +14,7 @@ CREATE TABLE `Files` (
     `original_name` VARCHAR(50) NOT NULL,
     `size_bytes` INT NOT NULL,
     `uploaded_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    `uploaded_by` INT UNSIGNED NULL,
+    `uploaded_by` INT UNSIGNED NOT NULL,
     `is_public` BOOLEAN NOT NULL DEFAULT FALSE,
     PRIMARY KEY (`id`),
     CONSTRAINT `chk_files_size_positive` CHECK (`size_bytes` > 0),
@@ -32,7 +32,7 @@ CREATE TABLE `Positions` (
 -- To delete an attached file, first clear or replace its photo references.
 CREATE TABLE `Workers` (
     `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
-    `photo` INT UNSIGNED NULL,
+    `photo_id` INT UNSIGNED NULL,
     `first_name` VARCHAR(20) NOT NULL,
     `second_name` VARCHAR(20) NOT NULL,
     `fathers_name` VARCHAR(20) NULL,
@@ -41,7 +41,7 @@ CREATE TABLE `Workers` (
     `position_id` INT UNSIGNED NULL,
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_workers_number` (`number`),
-    CONSTRAINT `fk_workers_photo` FOREIGN KEY (`photo`)
+    CONSTRAINT `fk_workers_photo` FOREIGN KEY (`photo_id`)
         REFERENCES `Files` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
     CONSTRAINT `fk_workers_position` FOREIGN KEY (`position_id`)
         REFERENCES `Positions` (`id`) ON DELETE SET NULL
@@ -102,13 +102,13 @@ CREATE TABLE `Sessions` (
 
 CREATE TABLE `Halls` (
     `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
-    `photo` INT UNSIGNED NULL,
+    `photo_id` INT UNSIGNED NULL,
     `name` VARCHAR(100) NOT NULL,
     `description` VARCHAR(500) NOT NULL,
     `responsible_id` INT UNSIGNED NULL,
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_halls_name` (`name`),
-    CONSTRAINT `fk_halls_photo` FOREIGN KEY (`photo`)
+    CONSTRAINT `fk_halls_photo` FOREIGN KEY (`photo_id`)
         REFERENCES `Files` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
     CONSTRAINT `fk_halls_responsible` FOREIGN KEY (`responsible_id`)
         REFERENCES `Workers` (`id`) ON DELETE SET NULL
@@ -116,14 +116,14 @@ CREATE TABLE `Halls` (
 
 CREATE TABLE `Exhibits` (
     `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
-    `photo` INT UNSIGNED NULL,
+    `photo_id` INT UNSIGNED NULL,
     `name` VARCHAR(150) NOT NULL,
     `period` VARCHAR(100) NOT NULL,
     `condition` ENUM('Потребує реставрації', 'Задовільний', 'Хороший', 'Відмінний') NOT NULL,
     `hall_id` INT UNSIGNED NOT NULL,
     `responsible_id` INT UNSIGNED NULL,
     PRIMARY KEY (`id`),
-    CONSTRAINT `fk_exhibits_photo` FOREIGN KEY (`photo`)
+    CONSTRAINT `fk_exhibits_photo` FOREIGN KEY (`photo_id`)
         REFERENCES `Files` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
     CONSTRAINT `fk_exhibits_hall` FOREIGN KEY (`hall_id`)
         REFERENCES `Halls` (`id`) ON DELETE RESTRICT,
@@ -133,14 +133,14 @@ CREATE TABLE `Exhibits` (
 
 CREATE TABLE `Exhibitions` (
     `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
-    `photo` INT UNSIGNED NULL,
+    `photo_id` INT UNSIGNED NULL,
     `title` VARCHAR(150) NOT NULL,
     `start_date` DATE NOT NULL,
     `end_date` DATE NOT NULL,
     `responsible_id` INT UNSIGNED NULL,
     PRIMARY KEY (`id`),
     CONSTRAINT `chk_exhibitions_date_range` CHECK (`end_date` >= `start_date`),
-    CONSTRAINT `fk_exhibitions_photo` FOREIGN KEY (`photo`)
+    CONSTRAINT `fk_exhibitions_photo` FOREIGN KEY (`photo_id`)
         REFERENCES `Files` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
     CONSTRAINT `fk_exhibitions_responsible` FOREIGN KEY (`responsible_id`)
         REFERENCES `Workers` (`id`) ON DELETE SET NULL

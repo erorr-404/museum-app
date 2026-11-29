@@ -6,9 +6,9 @@ from fastapi import Depends, HTTPException, Path, Request
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.config import SESSION_COOKIE_NAME
 from app.core import auth
 from app.db import get_db
-from app.routers.auth import SESSION_COOKIE_NAME
 
 
 def validate_token_from_cookies(request: Request) -> str:

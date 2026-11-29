@@ -9,3 +9,18 @@ class Base(DeclarativeBase):
             "mysql_collate": "utf8mb4_0900_ai_ci",
         },
     )
+
+
+# Register all mapped classes before SQLAlchemy resolves relationship targets.
+from . import (  # noqa: E402,F401
+    accounts,
+    exhibitions,
+    exhibitions_exhibits_bond,
+    exhibits,
+    files,
+    halls,
+    positions,
+    sessions,
+    tickets,
+    workers,
+)

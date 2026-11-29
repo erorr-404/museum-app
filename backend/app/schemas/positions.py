@@ -1,8 +1,15 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from sqlalchemy import String, UniqueConstraint
 from sqlalchemy.dialects.mysql import INTEGER
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from . import Base
+
+if TYPE_CHECKING:
+    from .workers import Worker
 
 
 class Position(Base):
@@ -16,3 +23,5 @@ class Position(Base):
         INTEGER(unsigned=True), primary_key=True, autoincrement=True
     )
     title: Mapped[str] = mapped_column(String(40), nullable=False)
+
+    workers: Mapped[list[Worker]] = relationship(back_populates="position", lazy="raise")

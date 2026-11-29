@@ -1,3 +1,7 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
@@ -7,9 +11,14 @@ from sqlalchemy import (
     text,
 )
 from sqlalchemy.dialects.mysql import INTEGER, VARCHAR
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from . import Base
+
+if TYPE_CHECKING:
+    from .files import File
+    from .sessions import Session
+    from .workers import Worker
 
 
 class Account(Base):
@@ -69,3 +78,9 @@ class Account(Base):
     can_manage_files: Mapped[bool] = mapped_column(
         Boolean, nullable=False, server_default=text("FALSE")
     )
+
+    files: Mapped[list[File]] = relationship(back_populates="uploader", lazy="raise")
+    sessions: Mapped[list[Session]] = relationship(
+        back_populates="account", lazy="raise", passive_deletes="all"
+    )
+    worker: Mapped[Worker] = relationship(back_populates="accounts", lazy="raise")

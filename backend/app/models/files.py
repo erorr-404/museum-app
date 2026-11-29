@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Literal, Self
+from typing import Any, Literal, Self
 
 from pydantic import (
     AwareDatetime,
@@ -11,6 +11,8 @@ from pydantic import (
 )
 
 from app.config import MAX_FILE_SIZE
+from app.models.accounts import AccountBrief
+from app.schemas.files import File
 
 
 class FileCreate(BaseModel):
@@ -27,8 +29,23 @@ class FileRead(FileCreate):
     id: NonNegativeInt
     url: str
     uploaded_at: datetime
-    uploaded_by: NonNegativeInt | None  # TODO: краще передавати AccountRead замість id
+    uploaded_by: AccountBrief
     is_public: bool
+
+    @model_validator(mode="before")
+    def read_file(cls, value: Any) -> Any:
+        if isinstance(value, File):
+            return {
+                "id": value.id,
+                "url": f"/api/files/{value.id}",
+                "mime": value.mime,
+                "original_name": value.original_name,
+                "size_bytes": value.size_bytes,
+                "uploaded_at": value.uploaded_at,
+                "uploaded_by": value.uploader,
+                "is_public": value.is_public,
+            }
+        return value
 
 
 class FileVisibilityUpdate(BaseModel):

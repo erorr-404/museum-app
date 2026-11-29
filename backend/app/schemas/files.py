@@ -1,12 +1,18 @@
+from __future__ import annotations
+
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import CheckConstraint, DateTime, ForeignKey, String, false, text
 from sqlalchemy.dialects.mysql import INTEGER
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.config import MAX_ORIGINAL_FILENAME_LENGTH
 
 from . import Base
+
+if TYPE_CHECKING:
+    from .accounts import Account
 
 
 class File(Base):
@@ -33,7 +39,7 @@ class File(Base):
     )
     # я так подумав, і зрозумів, шо дозволяти користувачам анонімно завантажувати файли це якось не дуже безпечно
     # тому додав це поле
-    uploaded_by: Mapped[int | None] = mapped_column(
+    uploaded_by: Mapped[int] = mapped_column(
         INTEGER(unsigned=True),
         ForeignKey("Accounts.id", name="fk_files_uploaded_by", ondelete="RESTRICT"),
     )
@@ -41,3 +47,5 @@ class File(Base):
     # тому я додав ше одне поле
     is_public: Mapped[bool] = mapped_column(server_default=false())
     # все-таки на кібербезпеці вчусь
+
+    uploader: Mapped[Account] = relationship(back_populates="files", lazy="raise")

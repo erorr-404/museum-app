@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.core import auth
+from app.core.files import get_photo, load_photo
 from app.db import get_db
 from app.models.exhibitions import (
     ExhibitionPage,
@@ -32,6 +33,13 @@ SORT_COLUMNS = {
     "end_date": Exhibition.end_date,
     "responsible_id": Exhibition.responsible_id,
 }
+
+
+def load_exhibition_details():
+    return (
+        load_photo(Exhibition.photo),
+        selectinload(Exhibition.exhibits).options(load_photo(Exhibit.photo)),
+    )
 
 
 async def require_exhibition_permission(
@@ -73,7 +81,7 @@ async def get_exhibitions(
 
     stmt = (
         select(Exhibition)
-        .options(selectinload(Exhibition.exhibits))
+        .options(*load_exhibition_details())
         .where(*filters)
         .order_by(order, Exhibition.id)
         .offset((query.page - 1) * query.page_size)
@@ -101,7 +109,10 @@ async def create_exhibition(
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ExhibitionRead:
     async with db_write(db):
-        exhibition = Exhibition(**payload.model_dump(), exhibits=[])
+        photo = await get_photo(db, payload.photo)
+        exhibition = Exhibition(
+            **payload.model_dump(exclude={"photo"}), photo=photo, exhibits=[]
+        )
         db.add(exhibition)
         await db.flush()
         result = read_exhibition(exhibition)
@@ -113,9 +124,7 @@ async def get_exhibition_by_id(
     id: NonNegativeInt,
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ExhibitionRead:
-    exhibition = await db.get(
-        Exhibition, id, options=[selectinload(Exhibition.exhibits)]
-    )
+    exhibition = await db.get(Exhibition, id, options=load_exhibition_details())
     if exhibition is None:
         raise HTTPException(404, "Exhibition not found.")
     return read_exhibition(exhibition)
@@ -133,7 +142,7 @@ async def edit_exhibition(
         exhibition = await db.get(
             Exhibition,
             id,
-            options=[selectinload(Exhibition.exhibits)],
+            options=load_exhibition_details(),
             with_for_update=True,
         )
 
@@ -141,7 +150,8 @@ async def edit_exhibition(
             raise HTTPException(404, "Exhibition not found.")
 
         #  саме тут ми змінюємо значення полів
-        for field, value in payload.model_dump().items():
+        exhibition.photo = await get_photo(db, payload.photo)
+        for field, value in payload.model_dump(exclude={"photo"}).items():
             setattr(exhibition, field, value)
 
         await db.flush()

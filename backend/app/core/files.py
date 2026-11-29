@@ -3,16 +3,17 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
-from fastapi import UploadFile
+from fastapi import HTTPException, UploadFile
 from PIL import Image, UnidentifiedImageError
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import InstrumentedAttribute
-
+from sqlalchemy.orm import InstrumentedAttribute, selectinload
 
 from app.config import MAX_DIMENSION, MAX_FILE_SIZE, PHOTO_FORMATS, UPLOAD_DIR
 from app.models.files import FileQuery, FileRead
-from app.schemas.file import File
+from app.schemas.accounts import Account
+from app.schemas.files import File
+from app.schemas.workers import Worker
 
 # TODO: delete file, when nothing refers to it
 
@@ -112,6 +113,34 @@ def delete_photo(file: SavedFile | Path | str):
     path.unlink(missing_ok=True)
 
 
+def load_file_details():
+    """Дозавантажує Account, Worker і Position."""
+    return (
+        selectinload(File.uploader)
+        .defer(
+            Account.password_hash, raiseload=True
+        )  # хеш пароля точно не треба для файлу))
+        .selectinload(Account.worker)
+        .selectinload(Worker.position)
+    )
+
+
+def load_photo(photo: InstrumentedAttribute[File | None]):
+    """Дозавантажує фото за допомогою додаткового SELECT-запиту з умовою IN по первинних ключах батьківських записів."""
+    return selectinload(photo).options(load_file_details())
+
+
+async def get_photo(db: AsyncSession, photo: FileRead | None) -> File | None:
+    if photo is None:
+        return None
+    file = await db.get(
+        File, photo.id, options=[load_file_details()], populate_existing=True
+    )
+    if file is None:
+        raise HTTPException(404, "Photo not found.")
+    return file
+
+
 async def list_files(q: FileQuery, db: AsyncSession) -> tuple[list[File], int]:
     filters = []
 
@@ -140,6 +169,7 @@ async def list_files(q: FileQuery, db: AsyncSession) -> tuple[list[File], int]:
 
     stmt = (
         select(File)
+        .options(load_file_details())
         .where(*filters)
         .order_by(order)
         .offset((q.page - 1) * q.page_size)

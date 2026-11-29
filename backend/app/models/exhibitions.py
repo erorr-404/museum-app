@@ -3,14 +3,14 @@ from typing import Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, NonNegativeInt, model_validator
 
-from . import PhotoURL
 from .exhibits import ExhibitRead
+from .files import FileRead
 
 
 class ExhibitionsCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    photo: PhotoURL
+    photo: FileRead | None
     title: str = Field(max_length=150)
     start_date: date
     end_date: date

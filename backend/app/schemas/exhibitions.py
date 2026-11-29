@@ -1,14 +1,19 @@
+from __future__ import annotations
+
 from datetime import date
+from typing import TYPE_CHECKING
 
 from sqlalchemy import CheckConstraint, Date, ForeignKey, String
 from sqlalchemy.dialects.mysql import INTEGER
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from . import Base
-from .exhibitions_exhibits_bond import ExhibitionToExhibitBond
-from .exhibits import Exhibit
-from .file import File
-from .workers import Worker
+
+if TYPE_CHECKING:
+    from .exhibits import Exhibit
+    from .files import File
+    from .tickets import Ticket
+    from .workers import Worker
 
 
 class Exhibition(Base):
@@ -21,9 +26,9 @@ class Exhibition(Base):
     id: Mapped[int] = mapped_column(
         INTEGER(unsigned=True), primary_key=True, autoincrement=True
     )
-    photo: Mapped[int | None] = mapped_column(
+    photo_id: Mapped[int | None] = mapped_column(
         ForeignKey(
-            File.id,
+            "Files.id",
             name="fk_exhibitions_photo",
             ondelete="RESTRICT",
             onupdate="RESTRICT",
@@ -34,12 +39,21 @@ class Exhibition(Base):
     start_date: Mapped[date] = mapped_column(Date(), nullable=False)
     end_date: Mapped[date] = mapped_column(Date(), nullable=False)
     responsible_id: Mapped[int | None] = mapped_column(
-        ForeignKey(Worker.id, name="fk_exhibitions_responsible", ondelete="SET NULL"),
+        ForeignKey("Workers.id", name="fk_exhibitions_responsible", ondelete="SET NULL"),
         nullable=True,
     )
+
     exhibits: Mapped[list[Exhibit]] = relationship(
-        secondary=ExhibitionToExhibitBond.__table__,
-        order_by=Exhibit.id,
+        back_populates="exhibitions",
+        secondary="Exhibition_exhibits",
+        order_by="Exhibit.id",
         lazy="raise",
         viewonly=True,
+    )
+    photo: Mapped[File | None] = relationship(lazy="raise")
+    responsible: Mapped[Worker | None] = relationship(
+        back_populates="responsible_exhibitions", lazy="raise"
+    )
+    tickets: Mapped[list[Ticket]] = relationship(
+        back_populates="exhibition", lazy="raise", passive_deletes="all"
     )

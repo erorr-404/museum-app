@@ -1,25 +1,22 @@
-import enum
+from __future__ import annotations
+
 from datetime import datetime
 from decimal import Decimal
+from typing import TYPE_CHECKING, Literal
 
-from sqlalchemy import CheckConstraint, DateTime, Enum, ForeignKey, text
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, text
 from sqlalchemy.dialects.mysql import DECIMAL, INTEGER
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from . import Base
 
+if TYPE_CHECKING:
+    from .exhibitions import Exhibition
+    from .workers import Worker
 
-class TicketCategory(enum.StrEnum):
-    regular = "Дорослий"
-    student = "Студент"
-    child = "Дитячий"
-    pilga = "Пільговий"
+TicketCategory = Literal["Дорослий", "Студент", "Дитячий", "Пільговий"]
 
-
-class TicketStatus(enum.StrEnum):
-    purchased = "purchased"
-    used = "used"
-    refunded = "refunded"
+TicketStatus = Literal["purchased", "used", "refunded"]
 
 
 class Ticket(Base):
@@ -41,9 +38,6 @@ class Ticket(Base):
     )
 
     category: Mapped[TicketCategory] = mapped_column(
-        Enum(
-            TicketCategory, values_callable=lambda cls: [member.value for member in cls]
-        ),
         nullable=False,
     )
 
@@ -53,11 +47,13 @@ class Ticket(Base):
     )
 
     status: Mapped[TicketStatus] = mapped_column(
-        Enum(
-            TicketStatus, values_callable=lambda cls: [member.value for member in cls]
-        ),
         nullable=False,
     )
+
+    exhibition: Mapped[Exhibition | None] = relationship(
+        back_populates="tickets", lazy="raise"
+    )
+    issuer: Mapped[Worker] = relationship(back_populates="issued_tickets", lazy="raise")
 
     def __str__(self) -> str:
         return f"Ticket: id={self.id} exhibition_id={self.exhibition_id} issued_by={self.issued_by} category={self.category} price={self.price} purchased_at={self.purchased_at} status={self.status}"

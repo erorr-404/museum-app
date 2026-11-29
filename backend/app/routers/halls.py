@@ -7,6 +7,7 @@ from sqlalchemy.engine import CursorResult
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core import auth
+from app.core.files import get_photo, load_photo
 from app.db import get_db
 from app.models.halls import HallCreate, HallRead
 from app.routers.helpers import NonNegativeInt, db_write, require_staff_session
@@ -37,7 +38,9 @@ def read_hall(hall: Hall) -> HallRead:
 
 @router.get("/", status_code=200, dependencies=[Depends(require_staff_session)])
 async def get_halls(db: Annotated[AsyncSession, Depends(get_db)]) -> list[HallRead]:
-    halls = await db.scalars(select(Hall).order_by(Hall.id))
+    halls = await db.scalars(
+        select(Hall).options(load_photo(Hall.photo)).order_by(Hall.id)
+    )
     return [read_hall(hall) for hall in halls.all()]
 
 
@@ -45,7 +48,7 @@ async def get_halls(db: Annotated[AsyncSession, Depends(get_db)]) -> list[HallRe
 async def get_hall(
     id: NonNegativeInt, db: Annotated[AsyncSession, Depends(get_db)]
 ) -> HallRead:
-    hall = await db.get(Hall, id)
+    hall = await db.get(Hall, id, options=[load_photo(Hall.photo)])
     if hall is None:
         raise HTTPException(404, "Hall not found.")
     return read_hall(hall)
@@ -56,7 +59,8 @@ async def create_hall(
     payload: HallCreate, db: Annotated[AsyncSession, Depends(get_db)]
 ) -> HallRead:
     async with db_write(db):
-        hall = Hall(**payload.model_dump())
+        photo = await get_photo(db, payload.photo)
+        hall = Hall(**payload.model_dump(exclude={"photo"}), photo=photo)
         db.add(hall)
         await db.flush()
         return read_hall(hall)
@@ -73,7 +77,8 @@ async def update_hall(
         if hall is None:
             raise HTTPException(404, "Hall not found.")
 
-        for field, value in payload.model_dump().items():
+        hall.photo = await get_photo(db, payload.photo)
+        for field, value in payload.model_dump(exclude={"photo"}).items():
             setattr(hall, field, value)
 
         await db.flush()

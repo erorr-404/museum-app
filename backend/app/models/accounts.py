@@ -1,5 +1,7 @@
 from pydantic import BaseModel, ConfigDict, Field, NonNegativeInt
 
+from app.models.worker_brief import WorkerBrief
+
 Permission = bool
 
 
@@ -28,3 +30,12 @@ class AccountRead(AccountBase):
     model_config = ConfigDict(extra="forbid", from_attributes=True)
     id: NonNegativeInt
     is_active: bool = False
+
+
+class AccountBrief(BaseModel):
+    model_config = ConfigDict(extra="forbid", from_attributes=True)
+
+    id: NonNegativeInt
+    login: str = Field(max_length=32)
+    is_active: bool
+    worker: WorkerBrief

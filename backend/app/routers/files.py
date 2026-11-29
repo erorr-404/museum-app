@@ -12,12 +12,18 @@ from starlette.concurrency import run_in_threadpool
 
 from app.config import MAX_ORIGINAL_FILENAME_LENGTH, SESSION_COOKIE_NAME
 from app.core import auth
-from app.core.files import ImageProcessingError, delete_photo, list_files, save_photo
+from app.core.files import (
+    ImageProcessingError,
+    delete_photo,
+    list_files,
+    load_file_details,
+    save_photo,
+)
 from app.db import get_db
 from app.models.files import FileQuery, FileRead, FilesPage, FileVisibilityUpdate
 from app.routers.helpers import NonNegativeInt, db_write, require_staff_session
 from app.schemas.accounts import Account
-from app.schemas.file import File
+from app.schemas.files import File
 
 logger = logging.getLogger(__name__)
 
@@ -50,29 +56,15 @@ async def require_files_permission(
 async def get_files(
     query: Annotated[FileQuery, Query()],
     db: Annotated[AsyncSession, Depends(get_db)],
-):
+) -> FilesPage:
     files, total = await list_files(query, db)
 
-    result = FilesPage(
-        items=[
-            FileRead(
-                id=file.id,
-                url=f"/api/files/{file.id}",
-                mime=file.mime,
-                original_name=file.original_name,
-                size_bytes=file.size_bytes,
-                uploaded_at=file.uploaded_at,
-                uploaded_by=file.uploaded_by,
-                is_public=file.is_public,
-            )
-            for file in files
-        ],
+    return FilesPage(
+        items=[FileRead.model_validate(file) for file in files],
         page=query.page,
         page_size=query.page_size,
         total=total,
     )
-
-    return result
 
 
 @router.post(
@@ -121,22 +113,13 @@ async def create_upload_file(
             # зберігаємо метадані у бд
             db.add(new_file)
             await db.flush()
-            await db.refresh(new_file)
-
-            photo_url = f"/api/files/{new_file.id}"
+            loaded_file = await db.get(
+                File, new_file.id, options=[load_file_details()], populate_existing=True
+            )
 
             # валідуємо вихід і повертаємо його
             try:
-                file_model = FileRead(
-                    mime=new_file.mime,
-                    original_name=new_file.original_name,
-                    size_bytes=new_file.size_bytes,
-                    id=new_file.id,
-                    url=photo_url,
-                    uploaded_at=new_file.uploaded_at,
-                    uploaded_by=new_file.uploaded_by,
-                    is_public=new_file.is_public,
-                )
+                file_model = FileRead.model_validate(loaded_file)
 
             except ValidationError as e:
                 raise HTTPException(500, "Error during output validation.") from e

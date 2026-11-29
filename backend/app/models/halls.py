@@ -1,12 +1,12 @@
 from pydantic import BaseModel, ConfigDict, Field, NonNegativeInt
 
-from . import PhotoURL
+from .files import FileRead
 
 
 class HallCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    photo: PhotoURL
+    photo: FileRead | None
     name: str = Field(max_length=100)
     description: str = Field(max_length=500)
     responsible_id: NonNegativeInt | None

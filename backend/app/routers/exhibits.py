@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core import auth
 from app.core.exhibits import list_exhibits
+from app.core.files import get_photo, load_photo
 from app.db import get_db
 from app.models.exhibits import ExhibitCreate, ExhibitPage, ExhibitQuery, ExhibitRead
 from app.routers.helpers import NonNegativeInt, db_write, require_staff_session
@@ -71,7 +72,7 @@ async def create_exhibit(
 ) -> ExhibitRead:
     async with db_write(db):
         new_exhibit = Exhibit(
-            photo=payload.photo,
+            photo=await get_photo(db, payload.photo),
             name=payload.name,
             period=payload.period,
             condition=payload.condition,
@@ -91,7 +92,7 @@ async def get_exhibit_by_id(
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ExhibitRead:
 
-    stmt = select(Exhibit).where(Exhibit.id == id)
+    stmt = select(Exhibit).options(load_photo(Exhibit.photo)).where(Exhibit.id == id)
     result = await db.scalar(stmt)
 
     if result is None:
@@ -115,7 +116,8 @@ async def update_exhibit(
             raise HTTPException(404, "Exhibit not found.")
 
         #  саме тут ми змінюємо значення полів
-        for field, value in payload.model_dump().items():
+        exhibit.photo = await get_photo(db, payload.photo)
+        for field, value in payload.model_dump(exclude={"photo"}).items():
             setattr(exhibit, field, value)
 
         await db.flush()

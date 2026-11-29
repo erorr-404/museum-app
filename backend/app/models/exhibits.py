@@ -2,7 +2,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, NonNegativeInt
 
-from . import PhotoURL
+from .files import FileRead
 
 ExhibitCondition = Literal[
     "Потребує реставрації", "Задовільний", "Хороший", "Відмінний"
@@ -12,7 +12,7 @@ ExhibitCondition = Literal[
 class ExhibitCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    photo: PhotoURL
+    photo: FileRead | None
     name: str = Field(max_length=150)
     period: str = Field(max_length=100)
     condition: ExhibitCondition
