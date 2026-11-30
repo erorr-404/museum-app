@@ -7,7 +7,13 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core import auth
-from app.core.tickets import issue_ticket, list_tickets
+from app.core.tickets import (
+    TicketNotFound,
+    activate_ticket,
+    issue_ticket,
+    list_tickets,
+    refund_ticket,
+)
 from app.db import get_db
 from app.models.tickets import TicketCreate, TicketQuery, TicketRead, TicketsPage
 from app.routers.helpers import NonNegativeInt, require_staff_session
@@ -97,3 +103,48 @@ async def post_ticket(
 
     except SQLAlchemyError as e:
         raise HTTPException(500, "Internal SQLAlchemy exception") from e
+
+
+@router.post(
+    "/{id}/activate",
+    status_code=204,
+    dependencies=[Depends(require_tickets_permission)],
+)
+async def activate_ticket_by_id(
+    id: NonNegativeInt,
+    db: Annotated[AsyncSession, Depends(get_db)],
+):
+
+    try:
+        success = await activate_ticket(id, db)
+
+        if not success:
+            raise HTTPException(400, "Failed to issue a ticket.")
+
+    except ValueError as e:
+        raise HTTPException(409, "Used or refunded ticket can not be activated.") from e
+
+    except TicketNotFound as e:
+        raise HTTPException(404, "Ticket not found.") from e
+
+
+@router.post(
+    "/{id}/refund",
+    status_code=204,
+    dependencies=[Depends(require_tickets_permission)],
+)
+async def refund_ticket_by_id(
+    id: NonNegativeInt,
+    db: Annotated[AsyncSession, Depends(get_db)],
+):
+    try:
+        success = await refund_ticket(id, db)
+
+        if not success:
+            raise HTTPException(400, "Failed to issue a ticket.")
+
+    except ValueError as e:
+        raise HTTPException(409, "Used or refunded ticket can not be refunded.") from e
+
+    except TicketNotFound as e:
+        raise HTTPException(404, "Ticket not found.") from e

@@ -1,4 +1,3 @@
-import asyncio
 import enum
 import hashlib
 import secrets
@@ -7,6 +6,7 @@ from datetime import UTC, datetime, timedelta
 from pwdlib import PasswordHash
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from starlette.concurrency import run_in_threadpool
 
 from app.schemas.accounts import Account
 from app.schemas.sessions import Session
@@ -35,14 +35,26 @@ def hash_token(token: str) -> bytes:
     return hashlib.sha256(token.encode("ascii")).digest()
 
 
+async def hash_password(password: str) -> str:
+    # хешування пароля за доп. Argon2id це тривалий процес
+    # тому ми запускаємо його у thread pool, а не event loop
+    return await run_in_threadpool(password_hasher.hash, password)
+
+
+async def verify_password(password: str, hash: str):
+    return await run_in_threadpool(
+        password_hasher.verify,
+        password,
+        hash,
+    )
+
+
 async def login(db: AsyncSession, login: str, password: str) -> str:
     """Creates new session for account and store it in DB. Returns token."""
     account = await db.scalar(select(Account).where(Account.login == login))
     stored_hash = account.password_hash if account is not None else None
 
-    password_ok = await asyncio.to_thread(
-        password_hasher.verify, password, stored_hash or dummy_hash
-    )
+    password_ok = await verify_password(password, stored_hash or dummy_hash)
 
     if account is None or not account.is_active or not stored_hash or not password_ok:
         raise InvalidCredentials

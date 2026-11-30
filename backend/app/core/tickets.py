@@ -3,6 +3,7 @@ from typing import Annotated, Literal
 
 from fastapi import Depends
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import InstrumentedAttribute
 
@@ -10,10 +11,15 @@ from app.config import TICKET_PRICES
 from app.core import auth
 from app.db import get_db
 from app.models.tickets import TicketCreate, TicketQuery, TicketRead
-from app.routers.helpers import db_write
+from app.routers.helpers import NonNegativeInt, db_write
 from app.schemas.accounts import Account
 from app.schemas.tickets import Ticket
 from app.schemas.workers import Worker
+
+
+class TicketNotFound(Exception):
+    pass
+
 
 logger = getLogger(__name__)
 
@@ -111,3 +117,56 @@ async def list_tickets(
     total = (await db.scalar(count_stmt)) or 0
 
     return items, total
+
+
+async def activate_ticket(
+    ticket_id: NonNegativeInt, db: Annotated[AsyncSession, Depends(get_db)]
+) -> bool:
+
+    async with db_write(db):
+        try:
+            ticket = await db.get(Ticket, ticket_id, with_for_update=True)
+
+            if ticket is None:
+                raise TicketNotFound()
+
+            if ticket.status != "purchased":
+                raise ValueError("Used or refunded ticket can not be activated.")
+
+            ticket.status = "used"
+            ticket.activated_at = func.current_timestamp()
+
+            await db.flush()
+            return True
+
+        except IntegrityError:
+            return False
+
+        except SQLAlchemyError:
+            return False
+
+
+async def refund_ticket(
+    ticket_id: NonNegativeInt, db: Annotated[AsyncSession, Depends(get_db)]
+):
+    async with db_write(db):
+        try:
+            ticket = await db.get(Ticket, ticket_id, with_for_update=True)
+
+            if ticket is None:
+                raise TicketNotFound()
+
+            if ticket.status != "purchased":
+                raise ValueError("Used or refunded ticket can not be refund.")
+
+            ticket.status = "refunded"
+            ticket.refunded_at = func.current_timestamp()
+
+            await db.flush()
+            return True
+
+        except IntegrityError:
+            return False
+
+        except SQLAlchemyError:
+            return False

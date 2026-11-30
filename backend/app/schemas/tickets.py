@@ -45,6 +45,8 @@ class Ticket(Base):
     purchased_at: Mapped[datetime] = mapped_column(
         DateTime(), server_default=text("CURRENT_TIMESTAMP")
     )
+    activated_at: Mapped[datetime | None] = mapped_column(DateTime(), nullable=True)
+    refunded_at: Mapped[datetime | None] = mapped_column(DateTime(), nullable=True)
 
     status: Mapped[TicketStatus] = mapped_column(
         nullable=False,

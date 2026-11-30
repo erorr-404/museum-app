@@ -1,14 +1,17 @@
 from typing import Annotated, cast
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
-from pydantic import ValidationError
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete
 from sqlalchemy.engine import CursorResult
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
 
 from app.core import auth
-from app.core.files import get_photo, load_photo
+from app.core.exhibitions import (
+    list_exhibitions,
+    load_exhibition_details,
+    read_exhibition,
+)
+from app.core.files import get_photo
 from app.db import get_db
 from app.models.exhibitions import (
     ExhibitionPage,
@@ -27,20 +30,6 @@ router = APIRouter(
     responses={404: {"description": "Not found"}},
 )
 
-SORT_COLUMNS = {
-    "title": Exhibition.title,
-    "start_date": Exhibition.start_date,
-    "end_date": Exhibition.end_date,
-    "responsible_id": Exhibition.responsible_id,
-}
-
-
-def load_exhibition_details():
-    return (
-        load_photo(Exhibition.photo),
-        selectinload(Exhibition.exhibits).options(load_photo(Exhibit.photo)),
-    )
-
 
 async def require_exhibition_permission(
     token: Annotated[str, Depends(require_staff_session)],
@@ -53,45 +42,12 @@ async def require_exhibition_permission(
         raise HTTPException(403, "You do not have permission to manage exhibitions.")
 
 
-def read_exhibition(exhibition: Exhibition) -> ExhibitionRead:
-    """Validates Exhibition using ExhibitionRead Pydantic model."""
-    try:
-        return ExhibitionRead.model_validate(exhibition)
-    except ValidationError as e:
-        raise HTTPException(500, "Error during output validation.") from e
-
-
 @router.get("/", status_code=200, dependencies=[Depends(require_staff_session)])
 async def get_exhibitions(
     query: Annotated[ExhibitionQuery, Query()],
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ExhibitionPage:
-    filters = []
-    if query.title is not None:
-        filters.append(Exhibition.title.contains(query.title, autoescape=True))
-    if query.start_date is not None:
-        filters.append(Exhibition.start_date == query.start_date)
-    if query.end_date is not None:
-        filters.append(Exhibition.end_date == query.end_date)
-    if query.responsible_id is not None:
-        filters.append(Exhibition.responsible_id == query.responsible_id)
-
-    sort_column = SORT_COLUMNS[query.sort]
-    order = sort_column.asc() if query.direction == "asc" else sort_column.desc()
-
-    stmt = (
-        select(Exhibition)
-        .options(*load_exhibition_details())
-        .where(*filters)
-        .order_by(order, Exhibition.id)
-        .offset((query.page - 1) * query.page_size)
-        .limit(query.page_size)
-    )  # selectionload дозволяє отримати не тільки виставки, але й експонати, які в них входять
-
-    exhibitions = (await db.scalars(stmt)).all()
-
-    count_stmt = select(func.count()).select_from(Exhibition).where(*filters)
-    total = await db.scalar(count_stmt)
+    exhibitions, total = await list_exhibitions(query, db)
 
     return ExhibitionPage(
         items=[read_exhibition(exhibition) for exhibition in exhibitions],

@@ -163,6 +163,8 @@ CREATE TABLE `Tickets` (
     `category` ENUM('Дорослий', 'Студент', 'Дитячий', 'Пільговий') NOT NULL,
     `price` DECIMAL(10, 2) NOT NULL,
     `purchased_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `activated_at` DATETIME NULL,
+    `refunded_at` DATETIME NULL,
     `status` ENUM('purchased', 'used', 'refunded') NOT NULL,
     PRIMARY KEY (`id`),
     CONSTRAINT `chk_tickets_price_nonnegative` CHECK (`price` >= 0),
@@ -171,7 +173,6 @@ CREATE TABLE `Tickets` (
     CONSTRAINT `fk_tickets_issued_by` FOREIGN KEY (`issued_by`)
         REFERENCES `Workers` (`id`) ON DELETE RESTRICT
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci;
-
 
 -- The initial admin needs a worker because Accounts.worker_id is mandatory.
 -- These worker values are placeholders. The number is reserved for bootstrap.
@@ -202,7 +203,7 @@ INSERT INTO `Accounts` (
     `can_manage_files`
 ) VALUES (
     'admin',
-    NULL,
+    '$argon2id$v=19$m=65536,t=3,p=4$m1U4ZxB/ZH+V8f5jpEKkfQ$BHBwLqBJSy9MArbFFSweF1O1z0LLHtCfF12152f3GsA', -- THIS IS TEMPORARY PASSWORD
     @museumis_admin_worker_id,
     TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE
 );

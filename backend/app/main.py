@@ -1,6 +1,16 @@
 from fastapi import FastAPI
 
-from app.routers import auth, exhibitions, files, halls, positions, ticket, workers
+from app.routers import (
+    accounts,
+    auth,
+    exhibitions,
+    files,
+    halls,
+    positions,
+    public,
+    ticket,
+    workers,
+)
 
 app = FastAPI(title="Museum API", docs_url="/api/docs", openapi_url="/api/openapi.json")
 
@@ -12,8 +22,10 @@ def health() -> dict[str, str]:
 
 app.include_router(exhibitions.router)
 app.include_router(auth.router)
+app.include_router(accounts.router)
 app.include_router(positions.router)
 app.include_router(halls.router)
 app.include_router(workers.router)
 app.include_router(ticket.router)
 app.include_router(files.router)
+app.include_router(public.router)

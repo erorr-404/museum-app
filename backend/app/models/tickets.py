@@ -30,6 +30,8 @@ class TicketRead(TicketCreate):
     issued_by: PositiveInt
     price: TicketPrice  # у TS це має бути string
     purchased_at: datetime
+    activated_at: datetime | None = None
+    refunded_at: datetime | None = None
     status: TicketStatus
 
 
