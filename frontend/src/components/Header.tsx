@@ -3,7 +3,7 @@ import Logo from "../assets/museum.png";
 
 function Header() {
   return (
-    <header className=" bg-sky-400 py-5 px-10 flex flex-row gap-10 justify-between align-middle ">
+    <header className=" bg-sky-400 py-2 px-10 flex flex-row gap-10 justify-between align-middle ">
       <img src={Logo} alt="Museum logo" className="h-10" />
       <nav className="flex flex-row gap-5 justify-center align-middle">
         <HeaderLink url="/">Головна</HeaderLink>

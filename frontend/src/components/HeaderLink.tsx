@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Link } from "react-router";
 
 type HeaderProps = {
   url: string;
@@ -7,12 +8,12 @@ type HeaderProps = {
 
 function HeaderLink({ url, children }: HeaderProps) {
   return (
-    <a
-      href={url}
-      className="my-auto font-medium text-sky-50 hover:text-sky-500 text-lg "
+    <Link
+      to={url}
+      className="my-auto font-medium text-sky-50 hover:text-sky-700 duration-150 text-lg "
     >
       {children}
-    </a>
+    </Link>
   );
 }
 
