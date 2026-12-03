@@ -15,6 +15,13 @@ from app.models.accounts import AccountBrief
 from app.schemas.files import File
 
 
+class PublicFileBrief(BaseModel):
+    model_config = ConfigDict(extra="forbid", from_attributes=True)
+    id: NonNegativeInt
+    url: str
+    uploaded_at: datetime
+
+
 class FileCreate(BaseModel):
     model_config = ConfigDict(extra="forbid", from_attributes=True)
 

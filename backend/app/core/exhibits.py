@@ -24,7 +24,7 @@ async def list_exhibits(
     if query.period is not None:
         filters.append(Exhibit.period.contains(query.period, autoescape=True))
     if query.condition is not None:
-        filters.append(Exhibit.condition == query.period)
+        filters.append(Exhibit.condition == query.condition)
     if query.hall_id is not None:
         filters.append(Exhibit.hall_id == query.hall_id)
     if query.responsible_id is not None:

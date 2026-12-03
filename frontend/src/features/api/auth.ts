@@ -1,4 +1,4 @@
-import { AccountReadSchema, type AccountRead } from "../schemas/accounts";
+import type { AccountRead } from "../../api/generated/client";
 
 async function login(login: String, password: String): Promise<boolean> {
   const reqBody = {
@@ -44,19 +44,20 @@ async function logout() {
   }
 }
 
-async function getMyAccount(): Promise<AccountRead | null> {
-  const response = await fetch("/api/staff/auth/me");
+// TODO: get my account
+// async function getMyAccount(): Promise<AccountRead | null> {
+//   const response = await fetch("/api/staff/auth/me");
 
-  if (response.status === 401) {
-    return null;
-  }
+//   if (response.status === 401) {
+//     return null;
+//   }
 
-  if (!response.ok) {
-    throw new Error(
-      `GET /api/staff/auth/me failed with code ${response.status}`,
-    );
-  }
+//   if (!response.ok) {
+//     throw new Error(
+//       `GET /api/staff/auth/me failed with code ${response.status}`,
+//     );
+//   }
 
-  const raw = await response.json();
-  return AccountReadSchema.parse(raw);
-}
+//   const raw = await response.json();
+//   return AccountReadSchema.parse(raw);
+// }

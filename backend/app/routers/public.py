@@ -11,20 +11,22 @@ from app.models.exhibitions import (
     ExhibitionPage,
     ExhibitionQuery,
 )
-from app.models.exhibits import ExhibitPage, ExhibitQuery, ExhibitRead
+from app.models.exhibits import ExhibitQuery, PublicExhibitBrief, PublicExhibitPage
 
 router = APIRouter(prefix="/api", tags=["public"])
 
 
-@router.get("/exhibits", status_code=200, response_model=ExhibitPage, tags=["exhibits"])
+@router.get(
+    "/exhibits", status_code=200, response_model=PublicExhibitPage, tags=["exhibits"]
+)
 async def get_exhibits(
     query: Annotated[ExhibitQuery, Query()],
     db: Annotated[AsyncSession, Depends(get_db)],
 ):
     try:
         items, total = await list_exhibits(db, query)
-        return ExhibitPage(
-            items=[ExhibitRead.model_validate(item) for item in items],
+        return PublicExhibitPage(
+            items=[PublicExhibitBrief.model_validate(item) for item in items],
             page=query.page,
             page_size=query.page_size,
             total=total,
