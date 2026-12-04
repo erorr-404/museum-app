@@ -4,6 +4,7 @@ from app.routers import (
     accounts,
     auth,
     exhibitions,
+    exhibits,
     files,
     halls,
     positions,
@@ -22,6 +23,7 @@ def health() -> dict[str, str]:
 
 app.include_router(exhibitions.router)
 app.include_router(auth.router)
+app.include_router(exhibits.router)
 app.include_router(accounts.router)
 app.include_router(positions.router)
 app.include_router(halls.router)

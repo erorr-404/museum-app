@@ -41,7 +41,7 @@ function Exhibit(exhibitData: PublicExhibitBrief) {
   return (
     <div className="bg-white min-w-3xs max-w-3xs rounded-2xl flex flex-col shadow-xl pb-3">
       <img
-        className="rounded-t-2xl"
+        className="rounded-t-2xl aspect-square"
         src={source}
         alt={`Image of ${exhibitData.name}`}
       />

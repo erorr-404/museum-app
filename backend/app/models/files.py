@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any, Literal, Self
 
 from pydantic import (
@@ -7,6 +7,8 @@ from pydantic import (
     ConfigDict,
     Field,
     NonNegativeInt,
+    field_serializer,
+    field_validator,
     model_validator,
 )
 
@@ -15,11 +17,52 @@ from app.models.accounts import AccountBrief
 from app.schemas.files import File
 
 
+def normalize_utc_datetime(value: datetime | str) -> datetime:
+    """Нормалізує датачас, бо фронтенд очікує трохи інший формат."""
+    if isinstance(value, str):
+        value = datetime.fromisoformat(value.replace("Z", "+00:00"))  # noqa: FURB162
+    if value.tzinfo is None:
+        return value.replace(tzinfo=UTC)
+    return value.astimezone(UTC)
+
+
+def serialize_utc_datetime(value: datetime) -> str:
+    """Серіалізує датачас, перед тим нормалізувавши його для фронтенду."""
+    return normalize_utc_datetime(value).isoformat().replace("+00:00", "Z")
+
+
 class PublicFileBrief(BaseModel):
+    """Обрізана модель файлу, яка має використовуватись у публічних маршрутах."""
+
     model_config = ConfigDict(extra="forbid", from_attributes=True)
     id: NonNegativeInt
     url: str
-    uploaded_at: datetime
+    uploaded_at: AwareDatetime
+
+    # Нормалізує датачас для фронтенду
+    @field_validator("uploaded_at", mode="before")
+    @classmethod
+    def normalize_uploaded_at(cls, value: datetime | str) -> datetime:
+        """Нормалізує датачас для фронтенду"""
+        return normalize_utc_datetime(value)
+
+    # Серіалізує датачас у правильному форматі для фронтенду
+    @field_serializer("uploaded_at")
+    def serialize_uploaded_at(self, value: datetime) -> str:
+        """Серіалізує датачас у правильному форматі для фронтенду"""
+        return serialize_utc_datetime(value)
+
+    # Якщо файл передається як File, то його треба перетворити на нормальний формат
+    @model_validator(mode="before")
+    @classmethod
+    def read_file(cls, value: Any) -> Any:
+        if isinstance(value, File):
+            return {
+                "id": value.id,
+                "url": f"/api/files/{value.id}",
+                "uploaded_at": value.uploaded_at,
+            }
+        return value
 
 
 class FileCreate(BaseModel):
@@ -35,12 +78,27 @@ class FileRead(FileCreate):
 
     id: NonNegativeInt
     url: str
-    uploaded_at: datetime
+    uploaded_at: AwareDatetime
     uploaded_by: AccountBrief
     is_public: bool
 
+    # Нормалізує датачас для фронтенду
+    @field_validator("uploaded_at", mode="before")
+    @classmethod
+    def normalize_uploaded_at(cls, value: datetime | str) -> datetime:
+        """Нормалізує датачас для фронтенду"""
+        return normalize_utc_datetime(value)
+
+    # Серіалізує датачас у правильному форматі для фронтенду
+    @field_serializer("uploaded_at")
+    def serialize_uploaded_at(self, value: datetime) -> str:
+        """Серіалізує датачас у правильному форматі для фронтенду"""
+        return serialize_utc_datetime(value)
+
+    # Якщо файл переданий як File, то його треба вручну перетворити.
     @model_validator(mode="before")
     def read_file(cls, value: Any) -> Any:
+        """Якщо файл переданий як File, то його треба вручну перетворити."""
         if isinstance(value, File):
             return {
                 "id": value.id,
@@ -81,8 +139,10 @@ class FileQuery(BaseModel):
     sort: Literal["id", "name", "size", "uploaded_at"] = "uploaded_at"
     direction: Literal["asc", "desc"] = "desc"
 
+    # Перевіряє діапазон дат та розміру
     @model_validator(mode="after")
     def validate_ranges(self) -> Self:
+        """Перевіряє діапазон дат та розміру."""
         if (
             self.size_bytes_min is not None
             and self.size_bytes_max is not None

@@ -11,11 +11,10 @@ import type { ExhibitCondition, ExhibitSort } from "../api/types";
 function limitSortMethods(input: string | null): ExhibitSort {
   switch (input) {
     case "name":
-      return "name";
-
+    case "period":
     case "condition":
-      return "condition";
-
+    case "hall_id":
+      return input;
     default:
       return undefined;
   }
@@ -24,6 +23,7 @@ function limitSortMethods(input: string | null): ExhibitSort {
 function ExhibitsPage() {
   const appContext = useContext(AppContext);
 
+  const [exhibitPage, setExhibitPage] = useState<number>(1);
   const [sortMethod, setSortMethod] = useState<string | null>(null);
   const [nameFilter, setNameFilter] = useState<string | null>(null);
   const [periodFilter, setPeriodFilter] = useState<string | null>(null);
@@ -39,11 +39,9 @@ function ExhibitsPage() {
       try {
         const fetched = await api.get("/api/exhibits", {
           query: {
-            page: 1,
-            page_size: 20,
+            page: exhibitPage,
+            page_size: 15,
             condition: conditionFilter,
-            hall_id: null,
-            responsible_id: null,
             name: nameFilter,
             period: periodFilter,
             sort: limitSortMethods(sortMethod),
@@ -57,7 +55,7 @@ function ExhibitsPage() {
     };
 
     fetchExhibits();
-  }, [conditionFilter, nameFilter, periodFilter, sortMethod]);
+  }, [conditionFilter, nameFilter, periodFilter, sortMethod, exhibitPage]);
 
   return (
     <main className="flex flex-col gap-7 py-7">
@@ -118,7 +116,16 @@ function ExhibitsPage() {
           <option value="name">Назва</option>
           <option value="condition">Стан</option>
         </Select>
-        <Button className="w-full lg:w-auto">Пошук</Button>
+        <Input
+          onChange={(e) => {
+            setExhibitPage(Number(e.target.value));
+          }}
+          type="number"
+          id="page-input"
+          label="Сторінка"
+          value={exhibitPage}
+        />
+        {/* <Button className="w-full lg:w-auto">Пошук</Button> */}
       </div>
       <div className="flex flex-row flex-wrap gap-5 justify-center mx-15 my-5">
         {exhibits.map((exh) => (

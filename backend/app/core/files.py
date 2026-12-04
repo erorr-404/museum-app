@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import InstrumentedAttribute, selectinload
 
 from app.config import MAX_DIMENSION, MAX_FILE_SIZE, PHOTO_FORMATS, UPLOAD_DIR
-from app.models.files import FileQuery, FileRead
+from app.models.files import FileQuery
 from app.schemas.accounts import Account
 from app.schemas.files import File
 from app.schemas.workers import Worker
@@ -130,11 +130,11 @@ def load_photo(photo: InstrumentedAttribute[File | None]):
     return selectinload(photo).options(load_file_details())
 
 
-async def get_photo(db: AsyncSession, photo: FileRead | None) -> File | None:
-    if photo is None:
+async def get_photo(db: AsyncSession, photo_id: int | None) -> File | None:
+    if photo_id is None:
         return None
     file = await db.get(
-        File, photo.id, options=[load_file_details()], populate_existing=True
+        File, photo_id, options=[load_file_details()], populate_existing=True
     )
     if file is None:
         raise HTTPException(404, "Photo not found.")

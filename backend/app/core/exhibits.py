@@ -3,9 +3,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import InstrumentedAttribute
 
 from app.core.files import load_photo
-from app.models.exhibits import ExhibitQuery
+from app.models.exhibit_query import ExhibitQuery
 from app.schemas.exhibits import Exhibit
 
+# Словник відповідностей значень сортування до полів схеми
 SORT_COLUMNS: dict[str, InstrumentedAttribute] = {
     "name": Exhibit.name,
     "period": Exhibit.period,
@@ -17,6 +18,7 @@ SORT_COLUMNS: dict[str, InstrumentedAttribute] = {
 async def list_exhibits(
     db: AsyncSession, query: ExhibitQuery
 ) -> tuple[list[Exhibit], int]:
+    """Конструює набір фільтрів із запиту. Звертається до SQLAlchemy за файлами."""
     filters = []
 
     if query.name is not None:

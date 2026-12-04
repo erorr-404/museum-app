@@ -10,7 +10,7 @@ from .files import FileRead
 class ExhibitionsCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    photo: FileRead | None
+    photo: NonNegativeInt | None
     title: str = Field(max_length=150)
     start_date: date
     end_date: date
@@ -23,10 +23,15 @@ class ExhibitionsCreate(BaseModel):
         return self
 
 
-class ExhibitionRead(ExhibitionsCreate):
+class ExhibitionRead(BaseModel):
     model_config = ConfigDict(extra="forbid", from_attributes=True)
 
     id: NonNegativeInt
+    photo: FileRead | None
+    title: str = Field(max_length=150)
+    start_date: date
+    end_date: date
+    responsible_id: NonNegativeInt | None
     exhibits: list[ExhibitRead]
 
 

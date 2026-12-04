@@ -1,3 +1,4 @@
+import logging
 from typing import Annotated, cast
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
@@ -10,15 +11,20 @@ from app.core import auth
 from app.core.exhibits import list_exhibits
 from app.core.files import get_photo, load_photo
 from app.db import get_db
-from app.models.exhibits import ExhibitCreate, ExhibitPage, ExhibitQuery, ExhibitRead
+from app.models.exhibit_query import ExhibitQuery
+from app.models.exhibits import ExhibitCreate, ExhibitPage, ExhibitRead
 from app.routers.helpers import NonNegativeInt, db_write, require_staff_session
 from app.schemas.exhibits import Exhibit
+from app.schemas.halls import Hall
+from app.schemas.workers import Worker
 
 router = APIRouter(
     prefix="/api/staff/exhibits",
     tags=["exhibits", "staff"],
     responses={404: {"description": "Not found"}},
 )
+
+logger = logging.getLogger(__name__)
 
 
 async def require_exhibit_permission(
@@ -35,6 +41,7 @@ def exhibit_scheme_to_model(exhibit: Exhibit):
     try:
         return ExhibitRead.model_validate(exhibit)
     except ValueError as e:
+        logger.error(e)
         raise HTTPException(500, "Error during output validation.") from e
 
 
@@ -59,9 +66,11 @@ async def get_exhibits(
         )
 
     except ValueError as e:
+        logger.error(e)
         raise HTTPException(500, "Error during output validation.") from e
 
     except SQLAlchemyError as e:
+        logger.error(e)
         raise HTTPException(500, "SQLAlchemy error.") from e
 
 
@@ -71,8 +80,16 @@ async def create_exhibit(
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ExhibitRead:
     async with db_write(db):
+        photo = await get_photo(db, payload.photo)
+        if await db.get(Hall, payload.hall_id) is None:
+            raise HTTPException(404, "Hall not found.")
+        if payload.responsible_id is not None and await db.get(
+            Worker, payload.responsible_id
+        ) is None:
+            raise HTTPException(404, "Responsible worker not found.")
+
         new_exhibit = Exhibit(
-            photo=await get_photo(db, payload.photo),
+            photo_id=photo.id if photo is not None else None,
             name=payload.name,
             period=payload.period,
             condition=payload.condition,
@@ -83,7 +100,14 @@ async def create_exhibit(
         db.add(new_exhibit)
         await db.flush()
 
-        return exhibit_scheme_to_model(new_exhibit)
+        exhibit = await db.scalar(
+            select(Exhibit)
+            .options(load_photo(Exhibit.photo))
+            .where(Exhibit.id == new_exhibit.id)
+            .execution_options(populate_existing=True)
+        )
+        assert exhibit is not None
+        return exhibit_scheme_to_model(exhibit)
 
 
 @router.get("/{id}", status_code=200, dependencies=[Depends(require_staff_session)])
@@ -115,12 +139,26 @@ async def update_exhibit(
         if exhibit is None:
             raise HTTPException(404, "Exhibit not found.")
 
-        #  саме тут ми змінюємо значення полів
-        exhibit.photo = await get_photo(db, payload.photo)
+        photo = await get_photo(db, payload.photo)
+        if await db.get(Hall, payload.hall_id) is None:
+            raise HTTPException(404, "Hall not found.")
+        if payload.responsible_id is not None and await db.get(
+            Worker, payload.responsible_id
+        ) is None:
+            raise HTTPException(404, "Responsible worker not found.")
+
+        exhibit.photo_id = photo.id if photo is not None else None
         for field, value in payload.model_dump(exclude={"photo"}).items():
             setattr(exhibit, field, value)
 
         await db.flush()
+        exhibit = await db.scalar(
+            select(Exhibit)
+            .options(load_photo(Exhibit.photo))
+            .where(Exhibit.id == id)
+            .execution_options(populate_existing=True)
+        )
+        assert exhibit is not None
         return exhibit_scheme_to_model(exhibit)
 
 

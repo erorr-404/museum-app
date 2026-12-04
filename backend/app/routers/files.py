@@ -6,7 +6,6 @@ from fastapi import APIRouter, Depends, Form, HTTPException, Query, Request, Upl
 from fastapi.responses import FileResponse
 from pydantic import ValidationError
 from sqlalchemy import select
-from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.concurrency import run_in_threadpool
 
@@ -191,20 +190,14 @@ async def delete_file(id: NonNegativeInt, db: Annotated[AsyncSession, Depends(ge
     if file is None:
         raise HTTPException(404, "File not found.")
 
-    try:
-        file_path = file.file_path
+    file_path = file.file_path
+    async with db_write(db):
         await db.delete(file)
         await db.flush()
-
-    except IntegrityError as e:
-        raise HTTPException(409, "Operation violated DB constraint.") from e
-
-    except SQLAlchemyError as e:
-        raise HTTPException(500, "SQLAlchemy error.") from e
 
     try:
         delete_photo(file_path)
 
     except OSError:
         logger.exception("Could not remove image: %s", file_path)
-        raise
+        raise HTTPException(500, "File metadata was deleted, but image cleanup failed.")
