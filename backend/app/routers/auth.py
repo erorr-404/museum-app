@@ -9,7 +9,7 @@ from app.core import auth
 from app.db import get_db
 from app.models.accounts import AccountRead
 from app.models.auth import LoginRequest
-from app.routers.helpers import validate_token_from_cookies
+from app.routers.helpers import require_staff_session, validate_token_from_cookies
 
 router = APIRouter(prefix="/api/staff/auth", tags=["auth", "staff"])
 
@@ -65,6 +65,12 @@ async def logout(
     response = Response(status_code=204)
     response.delete_cookie(key=SESSION_COOKIE_NAME, path=SESSION_COOKIE_PATH)
     return response
+
+
+@router.get("/validate", status_code=204, dependencies=[Depends(require_staff_session)])
+async def check_session():
+    """Тут можна перевірити, чи дійсна у вас сесія."""
+    return Response(None, 204)
 
 
 @router.get("/me", status_code=200, dependencies=[Depends(verify_origin)])

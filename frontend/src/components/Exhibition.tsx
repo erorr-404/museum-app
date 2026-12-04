@@ -1,5 +1,6 @@
 import { type ExhibitionRead } from "../api/generated/client";
 import { H3 } from "./Headers";
+import NotFoundImage from "../assets/notfound.png";
 
 type ExhibitionProps = {
   exhibition: ExhibitionRead;
@@ -12,8 +13,8 @@ function Exhibition({ exhibition }: ExhibitionProps) {
       className="rounded-xl bg-white py-10 px-6 shadow flex flex-row gap-5"
     >
       <img
-        className="rounded aspect-square"
-        src={exhibition.photo === null ? "notfound.png" : exhibition.photo.url}
+        className="rounded aspect-6/4 object-cover"
+        src={exhibition.photo === null ? NotFoundImage : exhibition.photo.url}
         alt={`Image of ${exhibition.title}`}
       />
       <div className="flex flex-col">

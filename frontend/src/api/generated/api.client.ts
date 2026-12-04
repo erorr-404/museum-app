@@ -18,10 +18,11 @@ import { type Fetcher, type RequestFormat, createApiClient } from "./client.ts";
 
 // Basic configuration. Pass an explicit URL to createApi() in browser-only runtimes.
 const VITE_API_URL =
-  (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.["VITE_API_URL"] ??
-  "https://api.example.com";
+  (globalThis as { process?: { env?: Record<string, string | undefined> } })
+    .process?.env?.["VITE_API_URL"] ?? "https://api.example.com";
 
-const isMutationMethod = (method: string) => ["post", "put", "patch", "delete"].includes(method.toLowerCase());
+const isMutationMethod = (method: string) =>
+  ["post", "put", "patch", "delete"].includes(method.toLowerCase());
 
 /** Encode body according to OpenAPI requestBody content type (`requestFormat`). */
 const encodeRequestBody = ((requestFormat, body) => {
@@ -64,10 +65,18 @@ const encodeRequestBody = ((requestFormat, body) => {
           }
         }
       }
-      return { body: searchParams, contentType: "application/x-www-form-urlencoded" };
+      return {
+        body: searchParams,
+        contentType: "application/x-www-form-urlencoded",
+      };
     }
     case "binary": {
-      if (typeof body === "string" || body instanceof Blob || body instanceof ArrayBuffer || ArrayBuffer.isView(body)) {
+      if (
+        typeof body === "string" ||
+        body instanceof Blob ||
+        body instanceof ArrayBuffer ||
+        ArrayBuffer.isView(body)
+      ) {
         return { body, contentType: "application/octet-stream" };
       }
       throw new TypeError(
@@ -80,7 +89,10 @@ const encodeRequestBody = ((requestFormat, body) => {
     default:
       return { body: JSON.stringify(body), contentType: "application/json" };
   }
-}) as (requestFormat: RequestFormat, body: unknown) => { body?: BodyInit; contentType?: string };
+}) as (
+  requestFormat: RequestFormat,
+  body: unknown,
+) => { body?: BodyInit; contentType?: string };
 
 /**
  * Simple fetcher implementation without external dependencies.
@@ -95,21 +107,29 @@ export const fetchApi: Fetcher["fetch"] = async (input) => {
 
   let body: BodyInit | undefined;
   if (isMutationMethod(input.method)) {
-    const encoded = encodeRequestBody(input.requestFormat, input.parameters?.body);
+    const encoded = encodeRequestBody(
+      input.requestFormat,
+      input.parameters?.body,
+    );
     body = encoded.body;
     if (encoded.contentType && !headers.has("content-type")) {
       headers.set("Content-Type", encoded.contentType);
     }
   }
 
-  const serializeParameterValue = (value: unknown, explode: boolean): string => {
+  const serializeParameterValue = (
+    value: unknown,
+    explode: boolean,
+  ): string => {
     if (Array.isArray(value))
       return value
         .filter((item) => item != null)
         .map(String)
         .join(",");
     if (value && typeof value === "object") {
-      const entries = Object.entries(value as Record<string, unknown>).filter(([, item]) => item != null);
+      const entries = Object.entries(value as Record<string, unknown>).filter(
+        ([, item]) => item != null,
+      );
       return explode
         ? entries.map(([key, item]) => key + "=" + String(item)).join(",")
         : entries.flatMap(([key, item]) => [key, String(item)]).join(",");
@@ -122,7 +142,10 @@ export const fetchApi: Fetcher["fetch"] = async (input) => {
     Object.entries(input.parameters.header).forEach(([key, value]) => {
       if (value != null) {
         const style = input.parameterStyles?.header?.[key];
-        headers.set(key, serializeParameterValue(value, style?.explode ?? false));
+        headers.set(
+          key,
+          serializeParameterValue(value, style?.explode ?? false),
+        );
       }
     });
   }
@@ -134,19 +157,35 @@ export const fetchApi: Fetcher["fetch"] = async (input) => {
       if (value == null) return;
       const style = input.parameterStyles?.cookie?.[key];
       const explode = style?.explode ?? true;
-      if (style?.style === "form" && explode && value && typeof value === "object" && !Array.isArray(value)) {
-        Object.entries(value as Record<string, unknown>).forEach(([nestedKey, nestedValue]) => {
-          if (nestedValue != null) cookieParts.push(nestedKey + "=" + String(nestedValue));
-        });
+      if (
+        style?.style === "form" &&
+        explode &&
+        value &&
+        typeof value === "object" &&
+        !Array.isArray(value)
+      ) {
+        Object.entries(value as Record<string, unknown>).forEach(
+          ([nestedKey, nestedValue]) => {
+            if (nestedValue != null)
+              cookieParts.push(nestedKey + "=" + String(nestedValue));
+          },
+        );
       } else if (style?.style === "form" && explode && Array.isArray(value)) {
-        value.forEach((item) => item != null && cookieParts.push(key + "=" + String(item)));
+        value.forEach(
+          (item) => item != null && cookieParts.push(key + "=" + String(item)),
+        );
       } else {
         cookieParts.push(key + "=" + serializeParameterValue(value, explode));
       }
     });
     if (cookieParts.length) {
       const existing = headers.get("cookie");
-      headers.set("cookie", existing ? existing + "; " + cookieParts.join("; ") : cookieParts.join("; "));
+      headers.set(
+        "cookie",
+        existing
+          ? existing + "; " + cookieParts.join("; ")
+          : cookieParts.join("; "),
+      );
     }
   }
 
@@ -161,6 +200,7 @@ export const fetchApi: Fetcher["fetch"] = async (input) => {
 };
 
 /** Create a client with an explicit base URL when your runtime owns environment access. */
-export const createApi = (baseUrl = VITE_API_URL) => createApiClient({ fetch: fetchApi }, baseUrl);
+export const createApi = (baseUrl = VITE_API_URL) =>
+  createApiClient({ fetch: fetchApi }, baseUrl);
 
 export const api = createApi();

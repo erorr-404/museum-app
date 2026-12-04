@@ -70,6 +70,14 @@ export namespace Schemas {
     file: string;
     is_public?: boolean;
   };
+  export type ExhibitCreate = {
+    photo?: number | null;
+    name: string;
+    period: string;
+    condition: "Потребує реставрації" | "Задовільний" | "Хороший" | "Відмінний";
+    hall_id: number;
+    responsible_id: number | null;
+  };
   export type FileRead = {
     mime: string;
     original_name: string;
@@ -81,21 +89,27 @@ export namespace Schemas {
     is_public: boolean;
   };
   export type ExhibitRead = {
+    id: number;
     photo: FileRead | null;
     name: string;
     period: string;
     condition: "Потребує реставрації" | "Задовільний" | "Хороший" | "Відмінний";
     hall_id: number;
     responsible_id: number | null;
-    id: number;
+  };
+  export type ExhibitPage = {
+    items: Array<ExhibitRead>;
+    page: number;
+    page_size: number;
+    total: number;
   };
   export type ExhibitionRead = {
+    id: number;
     photo: FileRead | null;
     title: string;
     start_date: string;
     end_date: string;
     responsible_id: number | null;
-    id: number;
     exhibits: Array<ExhibitRead>;
   };
   export type ExhibitionPage = {
@@ -105,7 +119,7 @@ export namespace Schemas {
     total: number;
   };
   export type ExhibitionsCreate = {
-    photo: FileRead | null;
+    photo: number | null;
     title: string;
     start_date: string;
     end_date: string;
@@ -127,20 +141,23 @@ export namespace Schemas {
   };
   export type HTTPValidationError = Partial<{ detail: Array<ValidationError> }>;
   export type HallCreate = {
-    photo: FileRead | null;
+    photo: number | null;
     name: string;
     description: string;
     responsible_id: number | null;
   };
   export type HallRead = {
+    id: number;
     photo: FileRead | null;
     name: string;
     description: string;
     responsible_id: number | null;
-    id: number;
   };
   export type LoginRequest = { login: string; password: string };
   export type PositionCreate = { title: string };
+  /**
+   * Обрізана модель файлу, яка має використовуватись у публічних маршрутах.
+   */
   export type PublicFileBrief = {
     id: number;
     url: string;
@@ -182,7 +199,7 @@ export namespace Schemas {
     total: number;
   };
   export type WorkerCreate = {
-    photo: FileRead | null;
+    photo: number | null;
     first_name: string;
     second_name: string;
     fathers_name: string | null;
@@ -191,6 +208,7 @@ export namespace Schemas {
     position_id: number | null;
   };
   export type WorkerRead = {
+    id: number;
     photo: FileRead | null;
     first_name: string;
     second_name: string;
@@ -198,7 +216,6 @@ export namespace Schemas {
     date_of_birth: string;
     number: string;
     position_id: number | null;
-    id: number;
     account: AccountRead | null;
   };
 
@@ -331,6 +348,17 @@ export namespace Endpoints {
     parameters: never;
     responses: { 204: unknown };
   };
+  /**
+   * Тут можна перевірити, чи дійсна у вас сесія.
+   */
+  export type get_Check_session_api_staff_auth_validate_get = {
+    method: "GET";
+    path: "/api/staff/auth/validate";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: never;
+    responses: { 204: unknown };
+  };
   export type get_Get_my_profile_api_staff_auth_me_get = {
     method: "GET";
     path: "/api/staff/auth/me";
@@ -338,6 +366,86 @@ export namespace Endpoints {
     responseFormat: "json";
     parameters: never;
     responses: { 200: Schemas.AccountRead };
+  };
+  export type get_Get_exhibits_api_staff_exhibits__get = {
+    method: "GET";
+    path: "/api/staff/exhibits/";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      query?: Partial<{
+        name: string | null;
+        period: string | null;
+        condition:
+          | ("Потребує реставрації" | "Задовільний" | "Хороший" | "Відмінний")
+          | null;
+        hall_id: number | null;
+        responsible_id: number | null;
+        page: number;
+        page_size: number;
+        sort: "name" | "period" | "condition" | "hall_id";
+        direction: "asc" | "desc";
+      }>;
+    };
+    responses: {
+      200: Schemas.ExhibitPage;
+      404: unknown;
+      422: Schemas.HTTPValidationError;
+    };
+  };
+  export type post_Create_exhibit_api_staff_exhibits__post = {
+    method: "POST";
+    path: "/api/staff/exhibits/";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      body: Schemas.ExhibitCreate;
+    };
+    responses: {
+      201: Schemas.ExhibitRead;
+      404: unknown;
+      422: Schemas.HTTPValidationError;
+    };
+  };
+  export type get_Get_exhibit_by_id_api_staff_exhibits__id__get = {
+    method: "GET";
+    path: "/api/staff/exhibits/{id}";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      path: { id: number };
+    };
+    responses: {
+      200: Schemas.ExhibitRead;
+      404: unknown;
+      422: Schemas.HTTPValidationError;
+    };
+  };
+  export type put_Update_exhibit_api_staff_exhibits__id__put = {
+    method: "PUT";
+    path: "/api/staff/exhibits/{id}";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      path: { id: number };
+
+      body: Schemas.ExhibitCreate;
+    };
+    responses: {
+      200: Schemas.ExhibitRead;
+      404: unknown;
+      422: Schemas.HTTPValidationError;
+    };
+  };
+  export type delete_Remove_exhibit_api_staff_exhibits__id__delete = {
+    method: "DELETE";
+    path: "/api/staff/exhibits/{id}";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      path: { id: number };
+    };
+    responses: { 204: unknown; 404: unknown; 422: Schemas.HTTPValidationError };
   };
   export type get_Get_accounts_api_staff_accounts__get = {
     method: "GET";
@@ -772,6 +880,9 @@ export namespace Endpoints {
     };
     responses: { 204: unknown; 404: unknown; 422: Schemas.HTTPValidationError };
   };
+  /**
+   * Публічно доступний запит для пошуку експонатів.
+   */
   export type get_Get_exhibits_api_exhibits_get = {
     method: "GET";
     path: "/api/exhibits";
@@ -829,7 +940,10 @@ export type EndpointByMethod = {
     "/api/health": Endpoints.get_Health_api_health_get;
     "/api/staff/exhibitions/": Endpoints.get_Get_exhibitions_api_staff_exhibitions__get;
     "/api/staff/exhibitions/{id}": Endpoints.get_Get_exhibition_by_id_api_staff_exhibitions__id__get;
+    "/api/staff/auth/validate": Endpoints.get_Check_session_api_staff_auth_validate_get;
     "/api/staff/auth/me": Endpoints.get_Get_my_profile_api_staff_auth_me_get;
+    "/api/staff/exhibits/": Endpoints.get_Get_exhibits_api_staff_exhibits__get;
+    "/api/staff/exhibits/{id}": Endpoints.get_Get_exhibit_by_id_api_staff_exhibits__id__get;
     "/api/staff/accounts/": Endpoints.get_Get_accounts_api_staff_accounts__get;
     "/api/staff/positions/": Endpoints.get_Get_all_positions_api_staff_positions__get;
     "/api/staff/positions/{id}": Endpoints.get_Get_position_api_staff_positions__id__get;
@@ -849,6 +963,7 @@ export type EndpointByMethod = {
     "/api/staff/exhibitions/{exhibition_id}/exhibits/{exhibit_id}": Endpoints.post_Add_exhibit_to_exhibition_api_staff_exhibitions__exhibition_id__exhibits__exhibit_id__post;
     "/api/staff/auth/login": Endpoints.post_Login_api_staff_auth_login_post;
     "/api/staff/auth/logout": Endpoints.post_Logout_api_staff_auth_logout_post;
+    "/api/staff/exhibits/": Endpoints.post_Create_exhibit_api_staff_exhibits__post;
     "/api/staff/accounts/": Endpoints.post_Create_account_api_staff_accounts__post;
     "/api/staff/positions/": Endpoints.post_Create_position_api_staff_positions__post;
     "/api/staff/halls/": Endpoints.post_Create_hall_api_staff_halls__post;
@@ -860,6 +975,7 @@ export type EndpointByMethod = {
   };
   put: {
     "/api/staff/exhibitions/{id}": Endpoints.put_Edit_exhibition_api_staff_exhibitions__id__put;
+    "/api/staff/exhibits/{id}": Endpoints.put_Update_exhibit_api_staff_exhibits__id__put;
     "/api/staff/accounts/me/password": Endpoints.put_Change_my_password_api_staff_accounts_me_password_put;
     "/api/staff/accounts/{id}": Endpoints.put_Update_account_api_staff_accounts__id__put;
     "/api/staff/positions/{id}": Endpoints.put_Update_position_api_staff_positions__id__put;
@@ -868,6 +984,7 @@ export type EndpointByMethod = {
   };
   delete: {
     "/api/staff/exhibitions/{exhibition_id}/exhibits/{exhibit_id}": Endpoints.delete_Remove_exhibit_from_exhibition_api_staff_exhibitions__exhibition_id__exhibits__exhibit_id__delete;
+    "/api/staff/exhibits/{id}": Endpoints.delete_Remove_exhibit_api_staff_exhibits__id__delete;
     "/api/staff/accounts/{id}": Endpoints.delete_Remove_account_api_staff_accounts__id__delete;
     "/api/staff/positions/{id}": Endpoints.delete_Remove_position_api_staff_positions__id__delete;
     "/api/staff/halls/{id}": Endpoints.delete_Remove_hall_api_staff_halls__id__delete;

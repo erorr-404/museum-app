@@ -24,6 +24,7 @@ def validate_token_from_cookies(request: Request) -> str:
 async def require_staff_session(
     request: Request, db: Annotated[AsyncSession, Depends(get_db)]
 ) -> str:
+    """Returns session token. If session is not valid, raises HTTPException."""
     token = validate_token_from_cookies(request)
     if not await auth.session_valid(db, token):
         raise HTTPException(401, "Invalid or expired session.")

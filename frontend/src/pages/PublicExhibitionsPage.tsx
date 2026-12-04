@@ -5,6 +5,7 @@ import Select from "../components/Select";
 import type { ExhibitionPage } from "../api/generated/client";
 import { AppContext } from "../features/AppContext";
 import Exhibition from "../components/Exhibition";
+import FilterPanel from "../components/FilterPanel";
 
 type ExhibitionSort = "title" | "start_date" | "end_date" | "responsible_id";
 
@@ -21,11 +22,14 @@ function limitSortMethod(value: string | null): ExhibitionSort | undefined {
 }
 
 function PublicExhibitionPage() {
-  const { api } = useContext(AppContext);
+  const context = useContext(AppContext);
+  if (!context) throw new Error("AppContext is missing.");
+
+  const { api } = context;
 
   const [page, setPage] = useState(1);
   const [title, setTitle] = useState<string | null>(null);
-  const [startDate, setStartDate] = useState<string | null>(null);
+  const [startDate, setStartDate] = useState<string | null>(null); // TODO: встановлювати початкову дату як сьогодні
   const [endDate, setEndDate] = useState<string | null>(null);
   const [sortMethod, setSortMethod] = useState<string | null>("title");
   const [exhibitions, setExhibitions] = useState<ExhibitionPage["items"]>([]);
@@ -58,7 +62,7 @@ function PublicExhibitionPage() {
     <main className="flex flex-col gap-7 py-7">
       <H1>Виставки</H1>
 
-      <div className="mx-auto flex w-full max-w-5xl flex-wrap items-end justify-center gap-3 px-5">
+      <FilterPanel>
         <Input
           id="exhibition-title-filter"
           label="Назва"
@@ -109,7 +113,7 @@ function PublicExhibitionPage() {
             setPage(Number.isInteger(value) && value > 0 ? value : 1);
           }}
         />
-      </div>
+      </FilterPanel>
 
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 px-5">
         {exhibitions.length === 0 ? (

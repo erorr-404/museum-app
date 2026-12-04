@@ -1,14 +1,12 @@
-import Header from "../components/Header";
+import { H1 } from "../components/Headers";
 
 function NotFoundPage() {
   return (
-    <>
-      <main className="py-10 px-20">
-        <h1 className="text-center text-6xl font-bold ">
-          Сторінку не знайдено
-        </h1>
-      </main>
-    </>
+    <main className="py-15">
+      <H1 className="text-center text-6xl font-bold my-20 ">
+        Сторінку не знайдено
+      </H1>
+    </main>
   );
 }
 

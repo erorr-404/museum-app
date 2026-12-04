@@ -1,11 +1,15 @@
-import { createContext } from "react";
-import { ApiClient, createApiClient } from "../api/generated/client";
-import { fetchApi } from "../api/generated/api.client";
+import { createContext, type Dispatch, type SetStateAction } from "react";
+import { AccountRead, ApiClient, WorkerRead } from "../api/generated/client";
 
 type AppContextType = {
   api: ApiClient;
+
+  currentAccount: AccountRead | null;
+  setCurrentAccount: Dispatch<SetStateAction<AccountRead | null>>;
+
+  currentWorker: WorkerRead | null;
+  setCurrentWorker: Dispatch<SetStateAction<WorkerRead | null>>;
+  workerStatus: "idle" | "loading" | "loaded" | "error";
 };
 
-export const AppContext = createContext<AppContextType>({
-  api: createApiClient({ fetch: fetchApi }, "http://127.0.0.1:8080"),
-});
+export const AppContext = createContext<AppContextType | null>(null);

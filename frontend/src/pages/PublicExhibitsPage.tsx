@@ -6,6 +6,7 @@ import { AppContext } from "../features/AppContext";
 import Input from "../components/Input";
 import Select from "../components/Select";
 import type { ExhibitCondition, ExhibitSort } from "../api/types";
+import FilterPanel from "../components/FilterPanel";
 
 function limitSortMethods(input: string | null): ExhibitSort {
   switch (input) {
@@ -20,7 +21,10 @@ function limitSortMethods(input: string | null): ExhibitSort {
 }
 
 function PublicExhibitsPage() {
-  const { api } = useContext(AppContext);
+  const context = useContext(AppContext);
+  if (!context) throw new Error("AppContext is missing.");
+
+  const { api } = context;
 
   const [exhibitPage, setExhibitPage] = useState<number>(1);
   const [sortMethod, setSortMethod] = useState<string | null>(null);
@@ -57,7 +61,7 @@ function PublicExhibitsPage() {
   return (
     <main className="flex flex-col gap-7 py-7">
       <H1>Експонати</H1>
-      <div className="mx-auto  max-w-5xl  gap-3 px-5 flex flex-row justify-center items-end">
+      <FilterPanel>
         <Input
           onChange={(e) => {
             setNameFilter(e.target.value || null);
@@ -123,7 +127,7 @@ function PublicExhibitsPage() {
           value={exhibitPage}
         />
         {/* <Button className="w-full lg:w-auto">Пошук</Button> */}
-      </div>
+      </FilterPanel>
       <div className="flex flex-row flex-wrap gap-5 justify-center mx-15 my-5">
         {exhibits.map((exh) => (
           <Exhibit

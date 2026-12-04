@@ -1,5 +1,6 @@
 import type { PublicExhibitBrief } from "../api/generated/client";
 import { H4 } from "./Headers";
+import NotFoundImage from "../assets/notfound.png";
 
 function ExhibitCondition({ condition }: { condition: string }) {
   let color = "bg-sky-400";
@@ -36,7 +37,7 @@ function ExhibitCondition({ condition }: { condition: string }) {
 
 function Exhibit(exhibitData: PublicExhibitBrief) {
   const source: string =
-    exhibitData.photo === null ? "notfound.png" : exhibitData.photo.url;
+    exhibitData.photo === null ? NotFoundImage : exhibitData.photo.url;
 
   return (
     <div className="bg-white min-w-3xs max-w-3xs rounded-2xl flex flex-col shadow-xl pb-3">
