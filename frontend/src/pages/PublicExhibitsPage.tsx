@@ -4,7 +4,6 @@ import { PublicExhibitBrief } from "../api/generated/client";
 import Exhibit from "../components/Exhibit";
 import { AppContext } from "../features/AppContext";
 import Input from "../components/Input";
-import Button from "../components/Button";
 import Select from "../components/Select";
 import type { ExhibitCondition, ExhibitSort } from "../api/types";
 
@@ -20,8 +19,8 @@ function limitSortMethods(input: string | null): ExhibitSort {
   }
 }
 
-function ExhibitsPage() {
-  const appContext = useContext(AppContext);
+function PublicExhibitsPage() {
+  const { api } = useContext(AppContext);
 
   const [exhibitPage, setExhibitPage] = useState<number>(1);
   const [sortMethod, setSortMethod] = useState<string | null>(null);
@@ -31,8 +30,6 @@ function ExhibitsPage() {
     useState<ExhibitCondition>(null);
 
   const [exhibits, setExhibits] = useState<PublicExhibitBrief[]>([]);
-
-  const api = appContext.api;
 
   useEffect(() => {
     const fetchExhibits = async () => {
@@ -144,4 +141,4 @@ function ExhibitsPage() {
   );
 }
 
-export default ExhibitsPage;
+export default PublicExhibitsPage;
