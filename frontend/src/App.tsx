@@ -16,6 +16,7 @@ import PublicExhibitionPage from "./pages/PublicExhibitionsPage";
 import { useEffect, useMemo, useState } from "react";
 import { validateSession } from "./features/auth";
 import MyAccountPage from "./pages/MyAccountPage";
+import PositionsPage from "./pages/PositionsPage";
 
 function App() {
   const [currentAccount, setCurrentAccount] = useState<AccountRead | null>(
@@ -115,8 +116,8 @@ function App() {
           <Route path="*" element={<NotFoundPage />} />
         </Route>
         <Route path="staff" element={<StaffLayout />}>
-          {/* TODO Якшо у користувача багато дозволів, то має бути повідомлення "With great power comes great responsibility." */}
           <Route path="me" element={<MyAccountPage />} />
+          <Route path="positions" element={<PositionsPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
