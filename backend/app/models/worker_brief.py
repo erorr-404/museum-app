@@ -15,9 +15,12 @@ class WorkerBrief(BaseModel):
 
     id: NonNegativeInt
     position: PositionRead | None
-    photo_url: str | None = Field(validation_alias=AliasChoices("photo_url", "photo_id"))
+    photo_url: str | None = Field(
+        validation_alias=AliasChoices("photo_url", "photo_id")
+    )
     first_name: str = Field(max_length=20)
     second_name: str = Field(max_length=20)
+    fathers_name: str | None = Field(default=None, max_length=20)
 
     @field_validator("photo_url", mode="before")
     @classmethod

@@ -58,6 +58,7 @@ class AccountRead(AccountBase):
     model_config = ConfigDict(extra="forbid", from_attributes=True)
     id: NonNegativeInt
     is_active: bool = False
+    worker: WorkerBrief
 
 
 class AccountQuery(BaseModel):

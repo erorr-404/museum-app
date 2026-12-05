@@ -17,6 +17,7 @@ export const WorkerBrief = z.strictObject({
   photo_url: z.string().nullable(),
   first_name: z.string().max(20),
   second_name: z.string().max(20),
+  fathers_name: z.string().max(20).nullable().optional(),
 });
 
 export type AccountBrief = __TypedOpenapi.Schemas.AccountBrief;
@@ -57,6 +58,7 @@ export const AccountRead = z.strictObject({
   can_manage_files: z.boolean().default(false),
   id: z.number().int().min(0),
   is_active: z.boolean().default(false),
+  worker: WorkerBrief,
 });
 
 export type AccountPage = __TypedOpenapi.Schemas.AccountPage;

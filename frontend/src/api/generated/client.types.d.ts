@@ -7,6 +7,7 @@ export namespace Schemas {
     photo_url: string | null;
     first_name: string;
     second_name: string;
+    fathers_name?: string | null;
   };
   export type AccountBrief = {
     id: number;
@@ -41,6 +42,7 @@ export namespace Schemas {
     can_manage_files?: boolean;
     id: number;
     is_active?: boolean;
+    worker: WorkerBrief;
   };
   export type AccountPage = {
     items: Array<AccountRead>;

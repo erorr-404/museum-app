@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from sqlalchemy import delete, func, select
 from sqlalchemy.engine import CursorResult
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import defer
+from sqlalchemy.orm import defer, selectinload
 
 from app.core import auth
 from app.core.auth import hash_password, verify_password
@@ -19,6 +19,7 @@ from app.models.accounts import (
 )
 from app.routers.helpers import NonNegativeInt, db_write, require_staff_session
 from app.schemas.accounts import Account
+from app.schemas.workers import Worker
 
 router = APIRouter(prefix="/api/staff/accounts", tags=["accounts", "staff"])
 
@@ -65,7 +66,10 @@ async def get_accounts(
     # підготовка виразу
     stmt = (
         select(Account)
-        .options(defer(Account.password_hash, raiseload=True))
+        .options(
+            defer(Account.password_hash, raiseload=True),
+            selectinload(Account.worker).selectinload(Worker.position),
+        )
         .where(*filters)
         .order_by(order, Account.id)
         .offset((query.page - 1) * query.page_size)
@@ -97,7 +101,13 @@ async def create_account(
     async with db_write(db):
         db.add(account)
         await db.flush()
-        return AccountRead.model_validate(account)
+        stmt = (
+            select(Account)
+            .options(selectinload(Account.worker).selectinload(Worker.position))
+            .where(Account.id == account.id)
+        )
+        account_with_worker = (await db.scalars(stmt)).one()
+        return AccountRead.model_validate(account_with_worker)
 
 
 @router.put("/me/password", status_code=204)
@@ -161,7 +171,14 @@ async def update_account(
             account.password_hash = password_hash
 
         await db.flush()
-        return AccountRead.model_validate(account)
+        stmt = (
+            select(Account)
+            .options(selectinload(Account.worker).selectinload(Worker.position))
+            .where(Account.id == account.id)
+            .execution_options(populate_existing=True)
+        )
+        account_with_worker = (await db.scalars(stmt)).one()
+        return AccountRead.model_validate(account_with_worker)
 
 
 @router.delete(

@@ -8,7 +8,7 @@ type FilterPanelProps = {
 function FilterPanel({ children, className = "" }: FilterPanelProps) {
   return (
     <div
-      className={`grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-5 justify-center content-center mx-10 my-9 ${className}`}
+      className={`flex flex-col md:flex-row gap-5 justify-center items-end mx-10 my-9 ${className}`}
     >
       {children}
     </div>

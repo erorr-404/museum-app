@@ -6,10 +6,12 @@ from datetime import UTC, datetime, timedelta
 from pwdlib import PasswordHash
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 from starlette.concurrency import run_in_threadpool
 
 from app.schemas.accounts import Account
 from app.schemas.sessions import Session
+from app.schemas.workers import Worker
 
 SESSION_TTL_SECONDS = 12 * 60 * 60
 password_hasher = PasswordHash.recommended()
@@ -111,6 +113,7 @@ async def get_current_account(db: AsyncSession, token: str) -> Account | None:
 
     stmt = (
         select(Account)
+        .options(selectinload(Account.worker).selectinload(Worker.position))
         .join(Session, Account.id == Session.account_id)
         .where(Session.token_hash == token_hash)
     )

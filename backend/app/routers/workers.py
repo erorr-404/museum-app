@@ -5,7 +5,7 @@ from pydantic import ValidationError
 from sqlalchemy import delete, select
 from sqlalchemy.engine import CursorResult
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import defer
+from sqlalchemy.orm import defer, selectinload
 
 from app.core import auth
 from app.core.files import get_photo, load_photo
@@ -45,7 +45,11 @@ def select_workers_with_accounts():
     return (
         select(Worker, Account)
         .outerjoin(Account, Account.id == account_id)
-        .options(defer(Account.password_hash, raiseload=True), load_photo(Worker.photo))
+        .options(
+            defer(Account.password_hash, raiseload=True),
+            selectinload(Account.worker).selectinload(Worker.position),
+            load_photo(Worker.photo),
+        )
     )
 
 

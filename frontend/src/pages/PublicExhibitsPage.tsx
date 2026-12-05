@@ -7,6 +7,7 @@ import Input from "../components/Input";
 import Select from "../components/Select";
 import type { ExhibitCondition, ExhibitSort } from "../api/types";
 import FilterPanel from "../components/FilterPanel";
+import Main from "../components/Main";
 
 function limitSortMethods(input: string | null): ExhibitSort {
   switch (input) {
@@ -59,7 +60,7 @@ function PublicExhibitsPage() {
   }, [conditionFilter, nameFilter, periodFilter, sortMethod, exhibitPage]);
 
   return (
-    <main className="flex flex-col gap-7 py-7">
+    <Main>
       <H1>Експонати</H1>
       <FilterPanel>
         <Input
@@ -122,6 +123,7 @@ function PublicExhibitsPage() {
             setExhibitPage(Number(e.target.value));
           }}
           type="number"
+          min={1}
           id="page-input"
           label="Сторінка"
           value={exhibitPage}
@@ -141,7 +143,7 @@ function PublicExhibitsPage() {
           />
         ))}
       </div>
-    </main>
+    </Main>
   );
 }
 

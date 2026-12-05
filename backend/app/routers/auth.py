@@ -1,3 +1,4 @@
+import logging
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
@@ -12,6 +13,8 @@ from app.models.auth import LoginRequest
 from app.routers.helpers import require_staff_session, validate_token_from_cookies
 
 router = APIRouter(prefix="/api/staff/auth", tags=["auth", "staff"])
+
+logger = logging.getLogger(__name__)
 
 
 def verify_origin(request: Request):
@@ -86,4 +89,5 @@ async def get_my_profile(
     try:
         return AccountRead.model_validate(account)
     except ValidationError as exc:
+        logger.error(exc)
         raise HTTPException(500, "Failed to read account from db.") from exc

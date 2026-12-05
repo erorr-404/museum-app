@@ -17,6 +17,7 @@ import { useEffect, useMemo, useState } from "react";
 import { validateSession } from "./features/auth";
 import MyAccountPage from "./pages/MyAccountPage";
 import PositionsPage from "./pages/PositionsPage";
+import FilesHTMLPage from "./pages/FilesPage";
 
 function App() {
   const [currentAccount, setCurrentAccount] = useState<AccountRead | null>(
@@ -118,6 +119,7 @@ function App() {
         <Route path="staff" element={<StaffLayout />}>
           <Route path="me" element={<MyAccountPage />} />
           <Route path="positions" element={<PositionsPage />} />
+          <Route path="files" element={<FilesHTMLPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

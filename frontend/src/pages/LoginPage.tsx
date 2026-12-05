@@ -6,6 +6,7 @@ import Input from "../components/Input";
 import { AppContext } from "../features/AppContext";
 import type { AccountRead, ApiClient } from "../api/generated/client";
 import { useNavigate } from "react-router";
+import Main from "../components/Main";
 
 async function login(
   api: ApiClient,
@@ -58,7 +59,7 @@ function LoginPage() {
   }
 
   return (
-    <main className="w-full flex-1 flex flex-col justify-center content-center">
+    <Main>
       <Card className="flex flex-col gap-3 px-20 py-20 mx-auto">
         <H3 className="text-center">Login</H3>
         <Input
@@ -89,7 +90,7 @@ function LoginPage() {
           Авторизуватися
         </Button>
       </Card>
-    </main>
+    </Main>
   );
 }
 

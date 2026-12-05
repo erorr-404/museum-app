@@ -1,19 +1,25 @@
-import { useContext, useEffect } from "react";
+import { useContext, useEffect, type ReactNode } from "react";
 import { AppContext } from "../features/AppContext";
 import { Link, useNavigate } from "react-router";
 import Logo from "../assets/museum.png";
 import NoAvatar from "../assets/noavatar.png";
 
-// Експонати
-// Виставки
-// кімнати
+type HeaderProps = {
+  to: string;
+  children?: ReactNode;
+  className?: string;
+};
 
-// акаунти
-// посади
-// працівники
-
-// білети
-// файли
+function StaffHeaderLink({ to, children, className }: HeaderProps) {
+  return (
+    <Link
+      to={to}
+      className={`my-auto font-medium text-sky-50 hover:text-amber-700 duration-150 text-lg ${className}`}
+    >
+      {children}
+    </Link>
+  );
+}
 
 function StaffHeader() {
   const context = useContext(AppContext);
@@ -32,19 +38,19 @@ function StaffHeader() {
   return (
     <nav className=" bg-amber-400 py-2 px-8 flex flex-row gap-10 justify-between items-center text-white font-semibold  ">
       <div className="flex flex-row items-center gap-5">
-        <Link to="/" className="mr-5">
+        <StaffHeaderLink to="/" className="mr-5">
           <img src={Logo} alt="Museum logo" className="h-6" />
-        </Link>
-        <Link to="/staff/exhibits">Експонати</Link>
-        <Link to="/staff/exhibitions">Виставки</Link>
-        <Link to="/staff/halls">Місця</Link>
-        <Link to="/staff/accounts">Акаунти</Link>
-        <Link to="/staff/positions">Посади</Link>
-        <Link to="/staff/workers">Працівники</Link>
-        <Link to="/staff/tickets">Білети</Link>
-        <Link to="/staff/files">Файли</Link>
+        </StaffHeaderLink>
+        <StaffHeaderLink to="/staff/exhibits">Експонати</StaffHeaderLink>
+        <StaffHeaderLink to="/staff/exhibitions">Виставки</StaffHeaderLink>
+        <StaffHeaderLink to="/staff/halls">Місця</StaffHeaderLink>
+        <StaffHeaderLink to="/staff/accounts">Акаунти</StaffHeaderLink>
+        <StaffHeaderLink to="/staff/positions">Посади</StaffHeaderLink>
+        <StaffHeaderLink to="/staff/workers">Працівники</StaffHeaderLink>
+        <StaffHeaderLink to="/staff/tickets">Білети</StaffHeaderLink>
+        <StaffHeaderLink to="/staff/files">Файли</StaffHeaderLink>
       </div>
-      <Link
+      <StaffHeaderLink
         to="/staff/me"
         className="flex flex-row items-center gap-2 font-medium"
       >
@@ -54,7 +60,7 @@ function StaffHeader() {
           src={currentWorker?.photo?.url || NoAvatar}
           alt="Аватарка"
         />
-      </Link>
+      </StaffHeaderLink>
     </nav>
   );
 }

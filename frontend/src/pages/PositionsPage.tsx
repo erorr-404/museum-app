@@ -5,7 +5,9 @@ import type { ApiClient, PositionRead } from "../api/generated/client";
 import PositionBrief from "../components/Position";
 import Input from "../components/Input";
 import Button from "../components/Button";
+import Main from "../components/Main";
 
+// TODO: додати перевірку прав
 function PositionsPage() {
   const context = useContext(AppContext);
   if (!context) throw new Error("AppContext is missing.");
@@ -69,7 +71,7 @@ function PositionsPage() {
   }
 
   return (
-    <main className="flex flex-col items-center my-7 mx-7 ">
+    <Main>
       <H1>Посади</H1>
       <div className="my-4 flex flex-row gap-5 justify-between items-end min-w-2xl max-w-3xl">
         <Input
@@ -102,7 +104,7 @@ function PositionsPage() {
           ))
         )}
       </div>
-    </main>
+    </Main>
   );
 }
 

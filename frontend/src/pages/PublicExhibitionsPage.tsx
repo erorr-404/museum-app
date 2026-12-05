@@ -6,6 +6,7 @@ import type { ExhibitionPage } from "../api/generated/client";
 import { AppContext } from "../features/AppContext";
 import Exhibition from "../components/Exhibition";
 import FilterPanel from "../components/FilterPanel";
+import Main from "../components/Main";
 
 type ExhibitionSort = "title" | "start_date" | "end_date" | "responsible_id";
 
@@ -59,7 +60,7 @@ function PublicExhibitionPage() {
   }, [api, endDate, page, sortMethod, startDate, title]);
 
   return (
-    <main className="flex flex-col gap-7 py-7">
+    <Main>
       <H1>Виставки</H1>
 
       <FilterPanel>
@@ -124,7 +125,7 @@ function PublicExhibitionPage() {
           ))
         )}
       </div>
-    </main>
+    </Main>
   );
 }
 

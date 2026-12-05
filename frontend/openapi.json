@@ -2458,11 +2458,12 @@
             "type": "boolean",
             "title": "Is Active",
             "default": false
-          }
+          },
+          "worker": { "$ref": "#/components/schemas/WorkerBrief" }
         },
         "additionalProperties": false,
         "type": "object",
-        "required": ["login", "worker_id", "id"],
+        "required": ["login", "worker_id", "id", "worker"],
         "title": "AccountRead"
       },
       "AccountUpdate": {
@@ -3107,6 +3108,13 @@
             "type": "string",
             "maxLength": 20,
             "title": "Second Name"
+          },
+          "fathers_name": {
+            "anyOf": [
+              { "type": "string", "maxLength": 20 },
+              { "type": "null" }
+            ],
+            "title": "Fathers Name"
           }
         },
         "additionalProperties": false,
