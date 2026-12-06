@@ -11,6 +11,7 @@ type PositionBriefProps = {
   onPositionUpdated: (updatedPosition: PositionRead) => void;
 };
 
+// TODO: посада не зникає при успішному видаленні
 function PositionBrief({ position, onPositionUpdated }: PositionBriefProps) {
   const context = useContext(AppContext);
   if (!context) throw new Error("AppContext is missing.");

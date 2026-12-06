@@ -2554,6 +2554,10 @@
             "type": "boolean",
             "title": "Is Public",
             "default": false
+          },
+          "title": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Title"
           }
         },
         "type": "object",

@@ -75,10 +75,13 @@ async def create_upload_file(
     db: Annotated[AsyncSession, Depends(get_db)],
     account: Annotated[Account, Depends(require_files_permission)],
     is_public: Annotated[bool, Form()] = False,
+    title: Annotated[str | None, Form()] = None,
 ) -> FileRead:
 
+    filename = title or file.filename
+
     # в БД в нас поле original_name це varchar(50), тому перевіряємо це перед тим, як турбувати бд
-    if file.filename and len(file.filename) > MAX_ORIGINAL_FILENAME_LENGTH:
+    if filename and len(filename) > MAX_ORIGINAL_FILENAME_LENGTH:
         raise HTTPException(
             422,
             f"File name must be at most {MAX_ORIGINAL_FILENAME_LENGTH} characters.",
@@ -103,7 +106,7 @@ async def create_upload_file(
             new_file = File(
                 mime=photo.mime,
                 file_path=str(photo.path),
-                original_name=photo.original_name,
+                original_name=filename,
                 size_bytes=photo.size_bytes,
                 uploaded_by=account.id,
                 is_public=is_public,

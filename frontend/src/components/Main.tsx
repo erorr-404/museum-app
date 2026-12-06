@@ -7,7 +7,7 @@ type MainProps = {
 
 function Main({ className = "", children }: MainProps) {
   return (
-    <main className={`flex flex-col items-center my-7 mx-7 ${className}`}>
+    <main className={`flex flex-col items-stretch my-7 mx-7 ${className}`}>
       {children}
     </main>
   );

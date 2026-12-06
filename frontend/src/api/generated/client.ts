@@ -98,6 +98,7 @@ export const Body_create_upload_file_api_staff_files_image_post =
   z.strictObject({
     file: z.string(),
     is_public: z.boolean().default(false),
+    title: z.string().nullable().optional(),
   });
 
 export type ExhibitCreate = __TypedOpenapi.Schemas.ExhibitCreate;

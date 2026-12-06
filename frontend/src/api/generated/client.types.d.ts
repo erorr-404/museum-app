@@ -71,6 +71,7 @@ export namespace Schemas {
   export type Body_create_upload_file_api_staff_files_image_post = {
     file: string;
     is_public?: boolean;
+    title?: string | null;
   };
   export type ExhibitCreate = {
     photo?: number | null;
