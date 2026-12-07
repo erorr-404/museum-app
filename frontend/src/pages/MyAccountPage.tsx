@@ -33,7 +33,9 @@ function MyAccountPage() {
     workerStatus !== "loaded" ||
     (currentWorker && currentWorker.id !== currentAccount.worker_id)
   ) {
-    return <p className="p-6 text-center text-slate-600">Завантаження профілю…</p>;
+    return (
+      <p className="p-6 text-center text-slate-600">Завантаження профілю…</p>
+    );
   }
 
   if (!currentWorker) {
@@ -48,6 +50,7 @@ function MyAccountPage() {
     <AccountWorker
       account={currentAccount}
       worker={currentWorker}
+      canEdit={true}
     />
   );
 }

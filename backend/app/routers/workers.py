@@ -1,3 +1,4 @@
+import logging
 from typing import Annotated, cast
 
 from fastapi import APIRouter, Depends, HTTPException, Response
@@ -8,13 +9,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import defer, selectinload
 
 from app.core import auth
-from app.core.files import get_photo, load_photo
+from app.core.files import get_photo
 from app.db import get_db
-from app.models.accounts import AccountRead
-from app.models.files import FileRead
-from app.models.workers import WorkerCreate, WorkerRead
+from app.models.files import PublicFileBrief
+from app.models.positions import PositionRead
+from app.models.workers import WorkerAccountRead, WorkerCreate, WorkerRead
 from app.routers.helpers import NonNegativeInt, db_write, require_staff_session
 from app.schemas.accounts import Account
+from app.schemas.files import File
 from app.schemas.workers import Worker
 
 router = APIRouter(
@@ -22,6 +24,8 @@ router = APIRouter(
     tags=["workers", "staff"],
     responses={404: {"description": "Not found"}},
 )
+
+logger = logging.getLogger(__name__)
 
 
 async def require_worker_permission(
@@ -32,7 +36,7 @@ async def require_worker_permission(
         raise HTTPException(403, "You do not have permission to manage workers.")
 
 
-def select_workers_with_accounts():
+def select_workers_with_accounts_and_positions():
     # Accounts.worker_id can repeat. Use the account with the lowest ID.
     account_id = (
         select(Account.id)
@@ -47,18 +51,29 @@ def select_workers_with_accounts():
         .outerjoin(Account, Account.id == account_id)
         .options(
             defer(Account.password_hash, raiseload=True),
-            selectinload(Account.worker).selectinload(Worker.position),
-            load_photo(Worker.photo),
+            selectinload(Worker.position),
+            selectinload(Worker.photo).load_only(File.id, File.uploaded_at),
         )
     )
 
 
 def read_worker(worker: Worker, account: Account | None) -> WorkerRead:
     try:
-        photo = FileRead.model_validate(worker.photo) if worker.photo is not None else None
-        account_read = (
-            AccountRead.model_validate(account) if account is not None else None
+        photo = (
+            PublicFileBrief.model_validate(worker.photo)
+            if worker.photo is not None
+            else None
         )
+        account_read = (
+            WorkerAccountRead.model_validate(account) if account is not None else None
+        )
+
+        position_read = (
+            PositionRead.model_validate(worker.position)
+            if worker.position is not None
+            else None
+        )
+
         return WorkerRead(
             id=worker.id,
             photo=photo,
@@ -69,14 +84,18 @@ def read_worker(worker: Worker, account: Account | None) -> WorkerRead:
             number=worker.number,
             position_id=worker.position_id,
             account=account_read,
+            position=position_read,
         )
     except ValidationError as exc:
+        logger.error(exc)
         raise HTTPException(500, "Error during output validation.") from exc
 
 
 @router.get("/", status_code=200, dependencies=[Depends(require_staff_session)])
 async def get_workers(db: Annotated[AsyncSession, Depends(get_db)]) -> list[WorkerRead]:
-    result = await db.execute(select_workers_with_accounts().order_by(Worker.id))
+    result = await db.execute(
+        select_workers_with_accounts_and_positions().order_by(Worker.id)
+    )
     return [read_worker(worker, account) for worker, account in result.all()]
 
 
@@ -84,7 +103,9 @@ async def get_workers(db: Annotated[AsyncSession, Depends(get_db)]) -> list[Work
 async def get_worker(
     id: NonNegativeInt, db: Annotated[AsyncSession, Depends(get_db)]
 ) -> WorkerRead:
-    result = await db.execute(select_workers_with_accounts().where(Worker.id == id))
+    result = await db.execute(
+        select_workers_with_accounts_and_positions().where(Worker.id == id)
+    )
     row = result.one_or_none()
     if row is None:
         raise HTTPException(404, "Worker not found.")
@@ -100,6 +121,7 @@ async def create_worker(
         worker = Worker(**payload.model_dump(exclude={"photo"}), photo=photo)
         db.add(worker)
         await db.flush()
+        await db.refresh(worker, attribute_names=["position"])
         return read_worker(worker, None)
 
 
@@ -110,7 +132,11 @@ async def update_worker(
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> WorkerRead:
     async with db_write(db):
-        stmt = select_workers_with_accounts().where(Worker.id == id).with_for_update()
+        stmt = (
+            select_workers_with_accounts_and_positions()
+            .where(Worker.id == id)
+            .with_for_update()
+        )
         result = await db.execute(stmt)
         row = result.one_or_none()
         if row is None:
@@ -122,6 +148,7 @@ async def update_worker(
             setattr(worker, field, value)
 
         await db.flush()
+        await db.refresh(worker, attribute_names=["position"])
         return read_worker(worker, account)
 
 

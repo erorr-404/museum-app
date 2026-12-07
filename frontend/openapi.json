@@ -3090,6 +3090,17 @@
         "required": ["loc", "msg", "type"],
         "title": "ValidationError"
       },
+      "WorkerAccountRead": {
+        "properties": {
+          "id": { "type": "integer", "minimum": 0.0, "title": "Id" },
+          "login": { "type": "string", "title": "Login" },
+          "is_active": { "type": "boolean", "title": "Is Active" }
+        },
+        "type": "object",
+        "required": ["id", "login", "is_active"],
+        "title": "WorkerAccountRead",
+        "description": "Account summary included with a worker, without repeating the worker."
+      },
       "WorkerBrief": {
         "properties": {
           "id": { "type": "integer", "minimum": 0.0, "title": "Id" },
@@ -3188,12 +3199,6 @@
       "WorkerRead": {
         "properties": {
           "id": { "type": "integer", "minimum": 0.0, "title": "Id" },
-          "photo": {
-            "anyOf": [
-              { "$ref": "#/components/schemas/FileRead" },
-              { "type": "null" }
-            ]
-          },
           "first_name": {
             "type": "string",
             "maxLength": 20,
@@ -3224,9 +3229,21 @@
             ],
             "title": "Position Id"
           },
+          "photo": {
+            "anyOf": [
+              { "$ref": "#/components/schemas/PublicFileBrief" },
+              { "type": "null" }
+            ]
+          },
           "account": {
             "anyOf": [
-              { "$ref": "#/components/schemas/AccountRead" },
+              { "$ref": "#/components/schemas/WorkerAccountRead" },
+              { "type": "null" }
+            ]
+          },
+          "position": {
+            "anyOf": [
+              { "$ref": "#/components/schemas/PositionRead" },
               { "type": "null" }
             ]
           }
@@ -3235,14 +3252,15 @@
         "type": "object",
         "required": [
           "id",
-          "photo",
           "first_name",
           "second_name",
           "fathers_name",
           "date_of_birth",
           "number",
           "position_id",
-          "account"
+          "photo",
+          "account",
+          "position"
         ],
         "title": "WorkerRead"
       }

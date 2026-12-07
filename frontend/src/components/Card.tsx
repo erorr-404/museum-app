@@ -1,13 +1,16 @@
-import type { ReactNode } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
 
-type CardProps = {
+export type CardProps = HTMLAttributes<HTMLDivElement> & {
   className?: string;
-  children: ReactNode;
+  children?: ReactNode;
 };
 
-function Card({ className, children }: CardProps) {
+export function Card({ className, children, ...props }: CardProps) {
   return (
-    <div className={` bg-white m-2 p-5 rounded-xl shadow-lg ${className} `}>
+    <div
+      className={`bg-white m-2 rounded-xl p-5 shadow-lg ${className ?? ""}`}
+      {...props}
+    >
       {children}
     </div>
   );

@@ -288,6 +288,13 @@ export const TicketsPage = z.strictObject({
   total: z.number().int(),
 });
 
+export type WorkerAccountRead = __TypedOpenapi.Schemas.WorkerAccountRead;
+export const WorkerAccountRead = z.strictObject({
+  id: z.number().int().min(0),
+  login: z.string(),
+  is_active: z.boolean(),
+});
+
 export type WorkerCreate = __TypedOpenapi.Schemas.WorkerCreate;
 export const WorkerCreate = z.strictObject({
   photo: z.number().int().min(0).nullable(),
@@ -302,14 +309,15 @@ export const WorkerCreate = z.strictObject({
 export type WorkerRead = __TypedOpenapi.Schemas.WorkerRead;
 export const WorkerRead = z.strictObject({
   id: z.number().int().min(0),
-  photo: FileRead.nullable(),
   first_name: z.string().max(20),
   second_name: z.string().max(20),
   fathers_name: z.string().max(20).nullable(),
   date_of_birth: z.iso.date(),
   number: z.string().max(20),
   position_id: z.number().int().min(0).nullable(),
-  account: AccountRead.nullable(),
+  photo: PublicFileBrief.nullable(),
+  account: WorkerAccountRead.nullable(),
+  position: PositionRead.nullable(),
 });
 
 // </Schemas>

@@ -2,7 +2,6 @@ import { useContext, useEffect, useState } from "react";
 import { AppContext } from "../features/AppContext";
 import type { FilesPage } from "../api/generated/client";
 import FileBrief from "./FileBrief";
-import { SelectedFileContext } from "../features/SelectedFileContext";
 
 type FilesExplorerProps = {
   mime?: string[] | undefined;

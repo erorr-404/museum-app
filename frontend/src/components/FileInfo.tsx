@@ -88,6 +88,8 @@ function FileInfo({ className }: FileInfoProps) {
         return;
       }
 
+      // TODO: обробити 409 код (Conflict)
+
       console.error("Unhandled status code:", response);
     } catch (error) {
       console.error(error);

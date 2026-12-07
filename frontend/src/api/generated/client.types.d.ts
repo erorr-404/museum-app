@@ -201,6 +201,14 @@ export namespace Schemas {
     page_size: number;
     total: number;
   };
+  /**
+   * Account summary included with a worker, without repeating the worker.
+   */
+  export type WorkerAccountRead = {
+    id: number;
+    login: string;
+    is_active: boolean;
+  };
   export type WorkerCreate = {
     photo: number | null;
     first_name: string;
@@ -212,14 +220,15 @@ export namespace Schemas {
   };
   export type WorkerRead = {
     id: number;
-    photo: FileRead | null;
     first_name: string;
     second_name: string;
     fathers_name: string | null;
     date_of_birth: string;
     number: string;
     position_id: number | null;
-    account: AccountRead | null;
+    photo: PublicFileBrief | null;
+    account: WorkerAccountRead | null;
+    position: PositionRead | null;
   };
 
   // </Schemas>
