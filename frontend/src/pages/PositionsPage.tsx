@@ -73,7 +73,7 @@ function PositionsPage() {
   return (
     <Main>
       <H1>Посади</H1>
-      <div className="my-4 flex flex-row gap-5 justify-between items-end min-w-2xl max-w-3xl">
+      <div className="my-4 mx-auto flex flex-row gap-5 justify-between items-end min-w-2xl max-w-3xl">
         <Input
           onChange={(e) => {
             setPositionTitle(e.target.value);
