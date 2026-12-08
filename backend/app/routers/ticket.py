@@ -22,7 +22,6 @@ from app.schemas.tickets import Ticket
 router = APIRouter(
     prefix="/api/staff/tickets",
     tags=["tickets", "staff"],
-    responses={404: {"description": "Not found"}},
 )
 
 

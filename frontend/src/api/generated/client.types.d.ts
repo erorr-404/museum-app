@@ -155,6 +155,8 @@ export namespace Schemas {
     name: string;
     description: string;
     responsible_id: number | null;
+    responsible: WorkerBrief | null;
+    exhibits: Array<ExhibitRead>;
   };
   export type LoginRequest = { login: string; password: string };
   export type PositionCreate = { title: string };
@@ -243,7 +245,13 @@ export namespace Endpoints {
     requestFormat: "json";
     responseFormat: "json";
     parameters: never;
-    responses: { 200: Record<string, string> };
+    responses: {
+      200: Record<string, string>;
+      403: unknown;
+      404: unknown;
+      409: unknown;
+      500: unknown;
+    };
   };
   export type get_Get_exhibitions_api_staff_exhibitions__get = {
     method: "GET";
@@ -264,8 +272,11 @@ export namespace Endpoints {
     };
     responses: {
       200: Schemas.ExhibitionPage;
+      403: unknown;
       404: unknown;
+      409: unknown;
       422: Schemas.HTTPValidationError;
+      500: unknown;
     };
   };
   export type post_Create_exhibition_api_staff_exhibitions__post = {
@@ -278,8 +289,11 @@ export namespace Endpoints {
     };
     responses: {
       201: Schemas.ExhibitionRead;
+      403: unknown;
       404: unknown;
+      409: unknown;
       422: Schemas.HTTPValidationError;
+      500: unknown;
     };
   };
   export type get_Get_exhibition_by_id_api_staff_exhibitions__id__get = {
@@ -292,8 +306,11 @@ export namespace Endpoints {
     };
     responses: {
       200: Schemas.ExhibitionRead;
+      403: unknown;
       404: unknown;
+      409: unknown;
       422: Schemas.HTTPValidationError;
+      500: unknown;
     };
   };
   export type put_Edit_exhibition_api_staff_exhibitions__id__put = {
@@ -308,8 +325,11 @@ export namespace Endpoints {
     };
     responses: {
       200: Schemas.ExhibitionRead;
+      403: unknown;
       404: unknown;
+      409: unknown;
       422: Schemas.HTTPValidationError;
+      500: unknown;
     };
   };
   export type post_Add_exhibit_to_exhibition_api_staff_exhibitions__exhibition_id__exhibits__exhibit_id__post =
@@ -323,8 +343,11 @@ export namespace Endpoints {
       };
       responses: {
         204: unknown;
+        403: unknown;
         404: unknown;
+        409: unknown;
         422: Schemas.HTTPValidationError;
+        500: unknown;
       };
     };
   export type delete_Remove_exhibit_from_exhibition_api_staff_exhibitions__exhibition_id__exhibits__exhibit_id__delete =
@@ -338,8 +361,11 @@ export namespace Endpoints {
       };
       responses: {
         204: unknown;
+        403: unknown;
         404: unknown;
+        409: unknown;
         422: Schemas.HTTPValidationError;
+        500: unknown;
       };
     };
   export type post_Login_api_staff_auth_login_post = {
@@ -350,7 +376,14 @@ export namespace Endpoints {
     parameters: {
       body: Schemas.LoginRequest;
     };
-    responses: { 204: unknown; 422: Schemas.HTTPValidationError };
+    responses: {
+      204: unknown;
+      403: unknown;
+      404: unknown;
+      409: unknown;
+      422: Schemas.HTTPValidationError;
+      500: unknown;
+    };
   };
   export type post_Logout_api_staff_auth_logout_post = {
     method: "POST";
@@ -358,7 +391,13 @@ export namespace Endpoints {
     requestFormat: "json";
     responseFormat: "json";
     parameters: never;
-    responses: { 204: unknown };
+    responses: {
+      204: unknown;
+      403: unknown;
+      404: unknown;
+      409: unknown;
+      500: unknown;
+    };
   };
   /**
    * Тут можна перевірити, чи дійсна у вас сесія.
@@ -369,7 +408,13 @@ export namespace Endpoints {
     requestFormat: "json";
     responseFormat: "json";
     parameters: never;
-    responses: { 204: unknown };
+    responses: {
+      204: unknown;
+      403: unknown;
+      404: unknown;
+      409: unknown;
+      500: unknown;
+    };
   };
   export type get_Get_my_profile_api_staff_auth_me_get = {
     method: "GET";
@@ -377,7 +422,13 @@ export namespace Endpoints {
     requestFormat: "json";
     responseFormat: "json";
     parameters: never;
-    responses: { 200: Schemas.AccountRead };
+    responses: {
+      200: Schemas.AccountRead;
+      403: unknown;
+      404: unknown;
+      409: unknown;
+      500: unknown;
+    };
   };
   export type get_Get_exhibits_api_staff_exhibits__get = {
     method: "GET";
@@ -401,8 +452,11 @@ export namespace Endpoints {
     };
     responses: {
       200: Schemas.ExhibitPage;
+      403: unknown;
       404: unknown;
+      409: unknown;
       422: Schemas.HTTPValidationError;
+      500: unknown;
     };
   };
   export type post_Create_exhibit_api_staff_exhibits__post = {
@@ -415,8 +469,11 @@ export namespace Endpoints {
     };
     responses: {
       201: Schemas.ExhibitRead;
+      403: unknown;
       404: unknown;
+      409: unknown;
       422: Schemas.HTTPValidationError;
+      500: unknown;
     };
   };
   export type get_Get_exhibit_by_id_api_staff_exhibits__id__get = {
@@ -429,8 +486,11 @@ export namespace Endpoints {
     };
     responses: {
       200: Schemas.ExhibitRead;
+      403: unknown;
       404: unknown;
+      409: unknown;
       422: Schemas.HTTPValidationError;
+      500: unknown;
     };
   };
   export type put_Update_exhibit_api_staff_exhibits__id__put = {
@@ -445,8 +505,11 @@ export namespace Endpoints {
     };
     responses: {
       200: Schemas.ExhibitRead;
+      403: unknown;
       404: unknown;
+      409: unknown;
       422: Schemas.HTTPValidationError;
+      500: unknown;
     };
   };
   export type delete_Remove_exhibit_api_staff_exhibits__id__delete = {
@@ -457,7 +520,14 @@ export namespace Endpoints {
     parameters: {
       path: { id: number };
     };
-    responses: { 204: unknown; 404: unknown; 422: Schemas.HTTPValidationError };
+    responses: {
+      204: unknown;
+      403: unknown;
+      404: unknown;
+      409: unknown;
+      422: Schemas.HTTPValidationError;
+      500: unknown;
+    };
   };
   export type get_Get_accounts_api_staff_accounts__get = {
     method: "GET";
@@ -492,7 +562,14 @@ export namespace Endpoints {
         direction: "asc" | "desc";
       }>;
     };
-    responses: { 200: Schemas.AccountPage; 422: Schemas.HTTPValidationError };
+    responses: {
+      200: Schemas.AccountPage;
+      403: unknown;
+      404: unknown;
+      409: unknown;
+      422: Schemas.HTTPValidationError;
+      500: unknown;
+    };
   };
   export type post_Create_account_api_staff_accounts__post = {
     method: "POST";
@@ -502,7 +579,14 @@ export namespace Endpoints {
     parameters: {
       body: Schemas.AccountCreate;
     };
-    responses: { 201: Schemas.AccountRead; 422: Schemas.HTTPValidationError };
+    responses: {
+      201: Schemas.AccountRead;
+      403: unknown;
+      404: unknown;
+      409: unknown;
+      422: Schemas.HTTPValidationError;
+      500: unknown;
+    };
   };
   export type put_Change_my_password_api_staff_accounts_me_password_put = {
     method: "PUT";
@@ -512,7 +596,14 @@ export namespace Endpoints {
     parameters: {
       body: Schemas.AccountPasswordChange;
     };
-    responses: { 204: unknown; 422: Schemas.HTTPValidationError };
+    responses: {
+      204: unknown;
+      403: unknown;
+      404: unknown;
+      409: unknown;
+      422: Schemas.HTTPValidationError;
+      500: unknown;
+    };
   };
   export type put_Update_account_api_staff_accounts__id__put = {
     method: "PUT";
@@ -524,7 +615,14 @@ export namespace Endpoints {
 
       body: Schemas.AccountUpdate;
     };
-    responses: { 200: Schemas.AccountRead; 422: Schemas.HTTPValidationError };
+    responses: {
+      200: Schemas.AccountRead;
+      403: unknown;
+      404: unknown;
+      409: unknown;
+      422: Schemas.HTTPValidationError;
+      500: unknown;
+    };
   };
   export type delete_Remove_account_api_staff_accounts__id__delete = {
     method: "DELETE";
@@ -534,7 +632,14 @@ export namespace Endpoints {
     parameters: {
       path: { id: number };
     };
-    responses: { 204: unknown; 422: Schemas.HTTPValidationError };
+    responses: {
+      204: unknown;
+      403: unknown;
+      404: unknown;
+      409: unknown;
+      422: Schemas.HTTPValidationError;
+      500: unknown;
+    };
   };
   export type get_Get_all_positions_api_staff_positions__get = {
     method: "GET";
@@ -542,7 +647,13 @@ export namespace Endpoints {
     requestFormat: "json";
     responseFormat: "json";
     parameters: never;
-    responses: { 200: Array<Schemas.PositionRead>; 404: unknown };
+    responses: {
+      200: Array<Schemas.PositionRead>;
+      403: unknown;
+      404: unknown;
+      409: unknown;
+      500: unknown;
+    };
   };
   export type post_Create_position_api_staff_positions__post = {
     method: "POST";
@@ -554,8 +665,11 @@ export namespace Endpoints {
     };
     responses: {
       201: Schemas.PositionRead;
+      403: unknown;
       404: unknown;
+      409: unknown;
       422: Schemas.HTTPValidationError;
+      500: unknown;
     };
   };
   export type get_Get_position_api_staff_positions__id__get = {
@@ -568,8 +682,11 @@ export namespace Endpoints {
     };
     responses: {
       200: Schemas.PositionRead;
+      403: unknown;
       404: unknown;
+      409: unknown;
       422: Schemas.HTTPValidationError;
+      500: unknown;
     };
   };
   export type delete_Remove_position_api_staff_positions__id__delete = {
@@ -580,7 +697,14 @@ export namespace Endpoints {
     parameters: {
       path: { id: number };
     };
-    responses: { 202: unknown; 404: unknown; 422: Schemas.HTTPValidationError };
+    responses: {
+      202: unknown;
+      403: unknown;
+      404: unknown;
+      409: unknown;
+      422: Schemas.HTTPValidationError;
+      500: unknown;
+    };
   };
   export type put_Update_position_api_staff_positions__id__put = {
     method: "PUT";
@@ -594,8 +718,11 @@ export namespace Endpoints {
     };
     responses: {
       200: Schemas.PositionRead;
+      403: unknown;
       404: unknown;
+      409: unknown;
       422: Schemas.HTTPValidationError;
+      500: unknown;
     };
   };
   export type get_Get_halls_api_staff_halls__get = {
@@ -604,7 +731,13 @@ export namespace Endpoints {
     requestFormat: "json";
     responseFormat: "json";
     parameters: never;
-    responses: { 200: Array<Schemas.HallRead>; 404: unknown };
+    responses: {
+      200: Array<Schemas.HallRead>;
+      403: unknown;
+      404: unknown;
+      409: unknown;
+      500: unknown;
+    };
   };
   export type post_Create_hall_api_staff_halls__post = {
     method: "POST";
@@ -616,8 +749,11 @@ export namespace Endpoints {
     };
     responses: {
       201: Schemas.HallRead;
+      403: unknown;
       404: unknown;
+      409: unknown;
       422: Schemas.HTTPValidationError;
+      500: unknown;
     };
   };
   export type get_Get_hall_api_staff_halls__id__get = {
@@ -630,8 +766,11 @@ export namespace Endpoints {
     };
     responses: {
       200: Schemas.HallRead;
+      403: unknown;
       404: unknown;
+      409: unknown;
       422: Schemas.HTTPValidationError;
+      500: unknown;
     };
   };
   export type put_Update_hall_api_staff_halls__id__put = {
@@ -646,8 +785,11 @@ export namespace Endpoints {
     };
     responses: {
       200: Schemas.HallRead;
+      403: unknown;
       404: unknown;
+      409: unknown;
       422: Schemas.HTTPValidationError;
+      500: unknown;
     };
   };
   export type delete_Remove_hall_api_staff_halls__id__delete = {
@@ -658,7 +800,14 @@ export namespace Endpoints {
     parameters: {
       path: { id: number };
     };
-    responses: { 204: unknown; 404: unknown; 422: Schemas.HTTPValidationError };
+    responses: {
+      204: unknown;
+      403: unknown;
+      404: unknown;
+      409: unknown;
+      422: Schemas.HTTPValidationError;
+      500: unknown;
+    };
   };
   export type get_Get_workers_api_staff_workers__get = {
     method: "GET";
@@ -666,7 +815,13 @@ export namespace Endpoints {
     requestFormat: "json";
     responseFormat: "json";
     parameters: never;
-    responses: { 200: Array<Schemas.WorkerRead>; 404: unknown };
+    responses: {
+      200: Array<Schemas.WorkerRead>;
+      403: unknown;
+      404: unknown;
+      409: unknown;
+      500: unknown;
+    };
   };
   export type post_Create_worker_api_staff_workers__post = {
     method: "POST";
@@ -678,8 +833,11 @@ export namespace Endpoints {
     };
     responses: {
       201: Schemas.WorkerRead;
+      403: unknown;
       404: unknown;
+      409: unknown;
       422: Schemas.HTTPValidationError;
+      500: unknown;
     };
   };
   export type get_Get_worker_api_staff_workers__id__get = {
@@ -692,8 +850,11 @@ export namespace Endpoints {
     };
     responses: {
       200: Schemas.WorkerRead;
+      403: unknown;
       404: unknown;
+      409: unknown;
       422: Schemas.HTTPValidationError;
+      500: unknown;
     };
   };
   export type put_Update_worker_api_staff_workers__id__put = {
@@ -708,8 +869,11 @@ export namespace Endpoints {
     };
     responses: {
       200: Schemas.WorkerRead;
+      403: unknown;
       404: unknown;
+      409: unknown;
       422: Schemas.HTTPValidationError;
+      500: unknown;
     };
   };
   export type delete_Remove_worker_api_staff_workers__id__delete = {
@@ -720,7 +884,14 @@ export namespace Endpoints {
     parameters: {
       path: { id: number };
     };
-    responses: { 204: unknown; 404: unknown; 422: Schemas.HTTPValidationError };
+    responses: {
+      204: unknown;
+      403: unknown;
+      404: unknown;
+      409: unknown;
+      422: Schemas.HTTPValidationError;
+      500: unknown;
+    };
   };
   export type get_Get_tickets_api_staff_tickets__get = {
     method: "GET";
@@ -751,8 +922,11 @@ export namespace Endpoints {
     };
     responses: {
       200: Schemas.TicketsPage;
+      403: unknown;
       404: unknown;
+      409: unknown;
       422: Schemas.HTTPValidationError;
+      500: unknown;
     };
   };
   export type post_Post_ticket_api_staff_tickets__post = {
@@ -765,8 +939,11 @@ export namespace Endpoints {
     };
     responses: {
       201: Schemas.TicketRead;
+      403: unknown;
       404: unknown;
+      409: unknown;
       422: Schemas.HTTPValidationError;
+      500: unknown;
     };
   };
   export type get_Get_ticket_by_id_api_staff_tickets__id__get = {
@@ -779,8 +956,11 @@ export namespace Endpoints {
     };
     responses: {
       200: Schemas.TicketRead;
+      403: unknown;
       404: unknown;
+      409: unknown;
       422: Schemas.HTTPValidationError;
+      500: unknown;
     };
   };
   export type post_Activate_ticket_by_id_api_staff_tickets__id__activate_post =
@@ -794,8 +974,11 @@ export namespace Endpoints {
       };
       responses: {
         204: unknown;
+        403: unknown;
         404: unknown;
+        409: unknown;
         422: Schemas.HTTPValidationError;
+        500: unknown;
       };
     };
   export type post_Refund_ticket_by_id_api_staff_tickets__id__refund_post = {
@@ -806,7 +989,14 @@ export namespace Endpoints {
     parameters: {
       path: { id: number };
     };
-    responses: { 204: unknown; 404: unknown; 422: Schemas.HTTPValidationError };
+    responses: {
+      204: unknown;
+      403: unknown;
+      404: unknown;
+      409: unknown;
+      422: Schemas.HTTPValidationError;
+      500: unknown;
+    };
   };
   export type get_Get_files_api_staff_files_get = {
     method: "GET";
@@ -831,8 +1021,11 @@ export namespace Endpoints {
     };
     responses: {
       200: Schemas.FilesPage;
+      403: unknown;
       404: unknown;
+      409: unknown;
       422: Schemas.HTTPValidationError;
+      500: unknown;
     };
   };
   export type post_Create_upload_file_api_staff_files_image_post = {
@@ -845,8 +1038,11 @@ export namespace Endpoints {
     };
     responses: {
       201: Schemas.FileRead;
+      403: unknown;
       404: unknown;
+      409: unknown;
       422: Schemas.HTTPValidationError;
+      500: unknown;
     };
   };
   /**
@@ -865,8 +1061,11 @@ export namespace Endpoints {
       };
       responses: {
         200: Schemas.FileVisibilityUpdate;
+        403: unknown;
         404: unknown;
+        409: unknown;
         422: Schemas.HTTPValidationError;
+        500: unknown;
       };
     };
   /**
@@ -880,7 +1079,14 @@ export namespace Endpoints {
     parameters: {
       path: { id: number };
     };
-    responses: { 200: unknown; 404: unknown; 422: Schemas.HTTPValidationError };
+    responses: {
+      200: unknown;
+      403: unknown;
+      404: unknown;
+      409: unknown;
+      422: Schemas.HTTPValidationError;
+      500: unknown;
+    };
   };
   export type delete_Delete_file_api_staff_files__id__delete = {
     method: "DELETE";
@@ -890,7 +1096,14 @@ export namespace Endpoints {
     parameters: {
       path: { id: number };
     };
-    responses: { 204: unknown; 404: unknown; 422: Schemas.HTTPValidationError };
+    responses: {
+      204: unknown;
+      403: unknown;
+      404: unknown;
+      409: unknown;
+      422: Schemas.HTTPValidationError;
+      500: unknown;
+    };
   };
   /**
    * Публічно доступний запит для пошуку експонатів.
@@ -917,7 +1130,11 @@ export namespace Endpoints {
     };
     responses: {
       200: Schemas.PublicExhibitPage;
+      403: unknown;
+      404: unknown;
+      409: unknown;
       422: Schemas.HTTPValidationError;
+      500: unknown;
     };
   };
   export type get_Get_exhibitions_api_exhibitions_get = {
@@ -939,7 +1156,11 @@ export namespace Endpoints {
     };
     responses: {
       200: Schemas.ExhibitionPage;
+      403: unknown;
+      404: unknown;
+      409: unknown;
       422: Schemas.HTTPValidationError;
+      500: unknown;
     };
   };
 

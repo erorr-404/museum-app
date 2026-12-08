@@ -22,7 +22,6 @@ from app.schemas.workers import Worker
 router = APIRouter(
     prefix="/api/staff/workers",
     tags=["workers", "staff"],
-    responses={404: {"description": "Not found"}},
 )
 
 logger = logging.getLogger(__name__)

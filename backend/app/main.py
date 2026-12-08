@@ -7,13 +7,19 @@ from app.routers import (
     exhibits,
     files,
     halls,
+    helpers,
     positions,
     public,
     ticket,
     workers,
 )
 
-app = FastAPI(title="Museum API", docs_url="/api/docs", openapi_url="/api/openapi.json")
+app = FastAPI(
+    title="Museum API",
+    docs_url="/api/docs",
+    openapi_url="/api/openapi.json",
+    responses=helpers.DEFAULT_RESPONSES,
+)
 
 
 @app.get("/api/health")

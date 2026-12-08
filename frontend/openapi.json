@@ -18,7 +18,11 @@
                 }
               }
             }
-          }
+          },
+          "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" }
         }
       }
     },
@@ -132,6 +136,9 @@
             }
           },
           "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -164,6 +171,9 @@
             }
           },
           "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -198,6 +208,9 @@
             }
           },
           "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -238,6 +251,9 @@
             }
           },
           "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -275,6 +291,9 @@
         "responses": {
           "204": { "description": "Successful Response" },
           "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -310,6 +329,9 @@
         "responses": {
           "204": { "description": "Successful Response" },
           "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -336,6 +358,10 @@
         },
         "responses": {
           "204": { "description": "Successful Response" },
+          "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -352,7 +378,13 @@
         "tags": ["auth", "staff"],
         "summary": "Logout",
         "operationId": "logout_api_staff_auth_logout_post",
-        "responses": { "204": { "description": "Successful Response" } }
+        "responses": {
+          "204": { "description": "Successful Response" },
+          "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" }
+        }
       }
     },
     "/api/staff/auth/validate": {
@@ -361,7 +393,13 @@
         "summary": "Check Session",
         "description": "Тут можна перевірити, чи дійсна у вас сесія.",
         "operationId": "check_session_api_staff_auth_validate_get",
-        "responses": { "204": { "description": "Successful Response" } }
+        "responses": {
+          "204": { "description": "Successful Response" },
+          "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" }
+        }
       }
     },
     "/api/staff/auth/me": {
@@ -377,7 +415,11 @@
                 "schema": { "$ref": "#/components/schemas/AccountRead" }
               }
             }
-          }
+          },
+          "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" }
         }
       }
     },
@@ -511,6 +553,9 @@
             }
           },
           "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -543,6 +588,9 @@
             }
           },
           "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -577,6 +625,9 @@
             }
           },
           "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -617,6 +668,9 @@
             }
           },
           "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -642,6 +696,9 @@
         "responses": {
           "204": { "description": "Successful Response" },
           "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -829,6 +886,10 @@
               }
             }
           },
+          "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -860,6 +921,10 @@
               }
             }
           },
+          "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -886,6 +951,10 @@
         },
         "responses": {
           "204": { "description": "Successful Response" },
+          "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -927,6 +996,10 @@
               }
             }
           },
+          "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -951,6 +1024,10 @@
         ],
         "responses": {
           "204": { "description": "Successful Response" },
+          "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -980,7 +1057,10 @@
               }
             }
           },
-          "404": { "description": "Not found" }
+          "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" }
         }
       },
       "post": {
@@ -1005,6 +1085,9 @@
             }
           },
           "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1039,6 +1122,9 @@
             }
           },
           "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1067,6 +1153,9 @@
             "content": { "application/json": { "schema": {} } }
           },
           "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1107,6 +1196,9 @@
             }
           },
           "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1136,7 +1228,10 @@
               }
             }
           },
-          "404": { "description": "Not found" }
+          "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" }
         }
       },
       "post": {
@@ -1161,6 +1256,9 @@
             }
           },
           "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1195,6 +1293,9 @@
             }
           },
           "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1235,6 +1336,9 @@
             }
           },
           "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1260,6 +1364,9 @@
         "responses": {
           "204": { "description": "Successful Response" },
           "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1289,7 +1396,10 @@
               }
             }
           },
-          "404": { "description": "Not found" }
+          "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" }
         }
       },
       "post": {
@@ -1314,6 +1424,9 @@
             }
           },
           "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1348,6 +1461,9 @@
             }
           },
           "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1388,6 +1504,9 @@
             }
           },
           "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1413,6 +1532,9 @@
         "responses": {
           "204": { "description": "Successful Response" },
           "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1589,6 +1711,9 @@
             }
           },
           "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1621,6 +1746,9 @@
             }
           },
           "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1655,6 +1783,9 @@
             }
           },
           "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1682,6 +1813,9 @@
         "responses": {
           "204": { "description": "Successful Response" },
           "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1709,6 +1843,9 @@
         "responses": {
           "204": { "description": "Successful Response" },
           "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1868,6 +2005,9 @@
             }
           },
           "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1904,6 +2044,9 @@
             }
           },
           "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1949,6 +2092,9 @@
             }
           },
           "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1980,6 +2126,9 @@
             "content": { "application/json": { "schema": {} } }
           },
           "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -2007,6 +2156,9 @@
         "responses": {
           "204": { "description": "Successful Response" },
           "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -2148,6 +2300,10 @@
               }
             }
           },
+          "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -2268,6 +2424,10 @@
               }
             }
           },
+          "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -2877,11 +3037,30 @@
               { "type": "null" }
             ],
             "title": "Responsible Id"
+          },
+          "responsible": {
+            "anyOf": [
+              { "$ref": "#/components/schemas/WorkerBrief" },
+              { "type": "null" }
+            ]
+          },
+          "exhibits": {
+            "items": { "$ref": "#/components/schemas/ExhibitRead" },
+            "type": "array",
+            "title": "Exhibits"
           }
         },
         "additionalProperties": false,
         "type": "object",
-        "required": ["id", "photo", "name", "description", "responsible_id"],
+        "required": [
+          "id",
+          "photo",
+          "name",
+          "description",
+          "responsible_id",
+          "responsible",
+          "exhibits"
+        ],
         "title": "HallRead"
       },
       "LoginRequest": {

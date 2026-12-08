@@ -220,6 +220,8 @@ export const HallRead = z.strictObject({
   name: z.string().max(100),
   description: z.string().max(500),
   responsible_id: z.number().int().min(0).nullable(),
+  responsible: WorkerBrief.nullable(),
+  exhibits: z.array(ExhibitRead),
 });
 
 export type LoginRequest = __TypedOpenapi.Schemas.LoginRequest;
@@ -331,7 +333,13 @@ export const get_Health_api_health_get = {
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: z.never(),
-  responses: { 200: z.record(z.string(), z.string()) },
+  responses: {
+    200: z.record(z.string(), z.string()),
+    403: z.unknown(),
+    404: z.unknown(),
+    409: z.unknown(),
+    500: z.unknown(),
+  },
 };
 
 export type get_Get_exhibitions_api_staff_exhibitions__get =
@@ -360,8 +368,11 @@ export const get_Get_exhibitions_api_staff_exhibitions__get = {
   },
   responses: {
     200: ExhibitionPage,
+    403: z.unknown(),
     404: z.unknown(),
+    409: z.unknown(),
     422: HTTPValidationError,
+    500: z.unknown(),
   },
 };
 
@@ -375,8 +386,11 @@ export const post_Create_exhibition_api_staff_exhibitions__post = {
   parameters: { body: ExhibitionsCreate },
   responses: {
     201: ExhibitionRead,
+    403: z.unknown(),
     404: z.unknown(),
+    409: z.unknown(),
     422: HTTPValidationError,
+    500: z.unknown(),
   },
 };
 
@@ -390,8 +404,11 @@ export const get_Get_exhibition_by_id_api_staff_exhibitions__id__get = {
   parameters: { path: z.strictObject({ id: z.coerce.number().int().min(0) }) },
   responses: {
     200: ExhibitionRead,
+    403: z.unknown(),
     404: z.unknown(),
+    409: z.unknown(),
     422: HTTPValidationError,
+    500: z.unknown(),
   },
 };
 
@@ -408,8 +425,11 @@ export const put_Edit_exhibition_api_staff_exhibitions__id__put = {
   },
   responses: {
     200: ExhibitionRead,
+    403: z.unknown(),
     404: z.unknown(),
+    409: z.unknown(),
     422: HTTPValidationError,
+    500: z.unknown(),
   },
 };
 
@@ -429,7 +449,14 @@ export const post_Add_exhibit_to_exhibition_api_staff_exhibitions__exhibition_id
         exhibit_id: z.coerce.number().int().min(0),
       }),
     },
-    responses: { 204: z.unknown(), 404: z.unknown(), 422: HTTPValidationError },
+    responses: {
+      204: z.unknown(),
+      403: z.unknown(),
+      404: z.unknown(),
+      409: z.unknown(),
+      422: HTTPValidationError,
+      500: z.unknown(),
+    },
   };
 
 export type delete_Remove_exhibit_from_exhibition_api_staff_exhibitions__exhibition_id__exhibits__exhibit_id__delete =
@@ -448,7 +475,14 @@ export const delete_Remove_exhibit_from_exhibition_api_staff_exhibitions__exhibi
         exhibit_id: z.coerce.number().int().min(0),
       }),
     },
-    responses: { 204: z.unknown(), 404: z.unknown(), 422: HTTPValidationError },
+    responses: {
+      204: z.unknown(),
+      403: z.unknown(),
+      404: z.unknown(),
+      409: z.unknown(),
+      422: HTTPValidationError,
+      500: z.unknown(),
+    },
   };
 
 export type post_Login_api_staff_auth_login_post =
@@ -459,7 +493,14 @@ export const post_Login_api_staff_auth_login_post = {
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: { body: LoginRequest },
-  responses: { 204: z.unknown(), 422: HTTPValidationError },
+  responses: {
+    204: z.unknown(),
+    403: z.unknown(),
+    404: z.unknown(),
+    409: z.unknown(),
+    422: HTTPValidationError,
+    500: z.unknown(),
+  },
 };
 
 export type post_Logout_api_staff_auth_logout_post =
@@ -470,7 +511,13 @@ export const post_Logout_api_staff_auth_logout_post = {
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: z.never(),
-  responses: { 204: z.unknown() },
+  responses: {
+    204: z.unknown(),
+    403: z.unknown(),
+    404: z.unknown(),
+    409: z.unknown(),
+    500: z.unknown(),
+  },
 };
 
 export type get_Check_session_api_staff_auth_validate_get =
@@ -481,7 +528,13 @@ export const get_Check_session_api_staff_auth_validate_get = {
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: z.never(),
-  responses: { 204: z.unknown() },
+  responses: {
+    204: z.unknown(),
+    403: z.unknown(),
+    404: z.unknown(),
+    409: z.unknown(),
+    500: z.unknown(),
+  },
 };
 
 export type get_Get_my_profile_api_staff_auth_me_get =
@@ -492,7 +545,13 @@ export const get_Get_my_profile_api_staff_auth_me_get = {
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: z.never(),
-  responses: { 200: AccountRead },
+  responses: {
+    200: AccountRead,
+    403: z.unknown(),
+    404: z.unknown(),
+    409: z.unknown(),
+    500: z.unknown(),
+  },
 };
 
 export type get_Get_exhibits_api_staff_exhibits__get =
@@ -522,7 +581,14 @@ export const get_Get_exhibits_api_staff_exhibits__get = {
       .partial()
       .optional(),
   },
-  responses: { 200: ExhibitPage, 404: z.unknown(), 422: HTTPValidationError },
+  responses: {
+    200: ExhibitPage,
+    403: z.unknown(),
+    404: z.unknown(),
+    409: z.unknown(),
+    422: HTTPValidationError,
+    500: z.unknown(),
+  },
 };
 
 export type post_Create_exhibit_api_staff_exhibits__post =
@@ -533,7 +599,14 @@ export const post_Create_exhibit_api_staff_exhibits__post = {
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: { body: ExhibitCreate },
-  responses: { 201: ExhibitRead, 404: z.unknown(), 422: HTTPValidationError },
+  responses: {
+    201: ExhibitRead,
+    403: z.unknown(),
+    404: z.unknown(),
+    409: z.unknown(),
+    422: HTTPValidationError,
+    500: z.unknown(),
+  },
 };
 
 export type get_Get_exhibit_by_id_api_staff_exhibits__id__get =
@@ -544,7 +617,14 @@ export const get_Get_exhibit_by_id_api_staff_exhibits__id__get = {
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: { path: z.strictObject({ id: z.coerce.number().int().min(0) }) },
-  responses: { 200: ExhibitRead, 404: z.unknown(), 422: HTTPValidationError },
+  responses: {
+    200: ExhibitRead,
+    403: z.unknown(),
+    404: z.unknown(),
+    409: z.unknown(),
+    422: HTTPValidationError,
+    500: z.unknown(),
+  },
 };
 
 export type put_Update_exhibit_api_staff_exhibits__id__put =
@@ -558,7 +638,14 @@ export const put_Update_exhibit_api_staff_exhibits__id__put = {
     path: z.strictObject({ id: z.coerce.number().int().min(0) }),
     body: ExhibitCreate,
   },
-  responses: { 200: ExhibitRead, 404: z.unknown(), 422: HTTPValidationError },
+  responses: {
+    200: ExhibitRead,
+    403: z.unknown(),
+    404: z.unknown(),
+    409: z.unknown(),
+    422: HTTPValidationError,
+    500: z.unknown(),
+  },
 };
 
 export type delete_Remove_exhibit_api_staff_exhibits__id__delete =
@@ -569,7 +656,14 @@ export const delete_Remove_exhibit_api_staff_exhibits__id__delete = {
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: { path: z.strictObject({ id: z.coerce.number().int().min(0) }) },
-  responses: { 204: z.unknown(), 404: z.unknown(), 422: HTTPValidationError },
+  responses: {
+    204: z.unknown(),
+    403: z.unknown(),
+    404: z.unknown(),
+    409: z.unknown(),
+    422: HTTPValidationError,
+    500: z.unknown(),
+  },
 };
 
 export type get_Get_accounts_api_staff_accounts__get =
@@ -640,7 +734,14 @@ export const get_Get_accounts_api_staff_accounts__get = {
       .partial()
       .optional(),
   },
-  responses: { 200: AccountPage, 422: HTTPValidationError },
+  responses: {
+    200: AccountPage,
+    403: z.unknown(),
+    404: z.unknown(),
+    409: z.unknown(),
+    422: HTTPValidationError,
+    500: z.unknown(),
+  },
 };
 
 export type post_Create_account_api_staff_accounts__post =
@@ -651,7 +752,14 @@ export const post_Create_account_api_staff_accounts__post = {
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: { body: AccountCreate },
-  responses: { 201: AccountRead, 422: HTTPValidationError },
+  responses: {
+    201: AccountRead,
+    403: z.unknown(),
+    404: z.unknown(),
+    409: z.unknown(),
+    422: HTTPValidationError,
+    500: z.unknown(),
+  },
 };
 
 export type put_Change_my_password_api_staff_accounts_me_password_put =
@@ -662,7 +770,14 @@ export const put_Change_my_password_api_staff_accounts_me_password_put = {
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: { body: AccountPasswordChange },
-  responses: { 204: z.unknown(), 422: HTTPValidationError },
+  responses: {
+    204: z.unknown(),
+    403: z.unknown(),
+    404: z.unknown(),
+    409: z.unknown(),
+    422: HTTPValidationError,
+    500: z.unknown(),
+  },
 };
 
 export type put_Update_account_api_staff_accounts__id__put =
@@ -676,7 +791,14 @@ export const put_Update_account_api_staff_accounts__id__put = {
     path: z.strictObject({ id: z.coerce.number().int().min(0) }),
     body: AccountUpdate,
   },
-  responses: { 200: AccountRead, 422: HTTPValidationError },
+  responses: {
+    200: AccountRead,
+    403: z.unknown(),
+    404: z.unknown(),
+    409: z.unknown(),
+    422: HTTPValidationError,
+    500: z.unknown(),
+  },
 };
 
 export type delete_Remove_account_api_staff_accounts__id__delete =
@@ -687,7 +809,14 @@ export const delete_Remove_account_api_staff_accounts__id__delete = {
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: { path: z.strictObject({ id: z.coerce.number().int().min(0) }) },
-  responses: { 204: z.unknown(), 422: HTTPValidationError },
+  responses: {
+    204: z.unknown(),
+    403: z.unknown(),
+    404: z.unknown(),
+    409: z.unknown(),
+    422: HTTPValidationError,
+    500: z.unknown(),
+  },
 };
 
 export type get_Get_all_positions_api_staff_positions__get =
@@ -698,7 +827,13 @@ export const get_Get_all_positions_api_staff_positions__get = {
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: z.never(),
-  responses: { 200: z.array(PositionRead), 404: z.unknown() },
+  responses: {
+    200: z.array(PositionRead),
+    403: z.unknown(),
+    404: z.unknown(),
+    409: z.unknown(),
+    500: z.unknown(),
+  },
 };
 
 export type post_Create_position_api_staff_positions__post =
@@ -709,7 +844,14 @@ export const post_Create_position_api_staff_positions__post = {
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: { body: PositionCreate },
-  responses: { 201: PositionRead, 404: z.unknown(), 422: HTTPValidationError },
+  responses: {
+    201: PositionRead,
+    403: z.unknown(),
+    404: z.unknown(),
+    409: z.unknown(),
+    422: HTTPValidationError,
+    500: z.unknown(),
+  },
 };
 
 export type get_Get_position_api_staff_positions__id__get =
@@ -720,7 +862,14 @@ export const get_Get_position_api_staff_positions__id__get = {
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: { path: z.strictObject({ id: z.coerce.number().int().min(0) }) },
-  responses: { 200: PositionRead, 404: z.unknown(), 422: HTTPValidationError },
+  responses: {
+    200: PositionRead,
+    403: z.unknown(),
+    404: z.unknown(),
+    409: z.unknown(),
+    422: HTTPValidationError,
+    500: z.unknown(),
+  },
 };
 
 export type delete_Remove_position_api_staff_positions__id__delete =
@@ -731,7 +880,14 @@ export const delete_Remove_position_api_staff_positions__id__delete = {
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: { path: z.strictObject({ id: z.coerce.number().int().min(0) }) },
-  responses: { 202: z.unknown(), 404: z.unknown(), 422: HTTPValidationError },
+  responses: {
+    202: z.unknown(),
+    403: z.unknown(),
+    404: z.unknown(),
+    409: z.unknown(),
+    422: HTTPValidationError,
+    500: z.unknown(),
+  },
 };
 
 export type put_Update_position_api_staff_positions__id__put =
@@ -745,7 +901,14 @@ export const put_Update_position_api_staff_positions__id__put = {
     path: z.strictObject({ id: z.coerce.number().int().min(0) }),
     body: PositionCreate,
   },
-  responses: { 200: PositionRead, 404: z.unknown(), 422: HTTPValidationError },
+  responses: {
+    200: PositionRead,
+    403: z.unknown(),
+    404: z.unknown(),
+    409: z.unknown(),
+    422: HTTPValidationError,
+    500: z.unknown(),
+  },
 };
 
 export type get_Get_halls_api_staff_halls__get =
@@ -756,7 +919,13 @@ export const get_Get_halls_api_staff_halls__get = {
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: z.never(),
-  responses: { 200: z.array(HallRead), 404: z.unknown() },
+  responses: {
+    200: z.array(HallRead),
+    403: z.unknown(),
+    404: z.unknown(),
+    409: z.unknown(),
+    500: z.unknown(),
+  },
 };
 
 export type post_Create_hall_api_staff_halls__post =
@@ -767,7 +936,14 @@ export const post_Create_hall_api_staff_halls__post = {
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: { body: HallCreate },
-  responses: { 201: HallRead, 404: z.unknown(), 422: HTTPValidationError },
+  responses: {
+    201: HallRead,
+    403: z.unknown(),
+    404: z.unknown(),
+    409: z.unknown(),
+    422: HTTPValidationError,
+    500: z.unknown(),
+  },
 };
 
 export type get_Get_hall_api_staff_halls__id__get =
@@ -778,7 +954,14 @@ export const get_Get_hall_api_staff_halls__id__get = {
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: { path: z.strictObject({ id: z.coerce.number().int().min(0) }) },
-  responses: { 200: HallRead, 404: z.unknown(), 422: HTTPValidationError },
+  responses: {
+    200: HallRead,
+    403: z.unknown(),
+    404: z.unknown(),
+    409: z.unknown(),
+    422: HTTPValidationError,
+    500: z.unknown(),
+  },
 };
 
 export type put_Update_hall_api_staff_halls__id__put =
@@ -792,7 +975,14 @@ export const put_Update_hall_api_staff_halls__id__put = {
     path: z.strictObject({ id: z.coerce.number().int().min(0) }),
     body: HallCreate,
   },
-  responses: { 200: HallRead, 404: z.unknown(), 422: HTTPValidationError },
+  responses: {
+    200: HallRead,
+    403: z.unknown(),
+    404: z.unknown(),
+    409: z.unknown(),
+    422: HTTPValidationError,
+    500: z.unknown(),
+  },
 };
 
 export type delete_Remove_hall_api_staff_halls__id__delete =
@@ -803,7 +993,14 @@ export const delete_Remove_hall_api_staff_halls__id__delete = {
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: { path: z.strictObject({ id: z.coerce.number().int().min(0) }) },
-  responses: { 204: z.unknown(), 404: z.unknown(), 422: HTTPValidationError },
+  responses: {
+    204: z.unknown(),
+    403: z.unknown(),
+    404: z.unknown(),
+    409: z.unknown(),
+    422: HTTPValidationError,
+    500: z.unknown(),
+  },
 };
 
 export type get_Get_workers_api_staff_workers__get =
@@ -814,7 +1011,13 @@ export const get_Get_workers_api_staff_workers__get = {
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: z.never(),
-  responses: { 200: z.array(WorkerRead), 404: z.unknown() },
+  responses: {
+    200: z.array(WorkerRead),
+    403: z.unknown(),
+    404: z.unknown(),
+    409: z.unknown(),
+    500: z.unknown(),
+  },
 };
 
 export type post_Create_worker_api_staff_workers__post =
@@ -825,7 +1028,14 @@ export const post_Create_worker_api_staff_workers__post = {
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: { body: WorkerCreate },
-  responses: { 201: WorkerRead, 404: z.unknown(), 422: HTTPValidationError },
+  responses: {
+    201: WorkerRead,
+    403: z.unknown(),
+    404: z.unknown(),
+    409: z.unknown(),
+    422: HTTPValidationError,
+    500: z.unknown(),
+  },
 };
 
 export type get_Get_worker_api_staff_workers__id__get =
@@ -836,7 +1046,14 @@ export const get_Get_worker_api_staff_workers__id__get = {
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: { path: z.strictObject({ id: z.coerce.number().int().min(0) }) },
-  responses: { 200: WorkerRead, 404: z.unknown(), 422: HTTPValidationError },
+  responses: {
+    200: WorkerRead,
+    403: z.unknown(),
+    404: z.unknown(),
+    409: z.unknown(),
+    422: HTTPValidationError,
+    500: z.unknown(),
+  },
 };
 
 export type put_Update_worker_api_staff_workers__id__put =
@@ -850,7 +1067,14 @@ export const put_Update_worker_api_staff_workers__id__put = {
     path: z.strictObject({ id: z.coerce.number().int().min(0) }),
     body: WorkerCreate,
   },
-  responses: { 200: WorkerRead, 404: z.unknown(), 422: HTTPValidationError },
+  responses: {
+    200: WorkerRead,
+    403: z.unknown(),
+    404: z.unknown(),
+    409: z.unknown(),
+    422: HTTPValidationError,
+    500: z.unknown(),
+  },
 };
 
 export type delete_Remove_worker_api_staff_workers__id__delete =
@@ -861,7 +1085,14 @@ export const delete_Remove_worker_api_staff_workers__id__delete = {
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: { path: z.strictObject({ id: z.coerce.number().int().min(0) }) },
-  responses: { 204: z.unknown(), 404: z.unknown(), 422: HTTPValidationError },
+  responses: {
+    204: z.unknown(),
+    403: z.unknown(),
+    404: z.unknown(),
+    409: z.unknown(),
+    422: HTTPValidationError,
+    500: z.unknown(),
+  },
 };
 
 export type get_Get_tickets_api_staff_tickets__get =
@@ -901,7 +1132,14 @@ export const get_Get_tickets_api_staff_tickets__get = {
       .partial()
       .optional(),
   },
-  responses: { 200: TicketsPage, 404: z.unknown(), 422: HTTPValidationError },
+  responses: {
+    200: TicketsPage,
+    403: z.unknown(),
+    404: z.unknown(),
+    409: z.unknown(),
+    422: HTTPValidationError,
+    500: z.unknown(),
+  },
 };
 
 export type post_Post_ticket_api_staff_tickets__post =
@@ -912,7 +1150,14 @@ export const post_Post_ticket_api_staff_tickets__post = {
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: { body: TicketCreate },
-  responses: { 201: TicketRead, 404: z.unknown(), 422: HTTPValidationError },
+  responses: {
+    201: TicketRead,
+    403: z.unknown(),
+    404: z.unknown(),
+    409: z.unknown(),
+    422: HTTPValidationError,
+    500: z.unknown(),
+  },
 };
 
 export type get_Get_ticket_by_id_api_staff_tickets__id__get =
@@ -923,7 +1168,14 @@ export const get_Get_ticket_by_id_api_staff_tickets__id__get = {
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: { path: z.strictObject({ id: z.coerce.number().int().min(0) }) },
-  responses: { 200: TicketRead, 404: z.unknown(), 422: HTTPValidationError },
+  responses: {
+    200: TicketRead,
+    403: z.unknown(),
+    404: z.unknown(),
+    409: z.unknown(),
+    422: HTTPValidationError,
+    500: z.unknown(),
+  },
 };
 
 export type post_Activate_ticket_by_id_api_staff_tickets__id__activate_post =
@@ -934,7 +1186,14 @@ export const post_Activate_ticket_by_id_api_staff_tickets__id__activate_post = {
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: { path: z.strictObject({ id: z.coerce.number().int().min(0) }) },
-  responses: { 204: z.unknown(), 404: z.unknown(), 422: HTTPValidationError },
+  responses: {
+    204: z.unknown(),
+    403: z.unknown(),
+    404: z.unknown(),
+    409: z.unknown(),
+    422: HTTPValidationError,
+    500: z.unknown(),
+  },
 };
 
 export type post_Refund_ticket_by_id_api_staff_tickets__id__refund_post =
@@ -945,7 +1204,14 @@ export const post_Refund_ticket_by_id_api_staff_tickets__id__refund_post = {
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: { path: z.strictObject({ id: z.coerce.number().int().min(0) }) },
-  responses: { 204: z.unknown(), 404: z.unknown(), 422: HTTPValidationError },
+  responses: {
+    204: z.unknown(),
+    403: z.unknown(),
+    404: z.unknown(),
+    409: z.unknown(),
+    422: HTTPValidationError,
+    500: z.unknown(),
+  },
 };
 
 export type get_Get_files_api_staff_files_get =
@@ -979,7 +1245,14 @@ export const get_Get_files_api_staff_files_get = {
       .partial()
       .optional(),
   },
-  responses: { 200: FilesPage, 404: z.unknown(), 422: HTTPValidationError },
+  responses: {
+    200: FilesPage,
+    403: z.unknown(),
+    404: z.unknown(),
+    409: z.unknown(),
+    422: HTTPValidationError,
+    500: z.unknown(),
+  },
 };
 
 export type post_Create_upload_file_api_staff_files_image_post =
@@ -990,7 +1263,14 @@ export const post_Create_upload_file_api_staff_files_image_post = {
   requestFormat: z.literal("form-data"),
   responseFormat: z.literal("json"),
   parameters: { body: Body_create_upload_file_api_staff_files_image_post },
-  responses: { 201: FileRead, 404: z.unknown(), 422: HTTPValidationError },
+  responses: {
+    201: FileRead,
+    403: z.unknown(),
+    404: z.unknown(),
+    409: z.unknown(),
+    422: HTTPValidationError,
+    500: z.unknown(),
+  },
 };
 
 export type patch_Update_file_visibility_api_staff_files__id__visibility_patch =
@@ -1007,8 +1287,11 @@ export const patch_Update_file_visibility_api_staff_files__id__visibility_patch 
     },
     responses: {
       200: FileVisibilityUpdate,
+      403: z.unknown(),
       404: z.unknown(),
+      409: z.unknown(),
       422: HTTPValidationError,
+      500: z.unknown(),
     },
   };
 
@@ -1020,7 +1303,14 @@ export const get_Get_file_api_files__id__get = {
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: { path: z.strictObject({ id: z.coerce.number().int().min(0) }) },
-  responses: { 200: z.unknown(), 404: z.unknown(), 422: HTTPValidationError },
+  responses: {
+    200: z.unknown(),
+    403: z.unknown(),
+    404: z.unknown(),
+    409: z.unknown(),
+    422: HTTPValidationError,
+    500: z.unknown(),
+  },
 };
 
 export type delete_Delete_file_api_staff_files__id__delete =
@@ -1031,7 +1321,14 @@ export const delete_Delete_file_api_staff_files__id__delete = {
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: { path: z.strictObject({ id: z.coerce.number().int().min(0) }) },
-  responses: { 204: z.unknown(), 404: z.unknown(), 422: HTTPValidationError },
+  responses: {
+    204: z.unknown(),
+    403: z.unknown(),
+    404: z.unknown(),
+    409: z.unknown(),
+    422: HTTPValidationError,
+    500: z.unknown(),
+  },
 };
 
 export type get_Get_exhibits_api_exhibits_get =
@@ -1061,7 +1358,14 @@ export const get_Get_exhibits_api_exhibits_get = {
       .partial()
       .optional(),
   },
-  responses: { 200: PublicExhibitPage, 422: HTTPValidationError },
+  responses: {
+    200: PublicExhibitPage,
+    403: z.unknown(),
+    404: z.unknown(),
+    409: z.unknown(),
+    422: HTTPValidationError,
+    500: z.unknown(),
+  },
 };
 
 export type get_Get_exhibitions_api_exhibitions_get =
@@ -1088,7 +1392,14 @@ export const get_Get_exhibitions_api_exhibitions_get = {
       .partial()
       .optional(),
   },
-  responses: { 200: ExhibitionPage, 422: HTTPValidationError },
+  responses: {
+    200: ExhibitionPage,
+    403: z.unknown(),
+    404: z.unknown(),
+    409: z.unknown(),
+    422: HTTPValidationError,
+    500: z.unknown(),
+  },
 };
 
 // </Endpoints>

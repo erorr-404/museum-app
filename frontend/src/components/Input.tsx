@@ -22,7 +22,7 @@ function Input({
   const messageId = inputId ? `${inputId}-message` : undefined;
 
   return (
-    <div className={fullWidth ? "w-full" : ""}>
+    <div className={`${fullWidth ? "w-full" : ""} ${className}`}>
       {label && (
         <label
           htmlFor={inputId}

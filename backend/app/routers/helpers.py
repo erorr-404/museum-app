@@ -10,6 +10,13 @@ from app.config import SESSION_COOKIE_NAME
 from app.core import auth
 from app.db import get_db
 
+DEFAULT_RESPONSES: dict[int | str, dict[str, str]] = {
+    404: {"description": "Not found"},
+    403: {"description": "Forbidden"},
+    409: {"description": "Conflict"},
+    500: {"description": "Internal server error"},
+}
+
 
 def validate_token_from_cookies(request: Request) -> str:
     """Returns token from cookies. If token is None, raises HTTPException with code 401."""

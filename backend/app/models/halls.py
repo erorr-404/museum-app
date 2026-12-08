@@ -1,5 +1,8 @@
 from pydantic import BaseModel, ConfigDict, Field, NonNegativeInt
 
+from app.models.exhibits import ExhibitRead
+from app.models.worker_brief import WorkerBrief
+
 from .files import FileRead
 
 
@@ -20,3 +23,6 @@ class HallRead(BaseModel):
     name: str = Field(max_length=100)
     description: str = Field(max_length=500)
     responsible_id: NonNegativeInt | None
+
+    responsible: WorkerBrief | None
+    exhibits: list[ExhibitRead]

@@ -21,7 +21,6 @@ from app.schemas.workers import Worker
 router = APIRouter(
     prefix="/api/staff/exhibits",
     tags=["exhibits", "staff"],
-    responses={404: {"description": "Not found"}},
 )
 
 logger = logging.getLogger(__name__)
@@ -83,9 +82,10 @@ async def create_exhibit(
         photo = await get_photo(db, payload.photo)
         if await db.get(Hall, payload.hall_id) is None:
             raise HTTPException(404, "Hall not found.")
-        if payload.responsible_id is not None and await db.get(
-            Worker, payload.responsible_id
-        ) is None:
+        if (
+            payload.responsible_id is not None
+            and await db.get(Worker, payload.responsible_id) is None
+        ):
             raise HTTPException(404, "Responsible worker not found.")
 
         new_exhibit = Exhibit(
@@ -142,9 +142,10 @@ async def update_exhibit(
         photo = await get_photo(db, payload.photo)
         if await db.get(Hall, payload.hall_id) is None:
             raise HTTPException(404, "Hall not found.")
-        if payload.responsible_id is not None and await db.get(
-            Worker, payload.responsible_id
-        ) is None:
+        if (
+            payload.responsible_id is not None
+            and await db.get(Worker, payload.responsible_id) is None
+        ):
             raise HTTPException(404, "Responsible worker not found.")
 
         exhibit.photo_id = photo.id if photo is not None else None

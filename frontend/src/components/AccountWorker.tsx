@@ -577,8 +577,8 @@ function AccountWorker({
             {account && (
               <div className="sm:col-span-2">
                 <H5 className="text-left">Дозволи</H5>
-                {permissionFields.filter(([field]) => account[field]).length >
-                  4 && (
+                {permissionFields.filter(([field, _]) => account[field])
+                  .length > 4 && (
                   <p className="text-orange-400 text-right ">
                     With great power comes great responsibility.
                   </p>

@@ -14,7 +14,6 @@ from app.schemas.positions import Position
 router = APIRouter(
     prefix="/api/staff/positions",
     tags=["positions", "staff"],
-    responses={404: {"description": "Not found"}},
 )
 
 

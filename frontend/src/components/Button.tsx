@@ -15,8 +15,7 @@ const colorClasses = {
   red: "bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-500",
   orange:
     "bg-orange-500 text-white hover:bg-orange-600 focus-visible:ring-orange-500",
-  gray:
-    "bg-slate-300 text-slate-600 hover:bg-slate-300 focus-visible:ring-slate-400",
+  gray: "bg-slate-300 text-slate-600 hover:bg-slate-300 focus-visible:ring-slate-400",
 };
 
 const variantClasses = {
@@ -46,7 +45,7 @@ function Button({
   return (
     <button
       type={type}
-      className={`inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:bg-slate-300 disabled:text-slate-500 disabled:shadow-none ${variant === "primary" ? colorClasses[color] : variantClasses[variant]} ${sizeClasses[size]} ${fullWidth ? "w-full" : ""} ${className}`.trim()}
+      className={`hover:cursor-pointer inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:bg-slate-300 disabled:text-slate-500 disabled:shadow-none ${variant === "primary" ? colorClasses[color] : variantClasses[variant]} ${sizeClasses[size]} ${fullWidth ? "w-full" : ""} ${className}`.trim()}
       {...props}
     >
       {children}

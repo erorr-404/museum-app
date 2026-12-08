@@ -35,7 +35,6 @@ FILE_CACHE_HEADERS = {"Cache-Control": "no-store"}
 router = APIRouter(
     prefix="/api",
     tags=["files", "staff"],
-    responses={404: {"description": "Not found"}},
 )
 
 

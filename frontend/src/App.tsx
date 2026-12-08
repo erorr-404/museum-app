@@ -19,6 +19,7 @@ import MyAccountPage from "./pages/MyAccountPage";
 import PositionsPage from "./pages/PositionsPage";
 import FilesHTMLPage from "./pages/FilesPage";
 import WorkersPage from "./pages/WorkersPage";
+import HallsPage from "./pages/HallsPage";
 
 function App() {
   const [currentAccount, setCurrentAccount] = useState<AccountRead | null>(
@@ -122,6 +123,7 @@ function App() {
           <Route path="positions" element={<PositionsPage />} />
           <Route path="workers" element={<WorkersPage />} />
           <Route path="files" element={<FilesHTMLPage />} />
+          <Route path="halls" element={<HallsPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

@@ -11,7 +11,8 @@ function FileBrief({ file }: { file: FileRead }) {
   const imageUrl =
     file.mime === "image/png" ||
     file.mime === "image/jpeg" ||
-    file.mime === "image/jpg"
+    file.mime === "image/jpg" ||
+    file.mime === "image/webp"
       ? file.url
       : FileImage;
 
