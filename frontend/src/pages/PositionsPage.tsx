@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState } from "react";
-import { H1 } from "../components/Headers";
+import { H1 } from "../components/Layout/Headers";
 import { AppContext } from "../features/AppContext";
 import type { ApiClient, PositionRead } from "../api/generated/client";
 import PositionBrief from "../components/Position";

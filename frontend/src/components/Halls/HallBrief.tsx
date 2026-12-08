@@ -1,11 +1,11 @@
-import type { HallRead } from "../api/generated/client";
-import { Card } from "./Card";
-import { H4 } from "./Headers";
-import NotFound from "../assets/notfound.png";
+import type { HallRead } from "../../api/generated/client";
+import { Card } from "../Card";
+import { H4 } from "../Layout/Headers";
+import NotFound from "../../assets/notfound.png";
 import { useContext } from "react";
 
-import { HallContext } from "../features/SelectedHallContext";
-import { getWorkerShortName } from "../features/helpers";
+import { HallContext } from "../../features/SelectedHallContext";
+import { getWorkerShortName } from "../../features/helpers";
 
 function HallBrief({ hall }: { hall: HallRead }) {
   const hallContext = useContext(HallContext);

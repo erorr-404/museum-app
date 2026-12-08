@@ -1,9 +1,9 @@
 import { useContext } from "react";
-import { SelectedFileContext } from "../features/SelectedFileContext";
-import Card from "./Card";
-import { H3, H6 } from "./Headers";
-import Button from "./Button";
-import { AppContext } from "../features/AppContext";
+import { SelectedFileContext } from "../../features/SelectedFileContext";
+import Card from "../Card";
+import { H3, H6 } from "../Layout/Headers";
+import Button from "../Button";
+import { AppContext } from "../../features/AppContext";
 
 type FileInfoProps = {
   className: string;
@@ -52,7 +52,7 @@ function FileInfo({ className }: FileInfoProps) {
         return;
       }
 
-      if (response.status === 422) {
+      if (response.status === 403) {
         alert("У вас немає прав на це.");
         return;
       }
@@ -83,12 +83,15 @@ function FileInfo({ className }: FileInfoProps) {
         return;
       }
 
-      if (response.status === 422) {
+      if (response.status === 403) {
         alert("У вас немає прав на це.");
         return;
       }
 
-      // TODO: обробити 409 код (Conflict)
+      if (response.status === 409) {
+        alert("Не можна видалити файл, який десь використовується.");
+        return;
+      }
 
       console.error("Unhandled status code:", response);
     } catch (error) {

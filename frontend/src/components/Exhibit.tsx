@@ -1,5 +1,5 @@
 import type { PublicExhibitBrief } from "../api/generated/client";
-import { H4 } from "./Headers";
+import { H4 } from "./Layout/Headers";
 import NotFoundImage from "../assets/notfound.png";
 
 function ExhibitCondition({ condition }: { condition: string }) {

@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState } from "react";
-import { H1 } from "../components/Headers";
+import { H1 } from "../components/Layout/Headers";
 import Input from "../components/Input";
 import Select from "../components/Select";
 import type { ExhibitionPage } from "../api/generated/client";

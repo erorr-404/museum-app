@@ -1,5 +1,5 @@
 import HeaderLink from "./HeaderLink";
-import Logo from "../assets/museum.png";
+import Logo from "../../assets/museum.png";
 
 function Header() {
   return (

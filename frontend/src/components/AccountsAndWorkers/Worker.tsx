@@ -1,7 +1,7 @@
-import type { WorkerRead } from "../api/generated/client";
-import NoAvatar from "../assets/noavatar.png";
-import Card from "./Card";
-import { H6 } from "./Headers";
+import type { WorkerRead } from "../../api/generated/client";
+import NoAvatar from "../../assets/noavatar.png";
+import Card from "../Card";
+import { H6 } from "../Layout/Headers";
 import type { Dispatch } from "react";
 
 type WorkerComponentProps = {

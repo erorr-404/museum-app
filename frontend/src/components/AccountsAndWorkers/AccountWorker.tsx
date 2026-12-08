@@ -4,13 +4,13 @@ import type {
   FileRead,
   PositionRead,
   WorkerRead,
-} from "../api/generated/client";
-import { AppContext } from "../features/AppContext";
-import { H2, H5 } from "./Headers";
-import NoAvatar from "../assets/noavatar.png";
-import Button from "./Button";
-import Input from "./Input";
-import Select from "./Select";
+} from "../../api/generated/client";
+import { AppContext } from "../../features/AppContext";
+import { H2, H5 } from "../Layout/Headers";
+import NoAvatar from "../../assets/noavatar.png";
+import Button from "../Button";
+import Input from "../Input";
+import Select from "../Select";
 
 type AccountWorkerProps = {
   account: AccountRead | null;
@@ -95,17 +95,20 @@ function AccountWorker({
   // завантаження посад
   useEffect(() => {
     let cancelled = false;
-    api
-      .get("/api/staff/positions/")
-      .then((items) => {
-        if (!cancelled) setPositions(items);
-      })
-      .catch((loadError) =>
-        console.error("Не вдалося завантажити посади:", loadError),
-      );
-    return () => {
-      cancelled = true;
+
+    const getPositions = async () => {
+      try {
+        const rawPositions = await api.get("/api/staff/positions/");
+        if (!cancelled) setPositions(rawPositions);
+      } catch (error) {
+        alert("Помилка мережі.");
+        console.error(error);
+      } finally {
+        cancelled = true;
+      }
     };
+
+    getPositions();
   }, [api]);
 
   // завантаження списку фотографій, оновлюється при зміні api
@@ -195,11 +198,20 @@ function AccountWorker({
       });
 
       if (!workerResponse.ok) {
-        setError(
-          workerResponse.status === 422
-            ? "Перевірте заповнені дані працівника."
-            : "Не вдалося зберегти дані працівника.",
-        );
+        if (workerResponse.status === 422) {
+          setError("Перевірте дані працівника.");
+        } else if (workerResponse.status === 403) {
+          setError("У вас немає прав на редагування працівників.");
+        } else if (workerResponse.status === 404) {
+          setError("Працівника не знайдено.");
+        } else if (workerResponse.status === 409) {
+          setError("Конфлікт даних. Перевірте дані працівника.");
+        } else if (workerResponse.status === 500) {
+          setError("Помилка сервера при збереженні працівника.");
+        } else {
+          setError("Не вдалося зберегти зміни до працівника.");
+        }
+
         return;
       }
 
@@ -221,11 +233,19 @@ function AccountWorker({
 
         // обробка неуспішної відповіді
         if (!accountResponse.ok) {
-          setError(
-            accountResponse.status === 422
-              ? "Не вдалося зберегти акаунт. Перевірте логін і дозволи. Дані працівника вже збережено."
-              : "Дані працівника збережено, але акаунт оновити не вдалося.",
-          );
+          if (accountResponse.status === 422) {
+            setError("Перевірте дані акаунта.");
+          } else if (accountResponse.status === 403) {
+            setError("У вас немає прав на редагування акаунта.");
+          } else if (accountResponse.status === 404) {
+            setError("Акаунт не знайдено.");
+          } else if (accountResponse.status === 409) {
+            setError("Конфлікт даних. Перевірте дані акаунта.");
+          } else if (accountResponse.status === 500) {
+            setError("Помилка сервера при збереженні акаунта.");
+          } else {
+            setError("Не вдалося зберегти зміни до акаунта.");
+          }
           return;
         }
 
@@ -252,11 +272,20 @@ function AccountWorker({
 
         // обробка неуспішної відповіді
         if (!accountResponse.ok) {
-          setError(
-            accountResponse.status === 422
-              ? "Не вдалося створити акаунт. Перевірте логін і пароль; дані працівника вже збережено."
-              : "Дані працівника збережено, але акаунт створити не вдалося.",
-          );
+          if (accountResponse.status === 422) {
+            setError("Перевірте дані акаунта.");
+          } else if (accountResponse.status === 403) {
+            setError("У вас немає прав на створення акаунта.");
+          } else if (accountResponse.status === 404) {
+            setError("Акаунт не знайдено.");
+          } else if (accountResponse.status === 409) {
+            setError("Конфлікт даних. Перевірте дані акаунта.");
+          } else if (accountResponse.status === 500) {
+            setError("Помилка сервера при збереженні акаунта.");
+          } else {
+            setError("Не вдалося зберегти акаунт.");
+          }
+
           return;
         }
 
@@ -339,11 +368,19 @@ function AccountWorker({
         withResponse: true,
       });
       if (!response.ok) {
-        setError(
-          response.status === 404
-            ? "Працівника не знайдено. Оновіть сторінку."
-            : "Не вдалося видалити працівника. Можливо, він пов’язаний з іншими даними.",
-        );
+        if (response.status === 403) {
+          setError("У вас немає прав на видалення акаунта.");
+        } else if (response.status === 404) {
+          setError("Акаунт не знайдено.");
+        } else if (response.status === 409) {
+          setError(
+            "Не вдалося видалити працівника. Можливо, він пов’язаний з іншими даними.",
+          );
+        } else if (response.status === 500) {
+          setError("Помилка сервера при збереженні акаунта.");
+        } else {
+          setError("Не вдалося зберегти зміни до акаунта.");
+        }
         return;
       }
 

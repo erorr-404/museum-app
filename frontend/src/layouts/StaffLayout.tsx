@@ -1,5 +1,5 @@
 import { Outlet, useNavigate } from "react-router";
-import StaffHeader from "../components/StaffHeader";
+import StaffHeader from "../components/Layout/StaffHeader";
 import { useContext } from "react";
 import { AppContext } from "../features/AppContext";
 

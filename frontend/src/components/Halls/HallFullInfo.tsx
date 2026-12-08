@@ -1,14 +1,14 @@
 import { useContext, useEffect, useState } from "react";
-import Card from "./Card";
-import { HallContext } from "../features/SelectedHallContext";
-import { H3, H4 } from "./Headers";
-import NotFound from "../assets/notfound.png";
-import { getWorkerShortName, getWorkerWithLogin } from "../features/helpers";
-import Button from "./Button";
-import Input from "./Input";
-import Select from "./Select";
-import type { FileRead, WorkerRead } from "../api/generated/client";
-import { AppContext } from "../features/AppContext";
+import Card from "../Card";
+import { HallContext } from "../../features/SelectedHallContext";
+import { H3, H4 } from "../Layout/Headers";
+import NotFound from "../../assets/notfound.png";
+import { getWorkerShortName, getWorkerWithLogin } from "../../features/helpers";
+import Button from "../Button";
+import Input from "../Input";
+import Select from "../Select";
+import type { FileRead, WorkerRead } from "../../api/generated/client";
+import { AppContext } from "../../features/AppContext";
 
 function HallFullInfo({ className }: { className: string }) {
   const appContext = useContext(AppContext);
@@ -97,7 +97,7 @@ function HallFullInfo({ className }: { className: string }) {
         return;
       }
 
-      if ((response.status as number) === 403) {
+      if (response.status === 403) {
         alert("У вас немає прав на це.");
         resetFields();
         setIsEdit(false);
@@ -134,12 +134,12 @@ function HallFullInfo({ className }: { className: string }) {
           return;
         }
 
-        if ((response.status as number) === 403) {
+        if (response.status === 403) {
           alert("У вас немає прав на це.");
           return;
         }
 
-        if ((response.status as number) === 409) {
+        if (response.status === 409) {
           alert("Не можна видалити приміщення, у якому досі є експонати.");
           return;
         }

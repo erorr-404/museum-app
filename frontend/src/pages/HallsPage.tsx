@@ -1,15 +1,15 @@
 import { useContext, useEffect, useState, type FormEvent } from "react";
 import { AppContext } from "../features/AppContext";
 import type { FileRead, HallRead, WorkerRead } from "../api/generated/client";
-import { H1, H3 } from "../components/Headers";
+import { H1, H3 } from "../components/Layout/Headers";
 import Card from "../components/Card";
 import Main from "../components/Main";
 import Input from "../components/Input";
 import Select from "../components/Select";
 import Button from "../components/Button";
-import HallBrief from "../components/HallBrief";
+import HallBrief from "../components/Halls/HallBrief";
 import { HallContext } from "../features/SelectedHallContext";
-import HallFullInfo from "../components/HallFullInfo";
+import HallFullInfo from "../components/Halls/HallFullInfo";
 
 function HallsPage() {
   const context = useContext(AppContext);

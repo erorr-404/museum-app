@@ -1,8 +1,8 @@
 import { useContext, useEffect, type ReactNode } from "react";
-import { AppContext } from "../features/AppContext";
+import { AppContext } from "../../features/AppContext";
 import { Link, useNavigate } from "react-router";
-import Logo from "../assets/museum.png";
-import NoAvatar from "../assets/noavatar.png";
+import Logo from "../../assets/museum.png";
+import NoAvatar from "../../assets/noavatar.png";
 
 type HeaderProps = {
   to: string;

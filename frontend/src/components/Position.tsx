@@ -2,7 +2,7 @@ import { useContext, useState } from "react";
 import type { PositionRead } from "../api/generated/client";
 import Button from "./Button";
 import Card from "./Card";
-import { H6 } from "./Headers";
+import { H6 } from "./Layout/Headers";
 import { AppContext } from "../features/AppContext";
 import Input from "./Input";
 

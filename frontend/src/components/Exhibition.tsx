@@ -1,5 +1,5 @@
 import { type ExhibitionRead } from "../api/generated/client";
-import { H3 } from "./Headers";
+import { H3 } from "./Layout/Headers";
 import NotFoundImage from "../assets/notfound.png";
 
 type ExhibitionProps = {

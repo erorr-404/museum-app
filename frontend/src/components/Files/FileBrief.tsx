@@ -1,7 +1,7 @@
 import { useContext } from "react";
-import type { FileRead } from "../api/generated/client";
-import FileImage from "../assets/file.png";
-import { SelectedFileContext } from "../features/SelectedFileContext";
+import type { FileRead } from "../../api/generated/client";
+import FileImage from "../../assets/file.png";
+import { SelectedFileContext } from "../../features/SelectedFileContext";
 
 function FileBrief({ file }: { file: FileRead }) {
   const selectedFileContext = useContext(SelectedFileContext);

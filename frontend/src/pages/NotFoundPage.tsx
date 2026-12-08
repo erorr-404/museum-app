@@ -1,4 +1,4 @@
-import { H1 } from "../components/Headers";
+import { H1 } from "../components/Layout/Headers";
 
 function NotFoundPage() {
   return (

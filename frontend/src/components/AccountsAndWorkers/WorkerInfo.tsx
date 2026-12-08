@@ -1,9 +1,9 @@
 import { useContext, useEffect, useState } from "react";
-import Card, { type CardProps } from "./Card";
-import { H3 } from "./Headers";
-import { SelectedWorkerContext } from "../features/SelectedWorkerContext";
-import { AppContext } from "../features/AppContext";
-import type { AccountRead } from "../api/generated/client";
+import Card, { type CardProps } from "../Card";
+import { H3 } from "../Layout/Headers";
+import { SelectedWorkerContext } from "../../features/SelectedWorkerContext";
+import { AppContext } from "../../features/AppContext";
+import type { AccountRead } from "../../api/generated/client";
 import AccountWorker from "./AccountWorker";
 
 function FullWorkerInfo({ className, ...props }: CardProps) {

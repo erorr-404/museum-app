@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState } from "react";
-import { H1 } from "../components/Headers";
+import { H1 } from "../components/Layout/Headers";
 import { PublicExhibitBrief } from "../api/generated/client";
 import Exhibit from "../components/Exhibit";
 import { AppContext } from "../features/AppContext";

@@ -1,13 +1,13 @@
 import { useContext, useEffect, useMemo, useState } from "react";
-import { H1, H4 } from "../components/Headers";
+import { H1, H4 } from "../components/Layout/Headers";
 import Main from "../components/Main";
 import Input from "../components/Input";
 import Select from "../components/Select";
 import Card from "../components/Card";
 import { AppContext } from "../features/AppContext";
 import type { PositionRead, WorkerRead } from "../api/generated/client";
-import WorkerComponent from "../components/Worker";
-import FullWorkerInfo from "../components/WorkerInfo";
+import WorkerComponent from "../components/AccountsAndWorkers/Worker";
+import FullWorkerInfo from "../components/AccountsAndWorkers/WorkerInfo";
 import { SelectedWorkerContext } from "../features/SelectedWorkerContext";
 
 const PAGE_SIZE = 12;

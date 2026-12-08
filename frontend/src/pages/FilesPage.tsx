@@ -1,6 +1,6 @@
 import { useContext, useEffect, useState } from "react";
-import FilesExplorer from "../components/FilesExplorer.";
-import { H1, H4 } from "../components/Headers";
+import FilesExplorer from "../components/Files/FilesExplorer.";
+import { H1, H4 } from "../components/Layout/Headers";
 import Input from "../components/Input";
 import Main from "../components/Main";
 import Select from "../components/Select";
@@ -8,7 +8,7 @@ import { AppContext } from "../features/AppContext";
 import type { AccountRead, FileRead, FilesPage } from "../api/generated/client";
 import Button from "../components/Button";
 import Card from "../components/Card";
-import FileInfo from "../components/FileInfo";
+import FileInfo from "../components/Files/FileInfo";
 import { SelectedFileContext } from "../features/SelectedFileContext";
 
 type SortWithDirection = {

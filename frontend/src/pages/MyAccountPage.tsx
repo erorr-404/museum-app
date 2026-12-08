@@ -1,7 +1,7 @@
 import { useContext, useEffect } from "react";
 import { useNavigate } from "react-router";
 import { AppContext } from "../features/AppContext";
-import AccountWorker from "../components/AccountWorker";
+import AccountWorker from "../components/AccountsAndWorkers/AccountWorker";
 
 function MyAccountPage() {
   const context = useContext(AppContext);
