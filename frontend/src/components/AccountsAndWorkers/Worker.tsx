@@ -25,7 +25,7 @@ function WorkerComponent({ worker, setSelectedWorker }: WorkerComponentProps) {
         alt={`Фото ${worker.first_name} ${worker.second_name}`}
       />
       <div className="min-w-0">
-        <H6>
+        <H6 className="text-left">
           {worker.first_name} {worker.second_name} {worker.fathers_name || ""}
         </H6>
         <p className="mt-1 text-sm text-slate-600">

@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import HTTPException
 from pydantic import ValidationError
 from sqlalchemy import func, select
@@ -11,6 +13,7 @@ from app.models.exhibitions import (
 )
 from app.schemas.exhibitions import Exhibition
 from app.schemas.exhibits import Exhibit
+from app.schemas.workers import Worker
 
 SORT_COLUMNS = {
     "title": Exhibition.title,
@@ -19,12 +22,17 @@ SORT_COLUMNS = {
     "responsible_id": Exhibition.responsible_id,
 }
 
+logger = logging.getLogger(__name__)
+
 
 def read_exhibition(exhibition: Exhibition) -> ExhibitionRead:
     """Validates Exhibition using ExhibitionRead Pydantic model."""
     try:
         return ExhibitionRead.model_validate(exhibition)
     except ValidationError as e:
+        logger.exception(
+            "Failed to validate exhibition response (id=%s)", exhibition.id
+        )
         raise HTTPException(500, "Error during output validation.") from e
 
 
@@ -32,6 +40,7 @@ def load_exhibition_details():
     return (
         load_photo(Exhibition.photo),
         selectinload(Exhibition.exhibits).options(load_photo(Exhibit.photo)),
+        selectinload(Exhibition.responsible).selectinload(Worker.position),
     )
 
 

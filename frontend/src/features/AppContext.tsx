@@ -6,6 +6,10 @@ type AppContextType = {
 
   currentAccount: AccountRead | null;
   setCurrentAccount: Dispatch<SetStateAction<AccountRead | null>>;
+  authStatus: "loading" | "authenticated" | "unauthenticated";
+  setAuthStatus: Dispatch<
+    SetStateAction<"loading" | "authenticated" | "unauthenticated">
+  >;
 
   currentWorker: WorkerRead | null;
   setCurrentWorker: Dispatch<SetStateAction<WorkerRead | null>>;

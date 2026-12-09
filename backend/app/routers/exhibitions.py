@@ -1,8 +1,11 @@
+import logging
 from typing import Annotated, cast
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
-from sqlalchemy import delete
+from pydantic import ValidationError
+from sqlalchemy import delete, select
 from sqlalchemy.engine import CursorResult
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core import auth
@@ -29,6 +32,8 @@ router = APIRouter(
     tags=["exhibitions", "staff"],
 )
 
+logger = logging.getLogger(__name__)
+
 
 async def require_exhibition_permission(
     token: Annotated[str, Depends(require_staff_session)],
@@ -46,14 +51,22 @@ async def get_exhibitions(
     query: Annotated[ExhibitionQuery, Query()],
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ExhibitionPage:
-    exhibitions, total = await list_exhibitions(query, db)
+    try:
+        exhibitions, total = await list_exhibitions(query, db)
+        return ExhibitionPage(
+            items=[read_exhibition(exhibition) for exhibition in exhibitions],
+            page=query.page,
+            page_size=query.page_size,
+            total=total or 0,
+        )
 
-    return ExhibitionPage(
-        items=[read_exhibition(exhibition) for exhibition in exhibitions],
-        page=query.page,
-        page_size=query.page_size,
-        total=total or 0,
-    )
+    except ValidationError as e:
+        logger.exception("Failed to build exhibitions response")
+        raise HTTPException(500, "Output validation error.") from e
+
+    except SQLAlchemyError as e:
+        logger.exception("Database error while listing exhibitions")
+        raise HTTPException(500, "Internal server error.") from e
 
 
 @router.post(
@@ -70,7 +83,12 @@ async def create_exhibition(
         )
         db.add(exhibition)
         await db.flush()
-        result = read_exhibition(exhibition)
+        created_exhibition = await db.scalars(
+            select(Exhibition)
+            .where(Exhibition.id == exhibition.id)
+            .options(*load_exhibition_details())
+        )
+        result = read_exhibition(created_exhibition.one())
     return result
 
 
@@ -112,6 +130,23 @@ async def edit_exhibition(
         await db.flush()
         result = read_exhibition(exhibition)
     return result
+
+
+@router.delete(
+    "/{id}", status_code=204, dependencies=[Depends(require_exhibition_permission)]
+)
+async def remove_exhibition(
+    id: NonNegativeInt,
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> Response:
+    async with db_write(db):
+        result = cast(
+            CursorResult,
+            await db.execute(delete(Exhibition).where(Exhibition.id == id)),
+        )
+        if result.rowcount == 0:
+            raise HTTPException(404, "Exhibition not found.")
+    return Response(status_code=204)
 
 
 @router.post(

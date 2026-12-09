@@ -39,7 +39,9 @@ class Exhibition(Base):
     start_date: Mapped[date] = mapped_column(Date(), nullable=False)
     end_date: Mapped[date] = mapped_column(Date(), nullable=False)
     responsible_id: Mapped[int | None] = mapped_column(
-        ForeignKey("Workers.id", name="fk_exhibitions_responsible", ondelete="SET NULL"),
+        ForeignKey(
+            "Workers.id", name="fk_exhibitions_responsible", ondelete="SET NULL"
+        ),
         nullable=True,
     )
 

@@ -1,18 +1,27 @@
-import { useContext, useEffect, useMemo, useState } from "react";
+import {
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type FormEvent,
+} from "react";
 import { H1, H4 } from "../components/Layout/Headers";
 import Main from "../components/Main";
 import Input from "../components/Input";
 import Select from "../components/Select";
 import Card from "../components/Card";
 import { AppContext } from "../features/AppContext";
-import type { PositionRead, WorkerRead } from "../api/generated/client";
+import type {
+  FileRead,
+  PositionRead,
+  WorkerRead,
+} from "../api/generated/client";
 import WorkerComponent from "../components/AccountsAndWorkers/Worker";
 import FullWorkerInfo from "../components/AccountsAndWorkers/WorkerInfo";
 import { SelectedWorkerContext } from "../features/SelectedWorkerContext";
+import Button from "../components/Button";
 
 const PAGE_SIZE = 12;
-
-// TODO: create button for worker creation
 
 function WorkersPage() {
   const context = useContext(AppContext);
@@ -21,7 +30,19 @@ function WorkersPage() {
 
   const [workers, setWorkers] = useState<WorkerRead[]>([]);
   const [positions, setPositions] = useState<PositionRead[]>([]);
+  const [photos, setPhotos] = useState<FileRead[]>([]);
   const [loading, setLoading] = useState(true);
+  const [photosLoading, setPhotosLoading] = useState(true);
+  const [newFirstName, setNewFirstName] = useState("");
+  const [newSecondName, setNewSecondName] = useState("");
+  const [newFathersName, setNewFathersName] = useState("");
+  const [newDateOfBirth, setNewDateOfBirth] = useState("");
+  const [newNumber, setNewNumber] = useState("");
+  const [newPhotoId, setNewPhotoId] = useState("-1");
+  const [newPositionId, setNewPositionId] = useState("-1");
+  const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState("");
+  const [createSuccess, setCreateSuccess] = useState("");
   const [name, setName] = useState("");
   const [login, setLogin] = useState("");
   const [positionId, setPositionId] = useState("");
@@ -66,6 +87,94 @@ function WorkersPage() {
       cancelled = true;
     };
   }, [api]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadPhotos() {
+      try {
+        const result = await api.get("/api/staff/files", {
+          query: {
+            mime: ["image/png", "image/jpeg", "image/webp"],
+            page_size: 255,
+          },
+        });
+        if (!cancelled) setPhotos(result.items);
+      } catch (error) {
+        console.error("Failed to load worker photos:", error);
+      } finally {
+        if (!cancelled) setPhotosLoading(false);
+      }
+    }
+
+    void loadPhotos();
+    return () => {
+      cancelled = true;
+    };
+  }, [api]);
+
+  async function createWorker(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setCreateError("");
+    setCreateSuccess("");
+
+    const firstName = newFirstName.trim();
+    const secondName = newSecondName.trim();
+    const number = newNumber.trim();
+    if (!firstName || !secondName || !number || !newDateOfBirth) {
+      setCreateError("Заповніть обов’язкові поля.");
+      return;
+    }
+
+    setCreating(true);
+    try {
+      const response = await api.post("/api/staff/workers/", {
+        body: {
+          first_name: firstName,
+          second_name: secondName,
+          fathers_name: newFathersName.trim() || null,
+          date_of_birth: newDateOfBirth,
+          number,
+          photo: newPhotoId === "-1" ? null : Number(newPhotoId),
+          position_id: newPositionId === "-1" ? null : Number(newPositionId),
+        },
+        withResponse: true,
+      });
+
+      if (!response.ok) {
+        setCreateError(
+          response.status === 403
+            ? "У вас немає дозволу додавати працівників."
+            : response.status === 404
+              ? "Обране фото або посаду не знайдено. Оновіть список і спробуйте ще раз."
+              : response.status === 409
+                ? "Працівник із таким номером телефону вже існує."
+                : response.status === 422
+                  ? "Перевірте введені дані."
+                  : "Не вдалося додати працівника.",
+        );
+        return;
+      }
+
+      const worker = response.data;
+      setWorkers((current) => [worker, ...current]);
+      setSelectedWorker(worker);
+      setNewFirstName("");
+      setNewSecondName("");
+      setNewFathersName("");
+      setNewDateOfBirth("");
+      setNewNumber("");
+      setNewPhotoId("-1");
+      setNewPositionId("-1");
+      setPageNumber("1");
+      setCreateSuccess("Працівника додано.");
+    } catch (error) {
+      console.error("Failed to create worker:", error);
+      setCreateError("Помилка з'єднання під час додавання працівника.");
+    } finally {
+      setCreating(false);
+    }
+  }
 
   // кешування працівників, аби не робити запити до бд щоразу
   const filteredWorkers = useMemo(() => {
@@ -174,6 +283,93 @@ function WorkersPage() {
     >
       <Main className="grid grid-cols-[3fr,1fr]">
         <H1 className="my-5 col-span-2 ">Працівники</H1>
+        <Card className="m-5 col-span-2 flex flex-row justify-between items-center ">
+          <H4 className="text-left">Додати працівника</H4>
+          <form
+            onSubmit={createWorker}
+            className="flex flex-row gap-5 items-end"
+          >
+            <Input
+              id="add-worker-name"
+              label="Ім'я"
+              maxLength={20}
+              required
+              value={newFirstName}
+              onChange={(event) => setNewFirstName(event.target.value)}
+            />
+            <Input
+              id="add-worker-surname"
+              label="Прізвище"
+              maxLength={20}
+              required
+              value={newSecondName}
+              onChange={(event) => setNewSecondName(event.target.value)}
+            />
+            <Input
+              id="add-worker-father"
+              label="По-батькові"
+              maxLength={20}
+              value={newFathersName}
+              onChange={(event) => setNewFathersName(event.target.value)}
+            />
+            <Input
+              id="add-worker-date"
+              type="date"
+              label="Дата народження"
+              required
+              value={newDateOfBirth}
+              onChange={(event) => setNewDateOfBirth(event.target.value)}
+            />
+            <Input
+              id="add-worker-number"
+              label="Номер телефону"
+              placeholder="000 000 0000"
+              maxLength={20}
+              required
+              value={newNumber}
+              onChange={(event) => setNewNumber(event.target.value)}
+            />
+            <Select
+              label="Фото"
+              id="add-worker-photo-select"
+              value={newPhotoId}
+              disabled={photosLoading || creating}
+              onChange={(event) => setNewPhotoId(event.target.value)}
+            >
+              <option value="-1">Немає</option>
+              {photos.map((photo) => (
+                <option key={photo.id} value={photo.id}>
+                  {photo.original_name}
+                </option>
+              ))}
+            </Select>
+            <Select
+              label="Посада"
+              id="add-worker-pos-select"
+              value={newPositionId}
+              disabled={loading || creating}
+              onChange={(event) => setNewPositionId(event.target.value)}
+            >
+              <option value="-1">Немає</option>
+              {positions.map((position) => (
+                <option key={position.id} value={position.id}>
+                  {position.title}
+                </option>
+              ))}
+            </Select>
+            <Button type="submit" color="green" disabled={creating}>
+              {creating ? "Додавання…" : "Додати"}
+            </Button>
+          </form>
+        </Card>
+        {(createError || createSuccess) && (
+          <p
+            role={createError ? "alert" : "status"}
+            className={`col-span-2 mx-5 text-sm ${createError ? "text-rose-600" : "text-green-700"}`}
+          >
+            {createError || createSuccess}
+          </p>
+        )}
         <Card className="col-span-2 flex flex-row gap-5 mx-5 items-start lg:flex-row lg:items-end">
           <H4 className="my-auto mr-auto">Пошук працівників</H4>
           <Input

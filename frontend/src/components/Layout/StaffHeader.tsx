@@ -1,6 +1,6 @@
-import { useContext, useEffect, type ReactNode } from "react";
+import { useContext, type ReactNode } from "react";
 import { AppContext } from "../../features/AppContext";
-import { Link, useNavigate } from "react-router";
+import { Link } from "react-router";
 import Logo from "../../assets/museum.png";
 import NoAvatar from "../../assets/noavatar.png";
 
@@ -24,16 +24,7 @@ function StaffHeaderLink({ to, children, className }: HeaderProps) {
 function StaffHeader() {
   const context = useContext(AppContext);
   if (!context) throw new Error("AppContext is missing.");
-  const { currentAccount, currentWorker } = context;
-
-  const navigate = useNavigate();
-
-  // працівник має бути авторизований для перебування на цих сторінці
-  useEffect(() => {
-    if (!currentAccount) {
-      navigate("/login");
-    }
-  }, [currentAccount]);
+  const { currentWorker } = context;
 
   return (
     <nav className=" bg-amber-400 py-2 px-8 flex flex-row gap-10 justify-between items-center text-white font-semibold  ">

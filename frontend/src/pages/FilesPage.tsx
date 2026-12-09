@@ -268,7 +268,7 @@ function FilesHTMLPage() {
             direction={inputToSortAndDirection(sort).direction}
           />
         </Main>
-        <FileInfo className="min-w-0" />
+        <FileInfo className="min-w-0 h-max" />
       </div>
     </SelectedFileContext>
   );

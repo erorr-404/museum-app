@@ -13,7 +13,7 @@ function Exhibition({ exhibition }: ExhibitionProps) {
       className="rounded-xl bg-white py-10 px-6 shadow flex flex-row gap-5"
     >
       <img
-        className="rounded aspect-6/4 object-cover"
+        className="rounded aspect-6/4 object-cover h-56"
         src={exhibition.photo === null ? NotFoundImage : exhibition.photo.url}
         alt={`Image of ${exhibition.title}`}
       />

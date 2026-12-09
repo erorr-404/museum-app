@@ -1,6 +1,10 @@
 import type { WorkerBrief, WorkerRead } from "../api/generated/client";
 
-export function getWorkerShortName(worker: WorkerBrief | WorkerRead) {
+export function getWorkerShortName(worker: WorkerBrief | WorkerRead | null) {
+  if (!worker) {
+    return "Немає";
+  }
+
   if (worker === undefined || worker.second_name === undefined) {
     console.error(worker);
     return;

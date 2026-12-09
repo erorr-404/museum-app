@@ -14,17 +14,20 @@ import {
 import { fetchApi } from "./api/generated/api.client";
 import PublicExhibitionPage from "./pages/PublicExhibitionsPage";
 import { useEffect, useMemo, useState } from "react";
-import { validateSession } from "./features/auth";
 import MyAccountPage from "./pages/MyAccountPage";
 import PositionsPage from "./pages/PositionsPage";
 import FilesHTMLPage from "./pages/FilesPage";
 import WorkersPage from "./pages/WorkersPage";
 import HallsPage from "./pages/HallsPage";
+import ExhibitionsPage from "./pages/ExhibitionsPage";
 
 function App() {
   const [currentAccount, setCurrentAccount] = useState<AccountRead | null>(
     null,
   );
+  const [authStatus, setAuthStatus] = useState<
+    "loading" | "authenticated" | "unauthenticated"
+  >("loading");
   const [currentWorker, setCurrentWorker] = useState<WorkerRead | null>(null);
   const [workerStatus, setWorkerStatus] = useState<
     "idle" | "loading" | "loaded" | "error"
@@ -32,28 +35,34 @@ function App() {
 
   // кешування API
   const api = useMemo(
-    () => createApiClient({ fetch: fetchApi }, "http://127.0.0.1:8080"),
+    () =>
+      createApiClient(
+        {
+          fetch: (input) =>
+            fetchApi({
+              ...input,
+              overrides: {
+                ...input.overrides,
+                credentials: "include", // Аби з акаунта не викидало
+              },
+            }),
+        },
+        "http://127.0.0.1:8080",
+      ),
     [],
   );
-  let sessionValid = false;
 
   useEffect(() => {
     const checkSessionAndGetAccount = async () => {
-      // перевірка сесії
-      sessionValid = await validateSession(api);
-
-      // якшо сесія валідна, то ми зберігаємо акаунт
-      if (sessionValid) {
-        try {
-          const account = await api.get("/api/staff/auth/me");
-          setCurrentAccount(account);
-          console.log("Session is valid.");
-        } catch (error) {
-          console.error(error);
-          console.log("Session may be invalid.");
-        }
-      } else {
-        console.log("Session is not valid.");
+      try {
+        // /me повертає акаунт, а /validate має порожню відповідь 204.
+        const account = await api.get("/api/staff/auth/me");
+        setCurrentAccount(account);
+        setAuthStatus("authenticated");
+      } catch (error) {
+        console.error("Could not restore session:", error);
+        setCurrentAccount(null);
+        setAuthStatus("unauthenticated");
       }
     };
     checkSessionAndGetAccount();
@@ -104,6 +113,8 @@ function App() {
         api,
         currentAccount,
         setCurrentAccount,
+        authStatus,
+        setAuthStatus,
         currentWorker,
         setCurrentWorker,
         workerStatus,
@@ -124,6 +135,7 @@ function App() {
           <Route path="workers" element={<WorkersPage />} />
           <Route path="files" element={<FilesHTMLPage />} />
           <Route path="halls" element={<HallsPage />} />
+          <Route path="exhibitions" element={<ExhibitionsPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

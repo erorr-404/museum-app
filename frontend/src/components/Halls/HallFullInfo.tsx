@@ -159,14 +159,14 @@ function HallFullInfo({ className }: { className: string }) {
 
   if (!selectedHall) {
     return (
-      <Card className={`py-7 ${className}`}>
-        <H3>Місце не обрано</H3>
+      <Card className={`py-7 h-max ${className}`}>
+        <H3>Приміщення не обрано</H3>
       </Card>
     );
   }
 
   return (
-    <Card className={`p-0! ${className}`}>
+    <Card className={`p-0! h-max ${className}`}>
       <img
         className="rounded-t-xl w-full"
         src={selectedHall.photo?.url || NotFound}

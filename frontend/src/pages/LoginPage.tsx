@@ -35,7 +35,7 @@ function LoginPage() {
   const context = useContext(AppContext);
   if (!context) throw new Error("AppContext is missing.");
   const navigate = useNavigate();
-  const { api, currentAccount, setCurrentAccount } = context;
+  const { api, currentAccount, setCurrentAccount, setAuthStatus } = context;
 
   const [curLogin, setCurrLogin] = useState<string>("");
   const [curPwd, setCurrPwd] = useState<string>("");
@@ -50,7 +50,10 @@ function LoginPage() {
   async function onLoginClick() {
     try {
       const myAcc = await login(api, curLogin, curPwd);
-      if (myAcc) setCurrentAccount(myAcc);
+      if (myAcc) {
+        setCurrentAccount(myAcc);
+        setAuthStatus("authenticated");
+      }
       console.log("Login successful!");
     } catch (error) {
       alert("Не вдалося увійти.");

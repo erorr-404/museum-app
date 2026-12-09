@@ -9,12 +9,7 @@ export namespace Schemas {
     second_name: string;
     fathers_name?: string | null;
   };
-  export type AccountBrief = {
-    id: number;
-    login: string;
-    is_active: boolean;
-    worker: WorkerBrief;
-  };
+  export type AccountBrief = { id: number; login: string; is_active: boolean; worker: WorkerBrief };
   export type AccountCreate = {
     login: string;
     worker_id: number;
@@ -44,16 +39,8 @@ export namespace Schemas {
     is_active?: boolean;
     worker: WorkerBrief;
   };
-  export type AccountPage = {
-    items: Array<AccountRead>;
-    page: number;
-    page_size: number;
-    total: number;
-  };
-  export type AccountPasswordChange = {
-    current_password: string;
-    new_password: string;
-  };
+  export type AccountPage = { items: Array<AccountRead>; page: number; page_size: number; total: number };
+  export type AccountPasswordChange = { current_password: string; new_password: string };
   export type AccountUpdate = {
     login: string;
     worker_id: number;
@@ -100,12 +87,7 @@ export namespace Schemas {
     hall_id: number;
     responsible_id: number | null;
   };
-  export type ExhibitPage = {
-    items: Array<ExhibitRead>;
-    page: number;
-    page_size: number;
-    total: number;
-  };
+  export type ExhibitPage = { items: Array<ExhibitRead>; page: number; page_size: number; total: number };
   export type ExhibitionRead = {
     id: number;
     photo: FileRead | null;
@@ -114,13 +96,9 @@ export namespace Schemas {
     end_date: string;
     responsible_id: number | null;
     exhibits: Array<ExhibitRead>;
+    responsible: WorkerBrief | null;
   };
-  export type ExhibitionPage = {
-    items: Array<ExhibitionRead>;
-    page: number;
-    page_size: number;
-    total: number;
-  };
+  export type ExhibitionPage = { items: Array<ExhibitionRead>; page: number; page_size: number; total: number };
   export type ExhibitionsCreate = {
     photo: number | null;
     title: string;
@@ -129,12 +107,7 @@ export namespace Schemas {
     responsible_id: number | null;
   };
   export type FileVisibilityUpdate = { is_public: boolean };
-  export type FilesPage = {
-    items: Array<FileRead>;
-    page: number;
-    page_size: number;
-    total: number;
-  };
+  export type FilesPage = { items: Array<FileRead>; page: number; page_size: number; total: number };
   export type ValidationError = {
     loc: Array<string | number>;
     msg: string;
@@ -143,12 +116,7 @@ export namespace Schemas {
     ctx?: Record<string, unknown>;
   };
   export type HTTPValidationError = Partial<{ detail: Array<ValidationError> }>;
-  export type HallCreate = {
-    photo: number | null;
-    name: string;
-    description: string;
-    responsible_id: number | null;
-  };
+  export type HallCreate = { photo: number | null; name: string; description: string; responsible_id: number | null };
   export type HallRead = {
     id: number;
     photo: FileRead | null;
@@ -163,11 +131,7 @@ export namespace Schemas {
   /**
    * Обрізана модель файлу, яка має використовуватись у публічних маршрутах.
    */
-  export type PublicFileBrief = {
-    id: number;
-    url: string;
-    uploaded_at: string;
-  };
+  export type PublicFileBrief = { id: number; url: string; uploaded_at: string };
   export type PublicExhibitBrief = {
     id: number;
     photo: PublicFileBrief | null;
@@ -176,12 +140,7 @@ export namespace Schemas {
     condition: "Потребує реставрації" | "Задовільний" | "Хороший" | "Відмінний";
     hall_id: number;
   };
-  export type PublicExhibitPage = {
-    items: Array<PublicExhibitBrief>;
-    page: number;
-    page_size: number;
-    total: number;
-  };
+  export type PublicExhibitPage = { items: Array<PublicExhibitBrief>; page: number; page_size: number; total: number };
   export type TicketCreate = {
     exhibition_id?: number | null;
     category: "Дорослий" | "Студент" | "Дитячий" | "Пільговий";
@@ -197,20 +156,11 @@ export namespace Schemas {
     refunded_at?: string | null;
     status: "purchased" | "used" | "refunded";
   };
-  export type TicketsPage = {
-    items: Array<TicketRead>;
-    page: number;
-    page_size: number;
-    total: number;
-  };
+  export type TicketsPage = { items: Array<TicketRead>; page: number; page_size: number; total: number };
   /**
    * Account summary included with a worker, without repeating the worker.
    */
-  export type WorkerAccountRead = {
-    id: number;
-    login: string;
-    is_active: boolean;
-  };
+  export type WorkerAccountRead = { id: number; login: string; is_active: boolean };
   export type WorkerCreate = {
     photo: number | null;
     first_name: string;
@@ -245,13 +195,7 @@ export namespace Endpoints {
     requestFormat: "json";
     responseFormat: "json";
     parameters: never;
-    responses: {
-      200: Record<string, string>;
-      403: unknown;
-      404: unknown;
-      409: unknown;
-      500: unknown;
-    };
+    responses: { 200: Record<string, string>; 403: unknown; 404: unknown; 409: unknown; 500: unknown };
   };
   export type get_Get_exhibitions_api_staff_exhibitions__get = {
     method: "GET";
@@ -332,24 +276,40 @@ export namespace Endpoints {
       500: unknown;
     };
   };
-  export type post_Add_exhibit_to_exhibition_api_staff_exhibitions__exhibition_id__exhibits__exhibit_id__post =
-    {
-      method: "POST";
-      path: "/api/staff/exhibitions/{exhibition_id}/exhibits/{exhibit_id}";
-      requestFormat: "json";
-      responseFormat: "json";
-      parameters: {
-        path: { exhibition_id: number; exhibit_id: number };
-      };
-      responses: {
-        204: unknown;
-        403: unknown;
-        404: unknown;
-        409: unknown;
-        422: Schemas.HTTPValidationError;
-        500: unknown;
-      };
+  export type delete_Remove_exhibition_api_staff_exhibitions__id__delete = {
+    method: "DELETE";
+    path: "/api/staff/exhibitions/{id}";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      path: { id: number };
     };
+    responses: {
+      204: unknown;
+      403: unknown;
+      404: unknown;
+      409: unknown;
+      422: Schemas.HTTPValidationError;
+      500: unknown;
+    };
+  };
+  export type post_Add_exhibit_to_exhibition_api_staff_exhibitions__exhibition_id__exhibits__exhibit_id__post = {
+    method: "POST";
+    path: "/api/staff/exhibitions/{exhibition_id}/exhibits/{exhibit_id}";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      path: { exhibition_id: number; exhibit_id: number };
+    };
+    responses: {
+      204: unknown;
+      403: unknown;
+      404: unknown;
+      409: unknown;
+      422: Schemas.HTTPValidationError;
+      500: unknown;
+    };
+  };
   export type delete_Remove_exhibit_from_exhibition_api_staff_exhibitions__exhibition_id__exhibits__exhibit_id__delete =
     {
       method: "DELETE";
@@ -391,13 +351,7 @@ export namespace Endpoints {
     requestFormat: "json";
     responseFormat: "json";
     parameters: never;
-    responses: {
-      204: unknown;
-      403: unknown;
-      404: unknown;
-      409: unknown;
-      500: unknown;
-    };
+    responses: { 204: unknown; 403: unknown; 404: unknown; 409: unknown; 500: unknown };
   };
   /**
    * Тут можна перевірити, чи дійсна у вас сесія.
@@ -408,13 +362,7 @@ export namespace Endpoints {
     requestFormat: "json";
     responseFormat: "json";
     parameters: never;
-    responses: {
-      204: unknown;
-      403: unknown;
-      404: unknown;
-      409: unknown;
-      500: unknown;
-    };
+    responses: { 204: unknown; 403: unknown; 404: unknown; 409: unknown; 500: unknown };
   };
   export type get_Get_my_profile_api_staff_auth_me_get = {
     method: "GET";
@@ -422,13 +370,7 @@ export namespace Endpoints {
     requestFormat: "json";
     responseFormat: "json";
     parameters: never;
-    responses: {
-      200: Schemas.AccountRead;
-      403: unknown;
-      404: unknown;
-      409: unknown;
-      500: unknown;
-    };
+    responses: { 200: Schemas.AccountRead; 403: unknown; 404: unknown; 409: unknown; 500: unknown };
   };
   export type get_Get_exhibits_api_staff_exhibits__get = {
     method: "GET";
@@ -439,9 +381,7 @@ export namespace Endpoints {
       query?: Partial<{
         name: string | null;
         period: string | null;
-        condition:
-          | ("Потребує реставрації" | "Задовільний" | "Хороший" | "Відмінний")
-          | null;
+        condition: ("Потребує реставрації" | "Задовільний" | "Хороший" | "Відмінний") | null;
         hall_id: number | null;
         responsible_id: number | null;
         page: number;
@@ -647,13 +587,7 @@ export namespace Endpoints {
     requestFormat: "json";
     responseFormat: "json";
     parameters: never;
-    responses: {
-      200: Array<Schemas.PositionRead>;
-      403: unknown;
-      404: unknown;
-      409: unknown;
-      500: unknown;
-    };
+    responses: { 200: Array<Schemas.PositionRead>; 403: unknown; 404: unknown; 409: unknown; 500: unknown };
   };
   export type post_Create_position_api_staff_positions__post = {
     method: "POST";
@@ -731,13 +665,7 @@ export namespace Endpoints {
     requestFormat: "json";
     responseFormat: "json";
     parameters: never;
-    responses: {
-      200: Array<Schemas.HallRead>;
-      403: unknown;
-      404: unknown;
-      409: unknown;
-      500: unknown;
-    };
+    responses: { 200: Array<Schemas.HallRead>; 403: unknown; 404: unknown; 409: unknown; 500: unknown };
   };
   export type post_Create_hall_api_staff_halls__post = {
     method: "POST";
@@ -815,13 +743,7 @@ export namespace Endpoints {
     requestFormat: "json";
     responseFormat: "json";
     parameters: never;
-    responses: {
-      200: Array<Schemas.WorkerRead>;
-      403: unknown;
-      404: unknown;
-      409: unknown;
-      500: unknown;
-    };
+    responses: { 200: Array<Schemas.WorkerRead>; 403: unknown; 404: unknown; 409: unknown; 500: unknown };
   };
   export type post_Create_worker_api_staff_workers__post = {
     method: "POST";
@@ -910,13 +832,7 @@ export namespace Endpoints {
         purchased_to: string | null;
         page: number;
         page_size: number;
-        sort:
-          | "exhibition_id"
-          | "category"
-          | "issued_by"
-          | "price"
-          | "purchased_at"
-          | "status";
+        sort: "exhibition_id" | "category" | "issued_by" | "price" | "purchased_at" | "status";
         direction: "asc" | "desc";
       }>;
     };
@@ -963,24 +879,23 @@ export namespace Endpoints {
       500: unknown;
     };
   };
-  export type post_Activate_ticket_by_id_api_staff_tickets__id__activate_post =
-    {
-      method: "POST";
-      path: "/api/staff/tickets/{id}/activate";
-      requestFormat: "json";
-      responseFormat: "json";
-      parameters: {
-        path: { id: number };
-      };
-      responses: {
-        204: unknown;
-        403: unknown;
-        404: unknown;
-        409: unknown;
-        422: Schemas.HTTPValidationError;
-        500: unknown;
-      };
+  export type post_Activate_ticket_by_id_api_staff_tickets__id__activate_post = {
+    method: "POST";
+    path: "/api/staff/tickets/{id}/activate";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      path: { id: number };
     };
+    responses: {
+      204: unknown;
+      403: unknown;
+      404: unknown;
+      409: unknown;
+      422: Schemas.HTTPValidationError;
+      500: unknown;
+    };
+  };
   export type post_Refund_ticket_by_id_api_staff_tickets__id__refund_post = {
     method: "POST";
     path: "/api/staff/tickets/{id}/refund";
@@ -1048,26 +963,25 @@ export namespace Endpoints {
   /**
    * This route allows authenticated users to change file visibility.
    */
-  export type patch_Update_file_visibility_api_staff_files__id__visibility_patch =
-    {
-      method: "PATCH";
-      path: "/api/staff/files/{id}/visibility";
-      requestFormat: "json";
-      responseFormat: "json";
-      parameters: {
-        path: { id: number };
+  export type patch_Update_file_visibility_api_staff_files__id__visibility_patch = {
+    method: "PATCH";
+    path: "/api/staff/files/{id}/visibility";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      path: { id: number };
 
-        body: Schemas.FileVisibilityUpdate;
-      };
-      responses: {
-        200: Schemas.FileVisibilityUpdate;
-        403: unknown;
-        404: unknown;
-        409: unknown;
-        422: Schemas.HTTPValidationError;
-        500: unknown;
-      };
+      body: Schemas.FileVisibilityUpdate;
     };
+    responses: {
+      200: Schemas.FileVisibilityUpdate;
+      403: unknown;
+      404: unknown;
+      409: unknown;
+      422: Schemas.HTTPValidationError;
+      500: unknown;
+    };
+  };
   /**
    * Everyone can access file, if it is public. But not all files are public...
    */
@@ -1117,9 +1031,7 @@ export namespace Endpoints {
       query?: Partial<{
         name: string | null;
         period: string | null;
-        condition:
-          | ("Потребує реставрації" | "Задовільний" | "Хороший" | "Відмінний")
-          | null;
+        condition: ("Потребує реставрації" | "Задовільний" | "Хороший" | "Відмінний") | null;
         hall_id: number | null;
         responsible_id: number | null;
         page: number;
@@ -1216,6 +1128,7 @@ export type EndpointByMethod = {
     "/api/staff/workers/{id}": Endpoints.put_Update_worker_api_staff_workers__id__put;
   };
   delete: {
+    "/api/staff/exhibitions/{id}": Endpoints.delete_Remove_exhibition_api_staff_exhibitions__id__delete;
     "/api/staff/exhibitions/{exhibition_id}/exhibits/{exhibit_id}": Endpoints.delete_Remove_exhibit_from_exhibition_api_staff_exhibitions__exhibition_id__exhibits__exhibit_id__delete;
     "/api/staff/exhibits/{id}": Endpoints.delete_Remove_exhibit_api_staff_exhibits__id__delete;
     "/api/staff/accounts/{id}": Endpoints.delete_Remove_account_api_staff_accounts__id__delete;

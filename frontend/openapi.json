@@ -263,6 +263,34 @@
             }
           }
         }
+      },
+      "delete": {
+        "tags": ["exhibitions", "staff"],
+        "summary": "Remove Exhibition",
+        "operationId": "remove_exhibition_api_staff_exhibitions__id__delete",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 0, "title": "Id" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "Successful Response" },
+          "403": { "description": "Forbidden" },
+          "404": { "description": "Not found" },
+          "409": { "description": "Conflict" },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          },
+          "500": { "description": "Internal server error" }
+        }
       }
     },
     "/api/staff/exhibitions/{exhibition_id}/exhibits/{exhibit_id}": {
@@ -2869,6 +2897,12 @@
             "items": { "$ref": "#/components/schemas/ExhibitRead" },
             "type": "array",
             "title": "Exhibits"
+          },
+          "responsible": {
+            "anyOf": [
+              { "$ref": "#/components/schemas/WorkerBrief" },
+              { "type": "null" }
+            ]
           }
         },
         "additionalProperties": false,
@@ -2880,7 +2914,8 @@
           "start_date",
           "end_date",
           "responsible_id",
-          "exhibits"
+          "exhibits",
+          "responsible"
         ],
         "title": "ExhibitionRead"
       },

@@ -1,7 +1,26 @@
 import os
+import socket
 from typing import Literal
 
-ALLOWED_ORIGINS = {"http://localhost:8080", "http://127.0.0.1:8080"}
+
+def get_local_ip():
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        # Connects to a public DNS IP without actually sending data
+        s.connect(("8.8.8.8", 80))
+        local_ip = s.getsockname()[0]
+    except Exception:
+        local_ip = "127.0.0.1"
+    finally:
+        s.close()
+    return local_ip
+
+
+ALLOWED_ORIGINS = {
+    "http://localhost:8080",
+    "http://127.0.0.1:8080",
+    f"http://{get_local_ip()}:8080",
+}
 
 SESSION_COOKIE_NAME = "museum_session"
 SESSION_COOKIE_PATH = "/api"

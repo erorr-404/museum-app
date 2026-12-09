@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Annotated, Literal, Self
 
@@ -8,6 +8,8 @@ from pydantic import (
     ConfigDict,
     Field,
     PositiveInt,
+    field_serializer,
+    field_validator,
     model_validator,
 )
 
@@ -29,10 +31,27 @@ class TicketRead(TicketCreate):
     id: PositiveInt
     issued_by: PositiveInt
     price: TicketPrice  # у TS це має бути string
-    purchased_at: datetime
-    activated_at: datetime | None = None
-    refunded_at: datetime | None = None
+    purchased_at: AwareDatetime
+    activated_at: AwareDatetime | None = None
+    refunded_at: AwareDatetime | None = None
     status: TicketStatus
+
+    @field_validator("purchased_at", "activated_at", "refunded_at", mode="before")
+    @classmethod
+    def assume_utc_for_naive_timestamps(
+        cls, value: datetime | None
+    ) -> datetime | None:
+        if value is not None and value.tzinfo is None:
+            return value.replace(tzinfo=UTC)
+        return value
+
+    @field_serializer("purchased_at", "activated_at", "refunded_at")
+    def serialize_timestamps(self, value: datetime | None) -> str | None:
+        if value is None:
+            return None
+        if value.tzinfo is None:
+            value = value.replace(tzinfo=UTC)
+        return value.astimezone(UTC).isoformat().replace("+00:00", "Z")
 
 
 class TicketQuery(BaseModel):

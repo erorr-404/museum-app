@@ -41,7 +41,7 @@ function PositionsPage() {
         withResponse: true,
       });
 
-      if (response.status === 422) {
+      if (response.status === 409) {
         alert("Посада з таким ім'ям уже існує.");
         setPositionTitle("");
         return;
@@ -53,7 +53,25 @@ function PositionsPage() {
         return;
       }
 
-      setPositions((prev) => [response.data, ...prev]);
+      if (response.status === 403) {
+        alert("У вас немає прав на це.");
+        return;
+      }
+
+      if (response.status === 422) {
+        alert("Спробуйте іншу назву.");
+        return;
+      }
+
+      if (response.status === 500) {
+        alert("Помилка сервера.");
+        return;
+      }
+
+      setPositions((prev: PositionRead[]): PositionRead[] => [
+        response.data,
+        ...prev,
+      ]);
       setPositionTitle("");
       alert("Посаду успішно додано.");
     } catch (error) {

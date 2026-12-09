@@ -5,10 +5,7 @@ import { z } from "zod";
 
 // <Schemas>
 export type PositionRead = __TypedOpenapi.Schemas.PositionRead;
-export const PositionRead = z.strictObject({
-  title: z.string().max(40),
-  id: z.number().int().min(0),
-});
+export const PositionRead = z.strictObject({ title: z.string().max(40), id: z.number().int().min(0) });
 
 export type WorkerBrief = __TypedOpenapi.Schemas.WorkerBrief;
 export const WorkerBrief = z.strictObject({
@@ -69,8 +66,7 @@ export const AccountPage = z.strictObject({
   total: z.number().int(),
 });
 
-export type AccountPasswordChange =
-  __TypedOpenapi.Schemas.AccountPasswordChange;
+export type AccountPasswordChange = __TypedOpenapi.Schemas.AccountPasswordChange;
 export const AccountPasswordChange = z.strictObject({
   current_password: z.string().min(1).max(1024),
   new_password: z.string().min(1).max(1024),
@@ -94,24 +90,18 @@ export const AccountUpdate = z.strictObject({
 
 export type Body_create_upload_file_api_staff_files_image_post =
   __TypedOpenapi.Schemas.Body_create_upload_file_api_staff_files_image_post;
-export const Body_create_upload_file_api_staff_files_image_post =
-  z.strictObject({
-    file: z.string(),
-    is_public: z.boolean().default(false),
-    title: z.string().nullable().optional(),
-  });
+export const Body_create_upload_file_api_staff_files_image_post = z.strictObject({
+  file: z.string(),
+  is_public: z.boolean().default(false),
+  title: z.string().nullable().optional(),
+});
 
 export type ExhibitCreate = __TypedOpenapi.Schemas.ExhibitCreate;
 export const ExhibitCreate = z.strictObject({
   photo: z.number().int().min(0).nullable().optional(),
   name: z.string().max(150),
   period: z.string().max(100),
-  condition: z.enum([
-    "Потребує реставрації",
-    "Задовільний",
-    "Хороший",
-    "Відмінний",
-  ]),
+  condition: z.enum(["Потребує реставрації", "Задовільний", "Хороший", "Відмінний"]),
   hall_id: z.number().int().min(0),
   responsible_id: z.number().int().min(0).nullable(),
 });
@@ -134,12 +124,7 @@ export const ExhibitRead = z.strictObject({
   photo: FileRead.nullable(),
   name: z.string().max(150),
   period: z.string().max(100),
-  condition: z.enum([
-    "Потребує реставрації",
-    "Задовільний",
-    "Хороший",
-    "Відмінний",
-  ]),
+  condition: z.enum(["Потребує реставрації", "Задовільний", "Хороший", "Відмінний"]),
   hall_id: z.number().int().min(0),
   responsible_id: z.number().int().min(0).nullable(),
 });
@@ -161,6 +146,7 @@ export const ExhibitionRead = z.strictObject({
   end_date: z.iso.date(),
   responsible_id: z.number().int().min(0).nullable(),
   exhibits: z.array(ExhibitRead),
+  responsible: WorkerBrief.nullable(),
 });
 
 export type ExhibitionPage = __TypedOpenapi.Schemas.ExhibitionPage;
@@ -201,9 +187,7 @@ export const ValidationError = z.strictObject({
 });
 
 export type HTTPValidationError = __TypedOpenapi.Schemas.HTTPValidationError;
-export const HTTPValidationError = z
-  .strictObject({ detail: z.array(ValidationError) })
-  .partial();
+export const HTTPValidationError = z.strictObject({ detail: z.array(ValidationError) }).partial();
 
 export type HallCreate = __TypedOpenapi.Schemas.HallCreate;
 export const HallCreate = z.strictObject({
@@ -225,10 +209,7 @@ export const HallRead = z.strictObject({
 });
 
 export type LoginRequest = __TypedOpenapi.Schemas.LoginRequest;
-export const LoginRequest = z.strictObject({
-  login: z.string().min(1).max(32),
-  password: z.string().min(1).max(1024),
-});
+export const LoginRequest = z.strictObject({ login: z.string().min(1).max(32), password: z.string().min(1).max(1024) });
 
 export type PositionCreate = __TypedOpenapi.Schemas.PositionCreate;
 export const PositionCreate = z.strictObject({ title: z.string().max(40) });
@@ -246,12 +227,7 @@ export const PublicExhibitBrief = z.strictObject({
   photo: PublicFileBrief.nullable(),
   name: z.string().max(150),
   period: z.string().max(100),
-  condition: z.enum([
-    "Потребує реставрації",
-    "Задовільний",
-    "Хороший",
-    "Відмінний",
-  ]),
+  condition: z.enum(["Потребує реставрації", "Задовільний", "Хороший", "Відмінний"]),
   hall_id: z.number().int().min(0),
 });
 
@@ -325,8 +301,7 @@ export const WorkerRead = z.strictObject({
 // </Schemas>
 
 // <Endpoints>
-export type get_Health_api_health_get =
-  __TypedOpenapi.Endpoints.get_Health_api_health_get;
+export type get_Health_api_health_get = __TypedOpenapi.Endpoints.get_Health_api_health_get;
 export const get_Health_api_health_get = {
   method: z.literal("GET"),
   path: z.literal("/api/health"),
@@ -358,9 +333,7 @@ export const get_Get_exhibitions_api_staff_exhibitions__get = {
         responsible_id: z.coerce.number().int().min(0).nullable(),
         page: z.coerce.number().int().min(1).default(1),
         page_size: z.coerce.number().int().min(1).max(255).default(25),
-        sort: z
-          .enum(["title", "start_date", "end_date", "responsible_id"])
-          .default("title"),
+        sort: z.enum(["title", "start_date", "end_date", "responsible_id"]).default("title"),
         direction: z.enum(["asc", "desc"]).default("asc"),
       })
       .partial()
@@ -419,10 +392,7 @@ export const put_Edit_exhibition_api_staff_exhibitions__id__put = {
   path: z.literal("/api/staff/exhibitions/{id}"),
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
-  parameters: {
-    path: z.strictObject({ id: z.coerce.number().int().min(0) }),
-    body: ExhibitionsCreate,
-  },
+  parameters: { path: z.strictObject({ id: z.coerce.number().int().min(0) }), body: ExhibitionsCreate },
   responses: {
     200: ExhibitionRead,
     403: z.unknown(),
@@ -433,40 +403,50 @@ export const put_Edit_exhibition_api_staff_exhibitions__id__put = {
   },
 };
 
+export type delete_Remove_exhibition_api_staff_exhibitions__id__delete =
+  __TypedOpenapi.Endpoints.delete_Remove_exhibition_api_staff_exhibitions__id__delete;
+export const delete_Remove_exhibition_api_staff_exhibitions__id__delete = {
+  method: z.literal("DELETE"),
+  path: z.literal("/api/staff/exhibitions/{id}"),
+  requestFormat: z.literal("json"),
+  responseFormat: z.literal("json"),
+  parameters: { path: z.strictObject({ id: z.coerce.number().int().min(0) }) },
+  responses: {
+    204: z.unknown(),
+    403: z.unknown(),
+    404: z.unknown(),
+    409: z.unknown(),
+    422: HTTPValidationError,
+    500: z.unknown(),
+  },
+};
+
 export type post_Add_exhibit_to_exhibition_api_staff_exhibitions__exhibition_id__exhibits__exhibit_id__post =
   __TypedOpenapi.Endpoints.post_Add_exhibit_to_exhibition_api_staff_exhibitions__exhibition_id__exhibits__exhibit_id__post;
-export const post_Add_exhibit_to_exhibition_api_staff_exhibitions__exhibition_id__exhibits__exhibit_id__post =
-  {
-    method: z.literal("POST"),
-    path: z.literal(
-      "/api/staff/exhibitions/{exhibition_id}/exhibits/{exhibit_id}",
-    ),
-    requestFormat: z.literal("json"),
-    responseFormat: z.literal("json"),
-    parameters: {
-      path: z.strictObject({
-        exhibition_id: z.coerce.number().int().min(0),
-        exhibit_id: z.coerce.number().int().min(0),
-      }),
-    },
-    responses: {
-      204: z.unknown(),
-      403: z.unknown(),
-      404: z.unknown(),
-      409: z.unknown(),
-      422: HTTPValidationError,
-      500: z.unknown(),
-    },
-  };
+export const post_Add_exhibit_to_exhibition_api_staff_exhibitions__exhibition_id__exhibits__exhibit_id__post = {
+  method: z.literal("POST"),
+  path: z.literal("/api/staff/exhibitions/{exhibition_id}/exhibits/{exhibit_id}"),
+  requestFormat: z.literal("json"),
+  responseFormat: z.literal("json"),
+  parameters: {
+    path: z.strictObject({ exhibition_id: z.coerce.number().int().min(0), exhibit_id: z.coerce.number().int().min(0) }),
+  },
+  responses: {
+    204: z.unknown(),
+    403: z.unknown(),
+    404: z.unknown(),
+    409: z.unknown(),
+    422: HTTPValidationError,
+    500: z.unknown(),
+  },
+};
 
 export type delete_Remove_exhibit_from_exhibition_api_staff_exhibitions__exhibition_id__exhibits__exhibit_id__delete =
   __TypedOpenapi.Endpoints.delete_Remove_exhibit_from_exhibition_api_staff_exhibitions__exhibition_id__exhibits__exhibit_id__delete;
 export const delete_Remove_exhibit_from_exhibition_api_staff_exhibitions__exhibition_id__exhibits__exhibit_id__delete =
   {
     method: z.literal("DELETE"),
-    path: z.literal(
-      "/api/staff/exhibitions/{exhibition_id}/exhibits/{exhibit_id}",
-    ),
+    path: z.literal("/api/staff/exhibitions/{exhibition_id}/exhibits/{exhibit_id}"),
     requestFormat: z.literal("json"),
     responseFormat: z.literal("json"),
     parameters: {
@@ -485,8 +465,7 @@ export const delete_Remove_exhibit_from_exhibition_api_staff_exhibitions__exhibi
     },
   };
 
-export type post_Login_api_staff_auth_login_post =
-  __TypedOpenapi.Endpoints.post_Login_api_staff_auth_login_post;
+export type post_Login_api_staff_auth_login_post = __TypedOpenapi.Endpoints.post_Login_api_staff_auth_login_post;
 export const post_Login_api_staff_auth_login_post = {
   method: z.literal("POST"),
   path: z.literal("/api/staff/auth/login"),
@@ -503,21 +482,14 @@ export const post_Login_api_staff_auth_login_post = {
   },
 };
 
-export type post_Logout_api_staff_auth_logout_post =
-  __TypedOpenapi.Endpoints.post_Logout_api_staff_auth_logout_post;
+export type post_Logout_api_staff_auth_logout_post = __TypedOpenapi.Endpoints.post_Logout_api_staff_auth_logout_post;
 export const post_Logout_api_staff_auth_logout_post = {
   method: z.literal("POST"),
   path: z.literal("/api/staff/auth/logout"),
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: z.never(),
-  responses: {
-    204: z.unknown(),
-    403: z.unknown(),
-    404: z.unknown(),
-    409: z.unknown(),
-    500: z.unknown(),
-  },
+  responses: { 204: z.unknown(), 403: z.unknown(), 404: z.unknown(), 409: z.unknown(), 500: z.unknown() },
 };
 
 export type get_Check_session_api_staff_auth_validate_get =
@@ -528,13 +500,7 @@ export const get_Check_session_api_staff_auth_validate_get = {
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: z.never(),
-  responses: {
-    204: z.unknown(),
-    403: z.unknown(),
-    404: z.unknown(),
-    409: z.unknown(),
-    500: z.unknown(),
-  },
+  responses: { 204: z.unknown(), 403: z.unknown(), 404: z.unknown(), 409: z.unknown(), 500: z.unknown() },
 };
 
 export type get_Get_my_profile_api_staff_auth_me_get =
@@ -545,13 +511,7 @@ export const get_Get_my_profile_api_staff_auth_me_get = {
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: z.never(),
-  responses: {
-    200: AccountRead,
-    403: z.unknown(),
-    404: z.unknown(),
-    409: z.unknown(),
-    500: z.unknown(),
-  },
+  responses: { 200: AccountRead, 403: z.unknown(), 404: z.unknown(), 409: z.unknown(), 500: z.unknown() },
 };
 
 export type get_Get_exhibits_api_staff_exhibits__get =
@@ -566,16 +526,12 @@ export const get_Get_exhibits_api_staff_exhibits__get = {
       .strictObject({
         name: z.string().min(1).max(150).nullable(),
         period: z.string().min(1).max(100).nullable(),
-        condition: z
-          .enum(["Потребує реставрації", "Задовільний", "Хороший", "Відмінний"])
-          .nullable(),
+        condition: z.enum(["Потребує реставрації", "Задовільний", "Хороший", "Відмінний"]).nullable(),
         hall_id: z.coerce.number().int().min(0).nullable(),
         responsible_id: z.coerce.number().int().min(0).nullable(),
         page: z.coerce.number().int().min(1).default(1),
         page_size: z.coerce.number().int().min(1).max(255).default(25),
-        sort: z
-          .enum(["name", "period", "condition", "hall_id"])
-          .default("name"),
+        sort: z.enum(["name", "period", "condition", "hall_id"]).default("name"),
         direction: z.enum(["asc", "desc"]).default("asc"),
       })
       .partial()
@@ -634,10 +590,7 @@ export const put_Update_exhibit_api_staff_exhibits__id__put = {
   path: z.literal("/api/staff/exhibits/{id}"),
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
-  parameters: {
-    path: z.strictObject({ id: z.coerce.number().int().min(0) }),
-    body: ExhibitCreate,
-  },
+  parameters: { path: z.strictObject({ id: z.coerce.number().int().min(0) }), body: ExhibitCreate },
   responses: {
     200: ExhibitRead,
     403: z.unknown(),
@@ -787,10 +740,7 @@ export const put_Update_account_api_staff_accounts__id__put = {
   path: z.literal("/api/staff/accounts/{id}"),
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
-  parameters: {
-    path: z.strictObject({ id: z.coerce.number().int().min(0) }),
-    body: AccountUpdate,
-  },
+  parameters: { path: z.strictObject({ id: z.coerce.number().int().min(0) }), body: AccountUpdate },
   responses: {
     200: AccountRead,
     403: z.unknown(),
@@ -827,13 +777,7 @@ export const get_Get_all_positions_api_staff_positions__get = {
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: z.never(),
-  responses: {
-    200: z.array(PositionRead),
-    403: z.unknown(),
-    404: z.unknown(),
-    409: z.unknown(),
-    500: z.unknown(),
-  },
+  responses: { 200: z.array(PositionRead), 403: z.unknown(), 404: z.unknown(), 409: z.unknown(), 500: z.unknown() },
 };
 
 export type post_Create_position_api_staff_positions__post =
@@ -897,10 +841,7 @@ export const put_Update_position_api_staff_positions__id__put = {
   path: z.literal("/api/staff/positions/{id}"),
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
-  parameters: {
-    path: z.strictObject({ id: z.coerce.number().int().min(0) }),
-    body: PositionCreate,
-  },
+  parameters: { path: z.strictObject({ id: z.coerce.number().int().min(0) }), body: PositionCreate },
   responses: {
     200: PositionRead,
     403: z.unknown(),
@@ -911,25 +852,17 @@ export const put_Update_position_api_staff_positions__id__put = {
   },
 };
 
-export type get_Get_halls_api_staff_halls__get =
-  __TypedOpenapi.Endpoints.get_Get_halls_api_staff_halls__get;
+export type get_Get_halls_api_staff_halls__get = __TypedOpenapi.Endpoints.get_Get_halls_api_staff_halls__get;
 export const get_Get_halls_api_staff_halls__get = {
   method: z.literal("GET"),
   path: z.literal("/api/staff/halls/"),
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: z.never(),
-  responses: {
-    200: z.array(HallRead),
-    403: z.unknown(),
-    404: z.unknown(),
-    409: z.unknown(),
-    500: z.unknown(),
-  },
+  responses: { 200: z.array(HallRead), 403: z.unknown(), 404: z.unknown(), 409: z.unknown(), 500: z.unknown() },
 };
 
-export type post_Create_hall_api_staff_halls__post =
-  __TypedOpenapi.Endpoints.post_Create_hall_api_staff_halls__post;
+export type post_Create_hall_api_staff_halls__post = __TypedOpenapi.Endpoints.post_Create_hall_api_staff_halls__post;
 export const post_Create_hall_api_staff_halls__post = {
   method: z.literal("POST"),
   path: z.literal("/api/staff/halls/"),
@@ -946,8 +879,7 @@ export const post_Create_hall_api_staff_halls__post = {
   },
 };
 
-export type get_Get_hall_api_staff_halls__id__get =
-  __TypedOpenapi.Endpoints.get_Get_hall_api_staff_halls__id__get;
+export type get_Get_hall_api_staff_halls__id__get = __TypedOpenapi.Endpoints.get_Get_hall_api_staff_halls__id__get;
 export const get_Get_hall_api_staff_halls__id__get = {
   method: z.literal("GET"),
   path: z.literal("/api/staff/halls/{id}"),
@@ -971,10 +903,7 @@ export const put_Update_hall_api_staff_halls__id__put = {
   path: z.literal("/api/staff/halls/{id}"),
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
-  parameters: {
-    path: z.strictObject({ id: z.coerce.number().int().min(0) }),
-    body: HallCreate,
-  },
+  parameters: { path: z.strictObject({ id: z.coerce.number().int().min(0) }), body: HallCreate },
   responses: {
     200: HallRead,
     403: z.unknown(),
@@ -1003,21 +932,14 @@ export const delete_Remove_hall_api_staff_halls__id__delete = {
   },
 };
 
-export type get_Get_workers_api_staff_workers__get =
-  __TypedOpenapi.Endpoints.get_Get_workers_api_staff_workers__get;
+export type get_Get_workers_api_staff_workers__get = __TypedOpenapi.Endpoints.get_Get_workers_api_staff_workers__get;
 export const get_Get_workers_api_staff_workers__get = {
   method: z.literal("GET"),
   path: z.literal("/api/staff/workers/"),
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: z.never(),
-  responses: {
-    200: z.array(WorkerRead),
-    403: z.unknown(),
-    404: z.unknown(),
-    409: z.unknown(),
-    500: z.unknown(),
-  },
+  responses: { 200: z.array(WorkerRead), 403: z.unknown(), 404: z.unknown(), 409: z.unknown(), 500: z.unknown() },
 };
 
 export type post_Create_worker_api_staff_workers__post =
@@ -1063,10 +985,7 @@ export const put_Update_worker_api_staff_workers__id__put = {
   path: z.literal("/api/staff/workers/{id}"),
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
-  parameters: {
-    path: z.strictObject({ id: z.coerce.number().int().min(0) }),
-    body: WorkerCreate,
-  },
+  parameters: { path: z.strictObject({ id: z.coerce.number().int().min(0) }), body: WorkerCreate },
   responses: {
     200: WorkerRead,
     403: z.unknown(),
@@ -1095,8 +1014,7 @@ export const delete_Remove_worker_api_staff_workers__id__delete = {
   },
 };
 
-export type get_Get_tickets_api_staff_tickets__get =
-  __TypedOpenapi.Endpoints.get_Get_tickets_api_staff_tickets__get;
+export type get_Get_tickets_api_staff_tickets__get = __TypedOpenapi.Endpoints.get_Get_tickets_api_staff_tickets__get;
 export const get_Get_tickets_api_staff_tickets__get = {
   method: z.literal("GET"),
   path: z.literal("/api/staff/tickets/"),
@@ -1106,9 +1024,7 @@ export const get_Get_tickets_api_staff_tickets__get = {
     query: z
       .strictObject({
         exhibition_ids: z.array(z.coerce.number().int().gt(0)),
-        categories: z.array(
-          z.enum(["Дорослий", "Студент", "Дитячий", "Пільговий"]),
-        ),
+        categories: z.array(z.enum(["Дорослий", "Студент", "Дитячий", "Пільговий"])),
         issued_by_ids: z.array(z.coerce.number().int().gt(0)),
         statuses: z.array(z.enum(["purchased", "used", "refunded"])),
         min_price: z.union([z.coerce.number().min(0), z.string(), z.null()]),
@@ -1118,14 +1034,7 @@ export const get_Get_tickets_api_staff_tickets__get = {
         page: z.coerce.number().int().min(1).default(1),
         page_size: z.coerce.number().int().min(1).max(255).default(25),
         sort: z
-          .enum([
-            "exhibition_id",
-            "category",
-            "issued_by",
-            "price",
-            "purchased_at",
-            "status",
-          ])
+          .enum(["exhibition_id", "category", "issued_by", "price", "purchased_at", "status"])
           .default("purchased_at"),
         direction: z.enum(["asc", "desc"]).default("asc"),
       })
@@ -1214,8 +1123,7 @@ export const post_Refund_ticket_by_id_api_staff_tickets__id__refund_post = {
   },
 };
 
-export type get_Get_files_api_staff_files_get =
-  __TypedOpenapi.Endpoints.get_Get_files_api_staff_files_get;
+export type get_Get_files_api_staff_files_get = __TypedOpenapi.Endpoints.get_Get_files_api_staff_files_get;
 export const get_Get_files_api_staff_files_get = {
   method: z.literal("GET"),
   path: z.literal("/api/staff/files"),
@@ -1237,9 +1145,7 @@ export const get_Get_files_api_staff_files_get = {
         uploaded_at_max: z.iso.datetime().nullable(),
         page: z.coerce.number().int().min(1).default(1),
         page_size: z.coerce.number().int().min(1).max(255).default(25),
-        sort: z
-          .enum(["id", "name", "size", "uploaded_at"])
-          .default("uploaded_at"),
+        sort: z.enum(["id", "name", "size", "uploaded_at"]).default("uploaded_at"),
         direction: z.enum(["asc", "desc"]).default("desc"),
       })
       .partial()
@@ -1275,28 +1181,23 @@ export const post_Create_upload_file_api_staff_files_image_post = {
 
 export type patch_Update_file_visibility_api_staff_files__id__visibility_patch =
   __TypedOpenapi.Endpoints.patch_Update_file_visibility_api_staff_files__id__visibility_patch;
-export const patch_Update_file_visibility_api_staff_files__id__visibility_patch =
-  {
-    method: z.literal("PATCH"),
-    path: z.literal("/api/staff/files/{id}/visibility"),
-    requestFormat: z.literal("json"),
-    responseFormat: z.literal("json"),
-    parameters: {
-      path: z.strictObject({ id: z.coerce.number().int().min(0) }),
-      body: FileVisibilityUpdate,
-    },
-    responses: {
-      200: FileVisibilityUpdate,
-      403: z.unknown(),
-      404: z.unknown(),
-      409: z.unknown(),
-      422: HTTPValidationError,
-      500: z.unknown(),
-    },
-  };
+export const patch_Update_file_visibility_api_staff_files__id__visibility_patch = {
+  method: z.literal("PATCH"),
+  path: z.literal("/api/staff/files/{id}/visibility"),
+  requestFormat: z.literal("json"),
+  responseFormat: z.literal("json"),
+  parameters: { path: z.strictObject({ id: z.coerce.number().int().min(0) }), body: FileVisibilityUpdate },
+  responses: {
+    200: FileVisibilityUpdate,
+    403: z.unknown(),
+    404: z.unknown(),
+    409: z.unknown(),
+    422: HTTPValidationError,
+    500: z.unknown(),
+  },
+};
 
-export type get_Get_file_api_files__id__get =
-  __TypedOpenapi.Endpoints.get_Get_file_api_files__id__get;
+export type get_Get_file_api_files__id__get = __TypedOpenapi.Endpoints.get_Get_file_api_files__id__get;
 export const get_Get_file_api_files__id__get = {
   method: z.literal("GET"),
   path: z.literal("/api/files/{id}"),
@@ -1331,8 +1232,7 @@ export const delete_Delete_file_api_staff_files__id__delete = {
   },
 };
 
-export type get_Get_exhibits_api_exhibits_get =
-  __TypedOpenapi.Endpoints.get_Get_exhibits_api_exhibits_get;
+export type get_Get_exhibits_api_exhibits_get = __TypedOpenapi.Endpoints.get_Get_exhibits_api_exhibits_get;
 export const get_Get_exhibits_api_exhibits_get = {
   method: z.literal("GET"),
   path: z.literal("/api/exhibits"),
@@ -1343,16 +1243,12 @@ export const get_Get_exhibits_api_exhibits_get = {
       .strictObject({
         name: z.string().min(1).max(150).nullable(),
         period: z.string().min(1).max(100).nullable(),
-        condition: z
-          .enum(["Потребує реставрації", "Задовільний", "Хороший", "Відмінний"])
-          .nullable(),
+        condition: z.enum(["Потребує реставрації", "Задовільний", "Хороший", "Відмінний"]).nullable(),
         hall_id: z.coerce.number().int().min(0).nullable(),
         responsible_id: z.coerce.number().int().min(0).nullable(),
         page: z.coerce.number().int().min(1).default(1),
         page_size: z.coerce.number().int().min(1).max(255).default(25),
-        sort: z
-          .enum(["name", "period", "condition", "hall_id"])
-          .default("name"),
+        sort: z.enum(["name", "period", "condition", "hall_id"]).default("name"),
         direction: z.enum(["asc", "desc"]).default("asc"),
       })
       .partial()
@@ -1368,8 +1264,7 @@ export const get_Get_exhibits_api_exhibits_get = {
   },
 };
 
-export type get_Get_exhibitions_api_exhibitions_get =
-  __TypedOpenapi.Endpoints.get_Get_exhibitions_api_exhibitions_get;
+export type get_Get_exhibitions_api_exhibitions_get = __TypedOpenapi.Endpoints.get_Get_exhibitions_api_exhibitions_get;
 export const get_Get_exhibitions_api_exhibitions_get = {
   method: z.literal("GET"),
   path: z.literal("/api/exhibitions"),
@@ -1384,9 +1279,7 @@ export const get_Get_exhibitions_api_exhibitions_get = {
         responsible_id: z.coerce.number().int().min(0).nullable(),
         page: z.coerce.number().int().min(1).default(1),
         page_size: z.coerce.number().int().min(1).max(255).default(25),
-        sort: z
-          .enum(["title", "start_date", "end_date", "responsible_id"])
-          .default("title"),
+        sort: z.enum(["title", "start_date", "end_date", "responsible_id"]).default("title"),
         direction: z.enum(["asc", "desc"]).default("asc"),
       })
       .partial()
@@ -1409,13 +1302,11 @@ export const EndpointByMethod = {
   get: {
     "/api/health": get_Health_api_health_get,
     "/api/staff/exhibitions/": get_Get_exhibitions_api_staff_exhibitions__get,
-    "/api/staff/exhibitions/{id}":
-      get_Get_exhibition_by_id_api_staff_exhibitions__id__get,
+    "/api/staff/exhibitions/{id}": get_Get_exhibition_by_id_api_staff_exhibitions__id__get,
     "/api/staff/auth/validate": get_Check_session_api_staff_auth_validate_get,
     "/api/staff/auth/me": get_Get_my_profile_api_staff_auth_me_get,
     "/api/staff/exhibits/": get_Get_exhibits_api_staff_exhibits__get,
-    "/api/staff/exhibits/{id}":
-      get_Get_exhibit_by_id_api_staff_exhibits__id__get,
+    "/api/staff/exhibits/{id}": get_Get_exhibit_by_id_api_staff_exhibits__id__get,
     "/api/staff/accounts/": get_Get_accounts_api_staff_accounts__get,
     "/api/staff/positions/": get_Get_all_positions_api_staff_positions__get,
     "/api/staff/positions/{id}": get_Get_position_api_staff_positions__id__get,
@@ -1431,8 +1322,7 @@ export const EndpointByMethod = {
     "/api/exhibitions": get_Get_exhibitions_api_exhibitions_get,
   },
   post: {
-    "/api/staff/exhibitions/":
-      post_Create_exhibition_api_staff_exhibitions__post,
+    "/api/staff/exhibitions/": post_Create_exhibition_api_staff_exhibitions__post,
     "/api/staff/exhibitions/{exhibition_id}/exhibits/{exhibit_id}":
       post_Add_exhibit_to_exhibition_api_staff_exhibitions__exhibition_id__exhibits__exhibit_id__post,
     "/api/staff/auth/login": post_Login_api_staff_auth_login_post,
@@ -1443,47 +1333,35 @@ export const EndpointByMethod = {
     "/api/staff/halls/": post_Create_hall_api_staff_halls__post,
     "/api/staff/workers/": post_Create_worker_api_staff_workers__post,
     "/api/staff/tickets/": post_Post_ticket_api_staff_tickets__post,
-    "/api/staff/tickets/{id}/activate":
-      post_Activate_ticket_by_id_api_staff_tickets__id__activate_post,
-    "/api/staff/tickets/{id}/refund":
-      post_Refund_ticket_by_id_api_staff_tickets__id__refund_post,
-    "/api/staff/files/image":
-      post_Create_upload_file_api_staff_files_image_post,
+    "/api/staff/tickets/{id}/activate": post_Activate_ticket_by_id_api_staff_tickets__id__activate_post,
+    "/api/staff/tickets/{id}/refund": post_Refund_ticket_by_id_api_staff_tickets__id__refund_post,
+    "/api/staff/files/image": post_Create_upload_file_api_staff_files_image_post,
   },
   put: {
-    "/api/staff/exhibitions/{id}":
-      put_Edit_exhibition_api_staff_exhibitions__id__put,
+    "/api/staff/exhibitions/{id}": put_Edit_exhibition_api_staff_exhibitions__id__put,
     "/api/staff/exhibits/{id}": put_Update_exhibit_api_staff_exhibits__id__put,
-    "/api/staff/accounts/me/password":
-      put_Change_my_password_api_staff_accounts_me_password_put,
+    "/api/staff/accounts/me/password": put_Change_my_password_api_staff_accounts_me_password_put,
     "/api/staff/accounts/{id}": put_Update_account_api_staff_accounts__id__put,
-    "/api/staff/positions/{id}":
-      put_Update_position_api_staff_positions__id__put,
+    "/api/staff/positions/{id}": put_Update_position_api_staff_positions__id__put,
     "/api/staff/halls/{id}": put_Update_hall_api_staff_halls__id__put,
     "/api/staff/workers/{id}": put_Update_worker_api_staff_workers__id__put,
   },
   delete: {
+    "/api/staff/exhibitions/{id}": delete_Remove_exhibition_api_staff_exhibitions__id__delete,
     "/api/staff/exhibitions/{exhibition_id}/exhibits/{exhibit_id}":
       delete_Remove_exhibit_from_exhibition_api_staff_exhibitions__exhibition_id__exhibits__exhibit_id__delete,
-    "/api/staff/exhibits/{id}":
-      delete_Remove_exhibit_api_staff_exhibits__id__delete,
-    "/api/staff/accounts/{id}":
-      delete_Remove_account_api_staff_accounts__id__delete,
-    "/api/staff/positions/{id}":
-      delete_Remove_position_api_staff_positions__id__delete,
+    "/api/staff/exhibits/{id}": delete_Remove_exhibit_api_staff_exhibits__id__delete,
+    "/api/staff/accounts/{id}": delete_Remove_account_api_staff_accounts__id__delete,
+    "/api/staff/positions/{id}": delete_Remove_position_api_staff_positions__id__delete,
     "/api/staff/halls/{id}": delete_Remove_hall_api_staff_halls__id__delete,
-    "/api/staff/workers/{id}":
-      delete_Remove_worker_api_staff_workers__id__delete,
+    "/api/staff/workers/{id}": delete_Remove_worker_api_staff_workers__id__delete,
     "/api/staff/files/{id}": delete_Delete_file_api_staff_files__id__delete,
   },
   patch: {
-    "/api/staff/files/{id}/visibility":
-      patch_Update_file_visibility_api_staff_files__id__visibility_patch,
+    "/api/staff/files/{id}/visibility": patch_Update_file_visibility_api_staff_files__id__visibility_patch,
   },
 } satisfies {
-  [M in keyof __TypedOpenapi.EndpointByMethod]: {
-    [P in keyof __TypedOpenapi.EndpointByMethod[M]]: unknown;
-  };
+  [M in keyof __TypedOpenapi.EndpointByMethod]: { [P in keyof __TypedOpenapi.EndpointByMethod[M]]: unknown };
 };
 export type EndpointByMethod = __TypedOpenapi.EndpointByMethod;
 // </EndpointByMethod>
@@ -1508,12 +1386,7 @@ export type EndpointParameters = {
 export type MutationMethod = "post" | "put" | "patch" | "delete";
 export type Method = "get" | "head" | "options" | "trace" | MutationMethod;
 
-export type RequestFormat =
-  | "json"
-  | "form-data"
-  | "form-url"
-  | "binary"
-  | "text";
+export type RequestFormat = "json" | "form-data" | "form-url" | "binary" | "text";
 export type ResponseFormat = "json" | "sse";
 export type SecurityRequirements = readonly (readonly string[])[];
 
@@ -1523,24 +1396,13 @@ export const endpointRequestFormats = {
   post: {
     "/api/staff/files/image": "form-data",
   },
-} as Partial<{
-  [M in keyof EndpointByMethod]: Partial<{
-    [P in keyof EndpointByMethod[M]]: RequestFormat;
-  }>;
-}>;
+} as Partial<{ [M in keyof EndpointByMethod]: Partial<{ [P in keyof EndpointByMethod[M]]: RequestFormat }> }>;
 // </EndpointRequestFormats>
 
 // <EndpointParameterStyles>
-export type ParameterSerialization = {
-  style: string;
-  explode: boolean;
-  allowReserved: boolean;
-};
+export type ParameterSerialization = { style: string; explode: boolean; allowReserved: boolean };
 export type EndpointParameterStyles = Partial<
-  Record<
-    "query" | "path" | "header" | "cookie",
-    Record<string, ParameterSerialization>
-  >
+  Record<"query" | "path" | "header" | "cookie", Record<string, ParameterSerialization>>
 >;
 /** OpenAPI parameter styles used by the built-in encoders. */
 export const endpointParameterStyles = {
@@ -1557,9 +1419,7 @@ export const endpointParameterStyles = {
         direction: { style: "form", explode: true, allowReserved: false },
       },
     },
-    "/api/staff/exhibitions/{id}": {
-      path: { id: { style: "simple", explode: false, allowReserved: false } },
-    },
+    "/api/staff/exhibitions/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
     "/api/staff/exhibits/": {
       query: {
         name: { style: "form", explode: true, allowReserved: false },
@@ -1573,69 +1433,29 @@ export const endpointParameterStyles = {
         direction: { style: "form", explode: true, allowReserved: false },
       },
     },
-    "/api/staff/exhibits/{id}": {
-      path: { id: { style: "simple", explode: false, allowReserved: false } },
-    },
+    "/api/staff/exhibits/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
     "/api/staff/accounts/": {
       query: {
         login: { style: "form", explode: true, allowReserved: false },
         worker_id: { style: "form", explode: true, allowReserved: false },
         is_active: { style: "form", explode: true, allowReserved: false },
-        can_manage_workers: {
-          style: "form",
-          explode: true,
-          allowReserved: false,
-        },
-        can_manage_positions: {
-          style: "form",
-          explode: true,
-          allowReserved: false,
-        },
-        can_manage_accounts: {
-          style: "form",
-          explode: true,
-          allowReserved: false,
-        },
-        can_manage_halls: {
-          style: "form",
-          explode: true,
-          allowReserved: false,
-        },
-        can_manage_exhibits: {
-          style: "form",
-          explode: true,
-          allowReserved: false,
-        },
-        can_manage_exhibitions: {
-          style: "form",
-          explode: true,
-          allowReserved: false,
-        },
-        can_manage_tickets: {
-          style: "form",
-          explode: true,
-          allowReserved: false,
-        },
-        can_manage_files: {
-          style: "form",
-          explode: true,
-          allowReserved: false,
-        },
+        can_manage_workers: { style: "form", explode: true, allowReserved: false },
+        can_manage_positions: { style: "form", explode: true, allowReserved: false },
+        can_manage_accounts: { style: "form", explode: true, allowReserved: false },
+        can_manage_halls: { style: "form", explode: true, allowReserved: false },
+        can_manage_exhibits: { style: "form", explode: true, allowReserved: false },
+        can_manage_exhibitions: { style: "form", explode: true, allowReserved: false },
+        can_manage_tickets: { style: "form", explode: true, allowReserved: false },
+        can_manage_files: { style: "form", explode: true, allowReserved: false },
         page: { style: "form", explode: true, allowReserved: false },
         page_size: { style: "form", explode: true, allowReserved: false },
         sort: { style: "form", explode: true, allowReserved: false },
         direction: { style: "form", explode: true, allowReserved: false },
       },
     },
-    "/api/staff/positions/{id}": {
-      path: { id: { style: "simple", explode: false, allowReserved: false } },
-    },
-    "/api/staff/halls/{id}": {
-      path: { id: { style: "simple", explode: false, allowReserved: false } },
-    },
-    "/api/staff/workers/{id}": {
-      path: { id: { style: "simple", explode: false, allowReserved: false } },
-    },
+    "/api/staff/positions/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
+    "/api/staff/halls/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
+    "/api/staff/workers/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
     "/api/staff/tickets/": {
       query: {
         exhibition_ids: { style: "form", explode: true, allowReserved: false },
@@ -1652,9 +1472,7 @@ export const endpointParameterStyles = {
         direction: { style: "form", explode: true, allowReserved: false },
       },
     },
-    "/api/staff/tickets/{id}": {
-      path: { id: { style: "simple", explode: false, allowReserved: false } },
-    },
+    "/api/staff/tickets/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
     "/api/staff/files": {
       query: {
         mime: { style: "form", explode: true, allowReserved: false },
@@ -1671,9 +1489,7 @@ export const endpointParameterStyles = {
         direction: { style: "form", explode: true, allowReserved: false },
       },
     },
-    "/api/files/{id}": {
-      path: { id: { style: "simple", explode: false, allowReserved: false } },
-    },
+    "/api/files/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
     "/api/exhibits": {
       query: {
         name: { style: "form", explode: true, allowReserved: false },
@@ -1701,77 +1517,40 @@ export const endpointParameterStyles = {
     },
   },
   put: {
-    "/api/staff/exhibitions/{id}": {
-      path: { id: { style: "simple", explode: false, allowReserved: false } },
+    "/api/staff/exhibitions/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
+    "/api/staff/exhibits/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
+    "/api/staff/accounts/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
+    "/api/staff/positions/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
+    "/api/staff/halls/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
+    "/api/staff/workers/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
+  },
+  delete: {
+    "/api/staff/exhibitions/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
+    "/api/staff/exhibitions/{exhibition_id}/exhibits/{exhibit_id}": {
+      path: {
+        exhibition_id: { style: "simple", explode: false, allowReserved: false },
+        exhibit_id: { style: "simple", explode: false, allowReserved: false },
+      },
     },
-    "/api/staff/exhibits/{id}": {
-      path: { id: { style: "simple", explode: false, allowReserved: false } },
-    },
-    "/api/staff/accounts/{id}": {
-      path: { id: { style: "simple", explode: false, allowReserved: false } },
-    },
-    "/api/staff/positions/{id}": {
-      path: { id: { style: "simple", explode: false, allowReserved: false } },
-    },
-    "/api/staff/halls/{id}": {
-      path: { id: { style: "simple", explode: false, allowReserved: false } },
-    },
-    "/api/staff/workers/{id}": {
-      path: { id: { style: "simple", explode: false, allowReserved: false } },
-    },
+    "/api/staff/exhibits/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
+    "/api/staff/accounts/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
+    "/api/staff/positions/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
+    "/api/staff/halls/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
+    "/api/staff/workers/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
+    "/api/staff/files/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
   },
   post: {
     "/api/staff/exhibitions/{exhibition_id}/exhibits/{exhibit_id}": {
       path: {
-        exhibition_id: {
-          style: "simple",
-          explode: false,
-          allowReserved: false,
-        },
+        exhibition_id: { style: "simple", explode: false, allowReserved: false },
         exhibit_id: { style: "simple", explode: false, allowReserved: false },
       },
     },
-    "/api/staff/tickets/{id}/activate": {
-      path: { id: { style: "simple", explode: false, allowReserved: false } },
-    },
-    "/api/staff/tickets/{id}/refund": {
-      path: { id: { style: "simple", explode: false, allowReserved: false } },
-    },
-  },
-  delete: {
-    "/api/staff/exhibitions/{exhibition_id}/exhibits/{exhibit_id}": {
-      path: {
-        exhibition_id: {
-          style: "simple",
-          explode: false,
-          allowReserved: false,
-        },
-        exhibit_id: { style: "simple", explode: false, allowReserved: false },
-      },
-    },
-    "/api/staff/exhibits/{id}": {
-      path: { id: { style: "simple", explode: false, allowReserved: false } },
-    },
-    "/api/staff/accounts/{id}": {
-      path: { id: { style: "simple", explode: false, allowReserved: false } },
-    },
-    "/api/staff/positions/{id}": {
-      path: { id: { style: "simple", explode: false, allowReserved: false } },
-    },
-    "/api/staff/halls/{id}": {
-      path: { id: { style: "simple", explode: false, allowReserved: false } },
-    },
-    "/api/staff/workers/{id}": {
-      path: { id: { style: "simple", explode: false, allowReserved: false } },
-    },
-    "/api/staff/files/{id}": {
-      path: { id: { style: "simple", explode: false, allowReserved: false } },
-    },
+    "/api/staff/tickets/{id}/activate": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
+    "/api/staff/tickets/{id}/refund": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
   },
   patch: {
-    "/api/staff/files/{id}/visibility": {
-      path: { id: { style: "simple", explode: false, allowReserved: false } },
-    },
+    "/api/staff/files/{id}/visibility": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
   },
 } as Partial<Record<string, Partial<Record<string, EndpointParameterStyles>>>>;
 // </EndpointParameterStyles>
@@ -1779,9 +1558,7 @@ export const endpointParameterStyles = {
 // <EndpointResponseFormats>
 /** Non-json response body modes; missing entries default to `"json"`. SSE skips JSON parse + output validation. */
 export const endpointResponseFormats = {} as Partial<{
-  [M in keyof EndpointByMethod]: Partial<{
-    [P in keyof EndpointByMethod[M]]: ResponseFormat;
-  }>;
+  [M in keyof EndpointByMethod]: Partial<{ [P in keyof EndpointByMethod[M]]: ResponseFormat }>;
 }>;
 // </EndpointResponseFormats>
 
@@ -1790,9 +1567,7 @@ export const endpointResponseFormats = {} as Partial<{
 export const defaultSecurityRequirements = [] as SecurityRequirements;
 /** Endpoint-specific security requirements that differ from the default. */
 export const endpointSecurityRequirements = {} as Partial<{
-  [M in keyof EndpointByMethod]: Partial<{
-    [P in keyof EndpointByMethod[M]]: SecurityRequirements;
-  }>;
+  [M in keyof EndpointByMethod]: Partial<{ [P in keyof EndpointByMethod[M]]: SecurityRequirements }>;
 }>;
 // </EndpointSecurityRequirements>
 
@@ -1839,11 +1614,7 @@ export interface FetcherResponse {
 }
 
 export interface Fetcher {
-  decodePathParams?: (
-    path: string,
-    pathParams: unknown,
-    styles?: Record<string, ParameterSerialization>,
-  ) => string;
+  decodePathParams?: (path: string, pathParams: unknown, styles?: Record<string, ParameterSerialization>) => string;
   encodeSearchParams?: (
     searchParams: unknown,
     styles?: Record<string, ParameterSerialization>,
@@ -1870,15 +1641,13 @@ export interface Fetcher {
 }
 
 export const successStatusCodes = [
-  200, 201, 202, 203, 204, 205, 206, 207, 208, 226, 300, 301, 302, 303, 304,
-  305, 306, 307, 308,
+  200, 201, 202, 203, 204, 205, 206, 207, 208, 226, 300, 301, 302, 303, 304, 305, 306, 307, 308,
 ] as const;
 export type SuccessStatusCode = (typeof successStatusCodes)[number];
 
 export const errorStatusCodes = [
-  400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414,
-  415, 416, 417, 418, 421, 422, 423, 424, 425, 426, 428, 429, 431, 451, 500,
-  501, 502, 503, 504, 505, 506, 507, 508, 510, 511,
+  400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 421, 422, 423, 424,
+  425, 426, 428, 429, 431, 451, 500, 501, 502, 503, 504, 505, 506, 507, 508, 510, 511,
 ] as const;
 export type ErrorStatusCode = (typeof errorStatusCodes)[number];
 
@@ -1888,40 +1657,24 @@ export interface TypedHeaders<TypedHeaderValues = unknown> extends Omit<
   "append" | "delete" | "get" | "getSetCookie" | "has" | "set" | "forEach"
 > {
   /** [MDN Reference](https://developer.mozilla.org/docs/Web/API/Headers/append) */
-  append: <
-    Name extends Extract<keyof TypedHeaderValues, string> | (string & {}),
-  >(
+  append: <Name extends Extract<keyof TypedHeaderValues, string> | (string & {})>(
     name: Name,
-    value: Lowercase<Name> extends keyof TypedHeaderValues
-      ? TypedHeaderValues[Lowercase<Name>]
-      : string,
+    value: Lowercase<Name> extends keyof TypedHeaderValues ? TypedHeaderValues[Lowercase<Name>] : string,
   ) => void;
   /** [MDN Reference](https://developer.mozilla.org/docs/Web/API/Headers/delete) */
-  delete: <
-    Name extends Extract<keyof TypedHeaderValues, string> | (string & {}),
-  >(
-    name: Name,
-  ) => void;
+  delete: <Name extends Extract<keyof TypedHeaderValues, string> | (string & {})>(name: Name) => void;
   /** [MDN Reference](https://developer.mozilla.org/docs/Web/API/Headers/get) */
   get: <Name extends Extract<keyof TypedHeaderValues, string> | (string & {})>(
     name: Name,
-  ) =>
-    | (Lowercase<Name> extends keyof TypedHeaderValues
-        ? TypedHeaderValues[Lowercase<Name>]
-        : string)
-    | null;
+  ) => (Lowercase<Name> extends keyof TypedHeaderValues ? TypedHeaderValues[Lowercase<Name>] : string) | null;
   /** [MDN Reference](https://developer.mozilla.org/docs/Web/API/Headers/getSetCookie) */
   getSetCookie: () => string[];
   /** [MDN Reference](https://developer.mozilla.org/docs/Web/API/Headers/has) */
-  has: <Name extends Extract<keyof TypedHeaderValues, string> | (string & {})>(
-    name: Name,
-  ) => boolean;
+  has: <Name extends Extract<keyof TypedHeaderValues, string> | (string & {})>(name: Name) => boolean;
   /** [MDN Reference](https://developer.mozilla.org/docs/Web/API/Headers/set) */
   set: <Name extends Extract<keyof TypedHeaderValues, string> | (string & {})>(
     name: Name,
-    value: Lowercase<Name> extends keyof TypedHeaderValues
-      ? TypedHeaderValues[Lowercase<Name>]
-      : string,
+    value: Lowercase<Name> extends keyof TypedHeaderValues ? TypedHeaderValues[Lowercase<Name>] : string,
   ) => void;
   forEach: (
     callbackfn: (
@@ -1934,16 +1687,13 @@ export interface TypedHeaders<TypedHeaderValues = unknown> extends Omit<
 }
 
 /** @see https://developer.mozilla.org/en-US/docs/Web/API/Response */
-export interface TypedSuccessResponse<
-  TSuccess,
-  TStatusCode,
-  THeaders,
-> extends Omit<FetcherResponse, "ok" | "status" | "json" | "headers"> {
+export interface TypedSuccessResponse<TSuccess, TStatusCode, THeaders> extends Omit<
+  FetcherResponse,
+  "ok" | "status" | "json" | "headers"
+> {
   ok: true;
   status: TStatusCode;
-  headers: never extends THeaders
-    ? FetcherResponse["headers"]
-    : TypedHeaders<THeaders>;
+  headers: never extends THeaders ? FetcherResponse["headers"] : TypedHeaders<THeaders>;
   data: TSuccess;
   /** [MDN Reference](https://developer.mozilla.org/en-US/docs/Web/API/Response/json) */
   json: () => Promise<TSuccess>;
@@ -1956,35 +1706,23 @@ export interface TypedErrorResponse<TData, TStatusCode, THeaders> extends Omit<
 > {
   ok: false;
   status: TStatusCode;
-  headers: never extends THeaders
-    ? FetcherResponse["headers"]
-    : TypedHeaders<THeaders>;
+  headers: never extends THeaders ? FetcherResponse["headers"] : TypedHeaders<THeaders>;
   data: TData;
   /** [MDN Reference](https://developer.mozilla.org/en-US/docs/Web/API/Response/json) */
   json: () => Promise<TData>;
 }
 
-type StatusCodeFromKey<TKey> =
-  TKey extends `${infer TStatusCode extends number}`
-    ? TStatusCode
-    : TKey extends number
-      ? TKey
-      : never;
+type StatusCodeFromKey<TKey> = TKey extends `${infer TStatusCode extends number}`
+  ? TStatusCode
+  : TKey extends number
+    ? TKey
+    : never;
 
 export type TypedApiResponse<TAllResponses = {}, THeaders = {}> = {
-  [K in keyof TAllResponses]: StatusCodeFromKey<K> extends infer TStatusCode extends
-    number
+  [K in keyof TAllResponses]: StatusCodeFromKey<K> extends infer TStatusCode extends number
     ? TStatusCode extends SuccessStatusCode
-      ? TypedSuccessResponse<
-          TAllResponses[K],
-          TStatusCode,
-          K extends keyof THeaders ? THeaders[K] : never
-        >
-      : TypedErrorResponse<
-          TAllResponses[K],
-          TStatusCode,
-          K extends keyof THeaders ? THeaders[K] : never
-        >
+      ? TypedSuccessResponse<TAllResponses[K], TStatusCode, K extends keyof THeaders ? THeaders[K] : never>
+      : TypedErrorResponse<TAllResponses[K], TStatusCode, K extends keyof THeaders ? THeaders[K] : never>
     : never;
 }[keyof TAllResponses];
 
@@ -1995,19 +1733,9 @@ type __TypedOpenapiSchema<TOutput, TInput = TOutput> = {
 type OptionalUndefinedKeys<T> = {
   [K in keyof T as undefined extends T[K] ? never : K]: T[K];
 } & {
-  [K in keyof T as undefined extends T[K] ? K : never]?: Exclude<
-    T[K],
-    undefined
-  >;
+  [K in keyof T as undefined extends T[K] ? K : never]?: Exclude<T[K], undefined>;
 };
-export type InferSchemaValue<T> = T extends
-  | string
-  | number
-  | boolean
-  | bigint
-  | symbol
-  | null
-  | undefined
+export type InferSchemaValue<T> = T extends string | number | boolean | bigint | symbol | null | undefined
   ? T
   : T extends __TypedOpenapiSchema<infer O>
     ? O
@@ -2018,14 +1746,7 @@ export type InferSchemaValue<T> = T extends
         : T extends object
           ? { [K in keyof T]: InferSchemaValue<T[K]> }
           : T;
-type InferSchemaInputRaw<T> = T extends
-  | string
-  | number
-  | boolean
-  | bigint
-  | symbol
-  | null
-  | undefined
+type InferSchemaInputRaw<T> = T extends string | number | boolean | bigint | symbol | null | undefined
   ? T
   : T extends __TypedOpenapiSchema<infer _O, infer I>
     ? I
@@ -2038,15 +1759,11 @@ type InferSchemaInputRaw<T> = T extends
           : T;
 type InferSchemaInput<T> = OptionalUndefinedKeys<InferSchemaInputRaw<T>>;
 
-export type SafeApiResponse<TEndpoint> = TEndpoint extends {
-  responses: infer TResponses;
-}
+export type SafeApiResponse<TEndpoint> = TEndpoint extends { responses: infer TResponses }
   ? TResponses extends Record<string | number, unknown>
     ? TypedApiResponse<
         InferSchemaValue<TResponses>,
-        TEndpoint extends { responseHeaders: infer THeaders }
-          ? InferSchemaValue<THeaders>
-          : never
+        TEndpoint extends { responseHeaders: infer THeaders } ? InferSchemaValue<THeaders> : never
       >
     : never
   : never;
@@ -2060,12 +1777,9 @@ export type InferResponseByStatus<TEndpoint, TStatusCode> = Extract<
  * Success-body payload — InferSchemaValue only on success statuses.
  * Filter with extends {} like the old Extract { data: {} } so unknown bodies (e.g. 304) drop out.
  */
-export type InferSuccessData<TEndpoint> = TEndpoint extends {
-  responses: infer TResponses;
-}
+export type InferSuccessData<TEndpoint> = TEndpoint extends { responses: infer TResponses }
   ? {
-      [K in keyof TResponses]: StatusCodeFromKey<K> extends infer TStatusCode extends
-        number
+      [K in keyof TResponses]: StatusCodeFromKey<K> extends infer TStatusCode extends number
         ? TStatusCode extends SuccessStatusCode
           ? Extract<InferSchemaValue<TResponses[K]>, {}>
           : never
@@ -2077,8 +1791,7 @@ type RequiredKeys<T> = {
   [P in keyof T]-?: undefined extends T[P] ? never : P;
 }[keyof T];
 
-type MaybeOptionalArg<T> =
-  RequiredKeys<T> extends never ? [config?: T] : [config: T];
+type MaybeOptionalArg<T> = RequiredKeys<T> extends never ? [config?: T] : [config: T];
 type NotNever<T> = [T] extends [never] ? false : true;
 
 export type ApiQueryOptions = {
@@ -2096,18 +1809,14 @@ type ApiRequestOptions = {
 };
 
 /** Parameter bag for an endpoint + request options. */
-export type ApiCallParams<TEndpoint> = TEndpoint extends {
-  parameters: infer UParams;
-}
+export type ApiCallParams<TEndpoint> = TEndpoint extends { parameters: infer UParams }
   ? NotNever<InferSchemaInput<UParams>> extends true
     ? InferSchemaInput<UParams> & ApiRequestOptions
     : ApiRequestOptions
   : ApiRequestOptions;
 
 /** Resolve response type from withResponse flag on the call config. */
-export type ApiCallResult<TEndpoint, TParams> = TParams extends {
-  withResponse: true;
-}
+export type ApiCallResult<TEndpoint, TParams> = TParams extends { withResponse: true }
   ? SafeApiResponse<TEndpoint>
   : InferSuccessData<TEndpoint>;
 
@@ -2198,11 +1907,7 @@ export class ApiClient {
    * Replace path parameters in URL
    * Supports both OpenAPI format {param} and Express format :param
    */
-  defaultDecodePathParams = (
-    url: string,
-    params: unknown,
-    styles?: Record<string, ParameterSerialization>,
-  ): string => {
+  defaultDecodePathParams = (url: string, params: unknown, styles?: Record<string, ParameterSerialization>): string => {
     const record = (params ?? {}) as Record<string, unknown>;
     const encode = (value: unknown) => encodeURIComponent(String(value));
     const serialize = (key: string, value: unknown): string => {
@@ -2219,18 +1924,12 @@ export class ApiClient {
               .join(explode ? "." : ",")
           );
         if (isPlainObject(value)) {
-          const entries = Object.entries(
-            value as Record<string, unknown>,
-          ).filter(([, item]) => item != null);
+          const entries = Object.entries(value as Record<string, unknown>).filter(([, item]) => item != null);
           return (
             "." +
             (explode
-              ? entries
-                  .map(([name, item]) => encode(name) + "=" + encode(item))
-                  .join(".")
-              : entries
-                  .flatMap(([name, item]) => [encode(name), encode(item)])
-                  .join(","))
+              ? entries.map(([name, item]) => encode(name) + "=" + encode(item)).join(".")
+              : entries.flatMap(([name, item]) => [encode(name), encode(item)]).join(","))
           );
         }
         return "." + encode(value);
@@ -2250,19 +1949,10 @@ export class ApiClient {
                   .map(encode)
                   .join(",");
         if (isPlainObject(value)) {
-          const entries = Object.entries(
-            value as Record<string, unknown>,
-          ).filter(([, item]) => item != null);
+          const entries = Object.entries(value as Record<string, unknown>).filter(([, item]) => item != null);
           return explode
-            ? entries
-                .map(([name, item]) => ";" + encode(name) + "=" + encode(item))
-                .join("")
-            : ";" +
-                key +
-                "=" +
-                entries
-                  .flatMap(([name, item]) => [encode(name), encode(item)])
-                  .join(",");
+            ? entries.map(([name, item]) => ";" + encode(name) + "=" + encode(item)).join("")
+            : ";" + key + "=" + entries.flatMap(([name, item]) => [encode(name), encode(item)]).join(",");
         }
         return ";" + key + "=" + encode(value);
       }
@@ -2274,20 +1964,14 @@ export class ApiClient {
       if (isPlainObject(value)) {
         return Object.entries(value as Record<string, unknown>)
           .filter(([, item]) => item != null)
-          .map(([name, item]) =>
-            explode
-              ? encode(name) + "=" + encode(item)
-              : [encode(name), encode(item)],
-          )
+          .map(([name, item]) => (explode ? encode(name) + "=" + encode(item) : [encode(name), encode(item)]))
           .flat()
           .join(",");
       }
       return encode(value);
     };
     return url
-      .replace(/{([^}]+)}/g, (_, key: string) =>
-        record[key] != null ? serialize(key, record[key]) : `{${key}}`,
-      )
+      .replace(/{([^}]+)}/g, (_, key: string) => (record[key] != null ? serialize(key, record[key]) : `{${key}}`))
       .replace(/:([a-zA-Z0-9_]+)/g, (_, key: string) =>
         record[key] != null ? serialize(key, record[key]) : `:${key}`,
       );
@@ -2301,11 +1985,7 @@ export class ApiClient {
     if (!queryParams || typeof queryParams !== "object") return;
 
     const searchParams = new URLSearchParams();
-    const rawEntries: Array<{
-      key: string;
-      value: string;
-      allowReserved: boolean;
-    }> = [];
+    const rawEntries: Array<{ key: string; value: string; allowReserved: boolean }> = [];
     const append = (key: string, value: unknown, allowReserved = false) => {
       const stringValue = String(value);
       searchParams.append(key, stringValue);
@@ -2314,9 +1994,8 @@ export class ApiClient {
     const encodeQueryComponent = (value: string, allowReserved: boolean) => {
       const encoded = encodeURIComponent(value);
       return allowReserved
-        ? encoded.replace(
-            /%3A|%2F|%3F|%40|%21|%24|%26|%27|%28|%29|%2A|%2B|%2C|%3B|%3D|%5B|%5D/gi,
-            (part) => decodeURIComponent(part),
+        ? encoded.replace(/%3A|%2F|%3F|%40|%21|%24|%26|%27|%28|%29|%2A|%2B|%2C|%3B|%3D|%5B|%5D/gi, (part) =>
+            decodeURIComponent(part),
           )
         : encoded;
     };
@@ -2329,90 +2008,76 @@ export class ApiClient {
           )
           .join("&"),
     });
-    Object.entries(queryParams as Record<string, unknown>).forEach(
-      ([key, value]) => {
-        if (value != null) {
-          // Skip null/undefined values
-          const parameterStyle = styles?.[key];
-          const style = parameterStyle?.style ?? "form";
-          const explode = parameterStyle?.explode ?? true;
-          const allowReserved = parameterStyle?.allowReserved === true;
-          if (Array.isArray(value)) {
-            if (style === "spaceDelimited")
-              append(
-                key,
-                value
-                  .filter((item) => item != null)
-                  .map(String)
-                  .join(" "),
-                allowReserved,
-              );
-            else if (style === "pipeDelimited")
-              append(
-                key,
-                value
-                  .filter((item) => item != null)
-                  .map(String)
-                  .join("|"),
-                allowReserved,
-              );
-            else if (explode)
-              value.forEach(
-                (val) => val != null && append(key, val, allowReserved),
-              );
-            else
-              append(
-                key,
-                value
-                  .filter((item) => item != null)
-                  .map(String)
-                  .join(","),
-                allowReserved,
-              );
-          } else if (isPlainObject(value)) {
-            const entries = Object.entries(
-              value as Record<string, unknown>,
-            ).filter(([, nestedValue]) => nestedValue != null);
-            if (style === "deepObject") {
-              for (const [nestedKey, nestedValue] of entries) {
-                if (Array.isArray(nestedValue))
-                  nestedValue.forEach(
-                    (item) =>
-                      item != null &&
-                      append(`${key}[${nestedKey}]`, item, allowReserved),
-                  );
-                else append(`${key}[${nestedKey}]`, nestedValue, allowReserved);
-              }
-            } else if (explode) {
-              for (const [nestedKey, nestedValue] of entries) {
-                if (Array.isArray(nestedValue))
-                  nestedValue.forEach(
-                    (item) =>
-                      item != null && append(nestedKey, item, allowReserved),
-                  );
-                else append(nestedKey, nestedValue, allowReserved);
-              }
-            } else {
-              append(
-                key,
-                entries
-                  .flatMap(([nestedKey, nestedValue]) => [
-                    nestedKey,
-                    ...(Array.isArray(nestedValue)
-                      ? nestedValue
-                      : [nestedValue]),
-                  ])
-                  .map(String)
-                  .join(","),
-                allowReserved,
-              );
+    Object.entries(queryParams as Record<string, unknown>).forEach(([key, value]) => {
+      if (value != null) {
+        // Skip null/undefined values
+        const parameterStyle = styles?.[key];
+        const style = parameterStyle?.style ?? "form";
+        const explode = parameterStyle?.explode ?? true;
+        const allowReserved = parameterStyle?.allowReserved === true;
+        if (Array.isArray(value)) {
+          if (style === "spaceDelimited")
+            append(
+              key,
+              value
+                .filter((item) => item != null)
+                .map(String)
+                .join(" "),
+              allowReserved,
+            );
+          else if (style === "pipeDelimited")
+            append(
+              key,
+              value
+                .filter((item) => item != null)
+                .map(String)
+                .join("|"),
+              allowReserved,
+            );
+          else if (explode) value.forEach((val) => val != null && append(key, val, allowReserved));
+          else
+            append(
+              key,
+              value
+                .filter((item) => item != null)
+                .map(String)
+                .join(","),
+              allowReserved,
+            );
+        } else if (isPlainObject(value)) {
+          const entries = Object.entries(value as Record<string, unknown>).filter(
+            ([, nestedValue]) => nestedValue != null,
+          );
+          if (style === "deepObject") {
+            for (const [nestedKey, nestedValue] of entries) {
+              if (Array.isArray(nestedValue))
+                nestedValue.forEach((item) => item != null && append(`${key}[${nestedKey}]`, item, allowReserved));
+              else append(`${key}[${nestedKey}]`, nestedValue, allowReserved);
+            }
+          } else if (explode) {
+            for (const [nestedKey, nestedValue] of entries) {
+              if (Array.isArray(nestedValue))
+                nestedValue.forEach((item) => item != null && append(nestedKey, item, allowReserved));
+              else append(nestedKey, nestedValue, allowReserved);
             }
           } else {
-            append(key, value, allowReserved);
+            append(
+              key,
+              entries
+                .flatMap(([nestedKey, nestedValue]) => [
+                  nestedKey,
+                  ...(Array.isArray(nestedValue) ? nestedValue : [nestedValue]),
+                ])
+                .map(String)
+                .join(","),
+              allowReserved,
+            );
           }
+        } else {
+          append(key, value, allowReserved);
         }
-      },
-    );
+      }
+    });
 
     return searchParams;
   };
@@ -2425,15 +2090,10 @@ export class ApiClient {
       .map(([key, value]) => `${key}=${String(value)}`);
     if (!parts.length) return;
     const existing = headers.get("cookie");
-    headers.set(
-      "cookie",
-      existing ? `${existing}; ${parts.join("; ")}` : parts.join("; "),
-    );
+    headers.set("cookie", existing ? `${existing}; ${parts.join("; ")}` : parts.join("; "));
   };
 
-  defaultParseResponseData = async (
-    response: FetcherResponse,
-  ): Promise<unknown> => {
+  defaultParseResponseData = async (response: FetcherResponse): Promise<unknown> => {
     const contentType = response.headers.get("content-type") ?? "";
     const normalizedContentType = contentType.toLowerCase();
     if (normalizedContentType.includes("text/event-stream")) {
@@ -2449,8 +2109,7 @@ export class ApiClient {
 
     if (
       normalizedContentType.includes("application/json") ||
-      (normalizedContentType.includes("application/") &&
-        normalizedContentType.includes("json")) ||
+      (normalizedContentType.includes("application/") && normalizedContentType.includes("json")) ||
       normalizedContentType === "*/*"
     ) {
       try {
@@ -2522,10 +2181,7 @@ export class ApiClient {
     >
   ): Promise<InferSuccessData<TEndpoint>>;
 
-  get<Path extends keyof GetEndpoints>(
-    path: Path,
-    ...params: [config?: unknown]
-  ): Promise<unknown> {
+  get<Path extends keyof GetEndpoints>(path: Path, ...params: [config?: unknown]): Promise<unknown> {
     return this.request("get", path, params[0] as never) as Promise<unknown>;
   }
   // </ApiClient.get>
@@ -2589,10 +2245,7 @@ export class ApiClient {
     >
   ): Promise<InferSuccessData<TEndpoint>>;
 
-  post<Path extends keyof PostEndpoints>(
-    path: Path,
-    ...params: [config?: unknown]
-  ): Promise<unknown> {
+  post<Path extends keyof PostEndpoints>(path: Path, ...params: [config?: unknown]): Promise<unknown> {
     return this.request("post", path, params[0] as never) as Promise<unknown>;
   }
   // </ApiClient.post>
@@ -2656,19 +2309,13 @@ export class ApiClient {
     >
   ): Promise<InferSuccessData<TEndpoint>>;
 
-  put<Path extends keyof PutEndpoints>(
-    path: Path,
-    ...params: [config?: unknown]
-  ): Promise<unknown> {
+  put<Path extends keyof PutEndpoints>(path: Path, ...params: [config?: unknown]): Promise<unknown> {
     return this.request("put", path, params[0] as never) as Promise<unknown>;
   }
   // </ApiClient.put>
 
   // <ApiClient.delete>
-  delete<
-    Path extends keyof DeleteEndpoints,
-    TEndpoint extends DeleteEndpoints[Path],
-  >(
+  delete<Path extends keyof DeleteEndpoints, TEndpoint extends DeleteEndpoints[Path]>(
     path: Path,
     ...params: MaybeOptionalArg<
       TEndpoint extends { parameters: infer UParams }
@@ -2697,10 +2344,7 @@ export class ApiClient {
     >
   ): Promise<SafeApiResponse<TEndpoint>>;
 
-  delete<
-    Path extends keyof DeleteEndpoints,
-    TEndpoint extends DeleteEndpoints[Path],
-  >(
+  delete<Path extends keyof DeleteEndpoints, TEndpoint extends DeleteEndpoints[Path]>(
     path: Path,
     ...params: MaybeOptionalArg<
       TEndpoint extends { parameters: infer UParams }
@@ -2729,19 +2373,13 @@ export class ApiClient {
     >
   ): Promise<InferSuccessData<TEndpoint>>;
 
-  delete<Path extends keyof DeleteEndpoints>(
-    path: Path,
-    ...params: [config?: unknown]
-  ): Promise<unknown> {
+  delete<Path extends keyof DeleteEndpoints>(path: Path, ...params: [config?: unknown]): Promise<unknown> {
     return this.request("delete", path, params[0] as never) as Promise<unknown>;
   }
   // </ApiClient.delete>
 
   // <ApiClient.patch>
-  patch<
-    Path extends keyof PatchEndpoints,
-    TEndpoint extends PatchEndpoints[Path],
-  >(
+  patch<Path extends keyof PatchEndpoints, TEndpoint extends PatchEndpoints[Path]>(
     path: Path,
     ...params: MaybeOptionalArg<
       TEndpoint extends { parameters: infer UParams }
@@ -2770,10 +2408,7 @@ export class ApiClient {
     >
   ): Promise<SafeApiResponse<TEndpoint>>;
 
-  patch<
-    Path extends keyof PatchEndpoints,
-    TEndpoint extends PatchEndpoints[Path],
-  >(
+  patch<Path extends keyof PatchEndpoints, TEndpoint extends PatchEndpoints[Path]>(
     path: Path,
     ...params: MaybeOptionalArg<
       TEndpoint extends { parameters: infer UParams }
@@ -2802,10 +2437,7 @@ export class ApiClient {
     >
   ): Promise<InferSuccessData<TEndpoint>>;
 
-  patch<Path extends keyof PatchEndpoints>(
-    path: Path,
-    ...params: [config?: unknown]
-  ): Promise<unknown> {
+  patch<Path extends keyof PatchEndpoints>(path: Path, ...params: [config?: unknown]): Promise<unknown> {
     return this.request("patch", path, params[0] as never) as Promise<unknown>;
   }
   // </ApiClient.patch>
@@ -2886,11 +2518,7 @@ export class ApiClient {
     TMethod extends keyof EndpointByMethod,
     TPath extends keyof EndpointByMethod[TMethod],
     TEndpoint extends EndpointByMethod[TMethod][TPath],
-  >(
-    method: TMethod,
-    path: TPath,
-    ...params: [config?: unknown]
-  ): Promise<unknown> {
+  >(method: TMethod, path: TPath, ...params: [config?: unknown]): Promise<unknown> {
     return (async () => {
       const requestParams = params[0] as
         | (EndpointParameters & {
@@ -2902,42 +2530,26 @@ export class ApiClient {
           })
         | undefined;
       const withResponse = requestParams?.withResponse;
-      const throwOnStatusError =
-        requestParams?.throwOnStatusError ?? (withResponse ? false : true);
+      const throwOnStatusError = requestParams?.throwOnStatusError ?? (withResponse ? false : true);
       let overrides = requestParams?.overrides;
-      const validateSide: ValidateSide =
-        requestParams?.validate ?? this.validate;
+      const validateSide: ValidateSide = requestParams?.validate ?? this.validate;
 
       const parametersToSend: EndpointParameters = {};
-      if (requestParams?.body !== undefined)
-        parametersToSend.body = requestParams.body;
-      if (requestParams?.query !== undefined)
-        parametersToSend.query = requestParams.query;
-      if (requestParams?.header !== undefined)
-        parametersToSend.header = requestParams.header;
-      if (requestParams?.path !== undefined)
-        parametersToSend.path = requestParams.path;
-      if (requestParams?.cookie !== undefined)
-        parametersToSend.cookie = requestParams.cookie;
+      if (requestParams?.body !== undefined) parametersToSend.body = requestParams.body;
+      if (requestParams?.query !== undefined) parametersToSend.query = requestParams.query;
+      if (requestParams?.header !== undefined) parametersToSend.header = requestParams.header;
+      if (requestParams?.path !== undefined) parametersToSend.path = requestParams.path;
+      if (requestParams?.cookie !== undefined) parametersToSend.cookie = requestParams.cookie;
 
       type RuntimeEndpoint = {
-        parameters?: Partial<
-          Record<"body" | "query" | "header" | "path" | "cookie", unknown>
-        >;
+        parameters?: Partial<Record<"body" | "query" | "header" | "path" | "cookie", unknown>>;
         responses?: Record<string, unknown>;
       };
       const endpointSchema = EndpointByMethod[method][path] as RuntimeEndpoint;
-      const shouldValidateInput =
-        validateSide === "input" || validateSide === "both";
+      const shouldValidateInput = validateSide === "input" || validateSide === "both";
       if (shouldValidateInput && endpointSchema.parameters) {
         const paramSchema = endpointSchema.parameters;
-        for (const key of [
-          "body",
-          "query",
-          "header",
-          "path",
-          "cookie",
-        ] as const) {
+        for (const key of ["body", "query", "header", "path", "cookie"] as const) {
           const schema = paramSchema[key];
           const value = parametersToSend[key];
           if (schema !== undefined && value !== undefined) {
@@ -2953,26 +2565,20 @@ export class ApiClient {
         }
       }
 
-      const resolvedPath = (
-        this.fetcher.decodePathParams ?? this.defaultDecodePathParams
-      )(
+      const resolvedPath = (this.fetcher.decodePathParams ?? this.defaultDecodePathParams)(
         this.baseUrl + (path as string),
         parametersToSend.path ?? {},
         endpointParameterStyles[method]?.[path]?.path,
       );
       const url = new URL(resolvedPath);
-      const urlSearchParams = (
-        this.fetcher.encodeSearchParams ?? this.defaultEncodeSearchParams
-      )(parametersToSend.query, endpointParameterStyles[method]?.[path]?.query);
+      const urlSearchParams = (this.fetcher.encodeSearchParams ?? this.defaultEncodeSearchParams)(
+        parametersToSend.query,
+        endpointParameterStyles[method]?.[path]?.query,
+      );
 
       if (parametersToSend.cookie) {
-        const headers = new Headers(
-          (overrides as RequestInit | undefined)?.headers,
-        );
-        (this.fetcher.encodeCookies ?? this.defaultEncodeCookies)(
-          parametersToSend.cookie,
-          headers,
-        );
+        const headers = new Headers((overrides as RequestInit | undefined)?.headers);
+        (this.fetcher.encodeCookies ?? this.defaultEncodeCookies)(parametersToSend.cookie, headers);
         overrides = { ...overrides, headers };
       }
 
@@ -2982,14 +2588,10 @@ export class ApiClient {
         path: path as string,
         url,
         ...(urlSearchParams ? { urlSearchParams } : {}),
-        ...(Object.keys(parametersToSend).length
-          ? { parameters: parametersToSend }
-          : {}),
+        ...(Object.keys(parametersToSend).length ? { parameters: parametersToSend } : {}),
         requestFormat: endpointRequestFormats[method]?.[path] ?? "json",
         ...(parameterStyles ? { parameterStyles } : {}),
-        security:
-          endpointSecurityRequirements[method]?.[path] ??
-          defaultSecurityRequirements,
+        security: endpointSecurityRequirements[method]?.[path] ?? defaultSecurityRequirements,
         ...(overrides ? { overrides } : {}),
         throwOnStatusError,
       });
@@ -2997,26 +2599,18 @@ export class ApiClient {
       let data =
         responseFormat === "sse"
           ? (response.body ?? null)
-          : await (
-              this.fetcher.parseResponseData ?? this.defaultParseResponseData
-            )(response);
-      const shouldValidateOutput =
-        validateSide === "output" || validateSide === "both";
+          : await (this.fetcher.parseResponseData ?? this.defaultParseResponseData)(response);
+      const shouldValidateOutput = validateSide === "output" || validateSide === "both";
       if (
         shouldValidateOutput &&
         responseFormat !== "sse" &&
-        (response.ok ||
-          !(errorStatusCodes as readonly number[]).includes(response.status)) &&
+        (response.ok || !(errorStatusCodes as readonly number[]).includes(response.status)) &&
         endpointSchema?.responses
       ) {
         const responseSchema =
           endpointSchema.responses[String(response.status)] ??
-          endpointSchema.responses[
-            String(Math.floor(response.status / 100)) + "xx"
-          ] ??
-          endpointSchema.responses[
-            String(Math.floor(response.status / 100)) + "XX"
-          ] ??
+          endpointSchema.responses[String(Math.floor(response.status / 100)) + "xx"] ??
+          endpointSchema.responses[String(Math.floor(response.status / 100)) + "XX"] ??
           endpointSchema.responses["default"];
         if (responseSchema) {
           data = await runValidate({
@@ -3034,17 +2628,8 @@ export class ApiClient {
         json: () => Promise.resolve(data),
       }) as SafeApiResponse<TEndpoint>;
 
-      if (
-        throwOnStatusError &&
-        (errorStatusCodes as readonly number[]).includes(response.status)
-      ) {
-        throw new TypedStatusError(
-          typedResponse as TypedErrorResponse<
-            unknown,
-            ErrorStatusCode,
-            unknown
-          >,
-        );
+      if (throwOnStatusError && (errorStatusCodes as readonly number[]).includes(response.status)) {
+        throw new TypedStatusError(typedResponse as TypedErrorResponse<unknown, ErrorStatusCode, unknown>);
       }
 
       return withResponse ? typedResponse : data;

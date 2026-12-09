@@ -5,6 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field, NonNegativeInt, model_validat
 
 from .exhibits import ExhibitRead
 from .files import FileRead
+from .worker_brief import WorkerBrief
 
 
 class ExhibitionsCreate(BaseModel):
@@ -32,7 +33,9 @@ class ExhibitionRead(BaseModel):
     start_date: date
     end_date: date
     responsible_id: NonNegativeInt | None
+
     exhibits: list[ExhibitRead]
+    responsible: WorkerBrief | None
 
 
 class ExhibitionQuery(BaseModel):
