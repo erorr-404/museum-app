@@ -20,6 +20,11 @@ import FilesHTMLPage from "./pages/FilesPage";
 import WorkersPage from "./pages/WorkersPage";
 import HallsPage from "./pages/HallsPage";
 import ExhibitionsPage from "./pages/ExhibitionsPage";
+import TicketsPage from "./pages/TicketsPage";
+import FindTicketsPage from "./pages/TicketsSubpages/FindTicket";
+import ActivateTicketPage from "./pages/TicketsSubpages/ActivateTicketPage";
+import IssueTicketPage from "./pages/TicketsSubpages/IssueTicketPage";
+import RefundTicketPage from "./pages/TicketsSubpages/RefundTicketPage";
 
 function App() {
   const [currentAccount, setCurrentAccount] = useState<AccountRead | null>(
@@ -47,7 +52,7 @@ function App() {
               },
             }),
         },
-        "http://127.0.0.1:8080",
+        window.location.origin,
       ),
     [],
   );
@@ -130,12 +135,18 @@ function App() {
           <Route path="*" element={<NotFoundPage />} />
         </Route>
         <Route path="staff" element={<StaffLayout />}>
-          <Route path="me" element={<MyAccountPage />} />
+          <Route index path="me" element={<MyAccountPage />} />
           <Route path="positions" element={<PositionsPage />} />
           <Route path="workers" element={<WorkersPage />} />
           <Route path="files" element={<FilesHTMLPage />} />
           <Route path="halls" element={<HallsPage />} />
           <Route path="exhibitions" element={<ExhibitionsPage />} />
+          <Route path="tickets" element={<TicketsPage />}>
+            <Route index path="find" element={<FindTicketsPage />} />
+            <Route path="activate" element={<ActivateTicketPage />} />
+            <Route path="issue" element={<IssueTicketPage />} />
+            <Route path="refund" element={<RefundTicketPage />} />
+          </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

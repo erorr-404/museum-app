@@ -46,7 +46,6 @@ function LoginPage() {
     }
   }, [currentAccount, navigate]);
 
-  // TODO: після логіну перекидати на якусь сторінку для працівників
   async function onLoginClick() {
     try {
       const myAcc = await login(api, curLogin, curPwd);

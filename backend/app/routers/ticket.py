@@ -7,6 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.config import TICKET_PRICES
 from app.core import auth
 from app.core.tickets import (
     TicketNotFound,
@@ -16,7 +17,13 @@ from app.core.tickets import (
     refund_ticket,
 )
 from app.db import get_db
-from app.models.tickets import TicketCreate, TicketQuery, TicketRead, TicketsPage
+from app.models.tickets import (
+    TicketCreate,
+    TicketPriceModel,
+    TicketQuery,
+    TicketRead,
+    TicketsPage,
+)
 from app.routers.helpers import (
     NonNegativeInt,
     get_host_from_request,
@@ -70,6 +77,14 @@ async def get_tickets(
 
     except SQLAlchemyError as e:
         raise HTTPException(500, "SQLAlchemy error.") from e
+
+
+@router.get("/price", status_code=200, response_model=TicketPriceModel)
+async def get_ticket_price(
+    query: Annotated[TicketCreate, Query()],
+):
+    price: float = TICKET_PRICES[query.category]
+    return TicketPriceModel(price=price)
 
 
 @router.get(

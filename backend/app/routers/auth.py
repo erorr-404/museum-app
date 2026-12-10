@@ -5,7 +5,12 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.config import ALLOWED_ORIGINS, SESSION_COOKIE_NAME, SESSION_COOKIE_PATH
+from app.config import (
+    ALLOWED_ORIGINS,
+    SESSION_COOKIE_NAME,
+    SESSION_COOKIE_PATH,
+    VERIFY_ORIGIN,
+)
 from app.core import auth
 from app.db import get_db
 from app.models.accounts import AccountRead
@@ -23,8 +28,8 @@ logger = logging.getLogger(__name__)
 
 
 def verify_origin(request: Request):
-    origin = request.headers.get("Origin", None)
-    if origin is not None and origin not in ALLOWED_ORIGINS:
+    origin = request.headers.get("Origin", "")
+    if VERIFY_ORIGIN and (origin not in ALLOWED_ORIGINS):
         raise HTTPException(403, "Origin not allowed.")
 
 
@@ -53,7 +58,7 @@ async def login(
         SESSION_COOKIE_NAME,
         value=token,
         httponly=True,
-        secure=True,
+        secure=False,  # TODO: make secure in the future
         samesite="lax",
         max_age=auth.SESSION_TTL_SECONDS,
         path=SESSION_COOKIE_PATH,

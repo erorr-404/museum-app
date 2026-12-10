@@ -38,9 +38,7 @@ class TicketRead(TicketCreate):
 
     @field_validator("purchased_at", "activated_at", "refunded_at", mode="before")
     @classmethod
-    def assume_utc_for_naive_timestamps(
-        cls, value: datetime | None
-    ) -> datetime | None:
+    def assume_utc_for_naive_timestamps(cls, value: datetime | None) -> datetime | None:
         if value is not None and value.tzinfo is None:
             return value.replace(tzinfo=UTC)
         return value
@@ -52,6 +50,11 @@ class TicketRead(TicketCreate):
         if value.tzinfo is None:
             value = value.replace(tzinfo=UTC)
         return value.astimezone(UTC).isoformat().replace("+00:00", "Z")
+
+
+class TicketPriceModel(BaseModel):
+    model_config = ConfigDict(extra="forbid", from_attributes=True)
+    price: float
 
 
 class TicketQuery(BaseModel):

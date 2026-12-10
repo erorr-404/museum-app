@@ -37,7 +37,7 @@ function StaffHeader() {
         <StaffHeaderLink to="/staff/halls">Приміщення</StaffHeaderLink>
         <StaffHeaderLink to="/staff/positions">Посади</StaffHeaderLink>
         <StaffHeaderLink to="/staff/workers">Працівники</StaffHeaderLink>
-        <StaffHeaderLink to="/staff/tickets">Білети</StaffHeaderLink>
+        <StaffHeaderLink to="/staff/tickets/find">Квитки</StaffHeaderLink>
         <StaffHeaderLink to="/staff/files">Файли</StaffHeaderLink>
       </div>
       <StaffHeaderLink

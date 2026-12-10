@@ -278,9 +278,10 @@
         ],
         "responses": {
           "204": { "description": "Successful Response" },
-          "403": { "description": "Forbidden" },
           "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
           "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -288,8 +289,7 @@
                 "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
               }
             }
-          },
-          "500": { "description": "Internal server error" }
+          }
         }
       }
     },
@@ -1755,6 +1755,7 @@
       "post": {
         "tags": ["tickets", "staff"],
         "summary": "Post Ticket",
+        "description": "Issue a ticket. Must have permission to do that.",
         "operationId": "post_ticket_api_staff_tickets__post",
         "requestBody": {
           "required": true,
@@ -1770,6 +1771,59 @@
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/TicketRead" }
+              }
+            }
+          },
+          "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/staff/tickets/price": {
+      "get": {
+        "tags": ["tickets", "staff"],
+        "summary": "Get Ticket Price",
+        "operationId": "get_ticket_price_api_staff_tickets_price_get",
+        "parameters": [
+          {
+            "name": "exhibition_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                { "type": "integer", "exclusiveMinimum": 0 },
+                { "type": "null" }
+              ],
+              "title": "Exhibition Id"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": ["Дорослий", "Студент", "Дитячий", "Пільговий"],
+              "type": "string",
+              "title": "Category"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TicketPriceModel" }
               }
             }
           },
@@ -3215,6 +3269,13 @@
         "required": ["category"],
         "title": "TicketCreate"
       },
+      "TicketPriceModel": {
+        "properties": { "price": { "type": "number", "title": "Price" } },
+        "additionalProperties": false,
+        "type": "object",
+        "required": ["price"],
+        "title": "TicketPriceModel"
+      },
       "TicketRead": {
         "properties": {
           "exhibition_id": {
@@ -3237,22 +3298,15 @@
           },
           "price": { "type": "string", "title": "Price" },
           "purchased_at": {
-            "type": "string",
-            "format": "date-time",
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
             "title": "Purchased At"
           },
           "activated_at": {
-            "anyOf": [
-              { "type": "string", "format": "date-time" },
-              { "type": "null" }
-            ],
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
             "title": "Activated At"
           },
           "refunded_at": {
-            "anyOf": [
-              { "type": "string", "format": "date-time" },
-              { "type": "null" }
-            ],
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
             "title": "Refunded At"
           },
           "status": {
