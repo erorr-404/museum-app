@@ -1,9 +1,4 @@
-import {
-  useContext,
-  useEffect,
-  useState,
-  type FormEvent,
-} from "react";
+import { useContext, useEffect, useState, type FormEvent } from "react";
 import Card from "../components/Card";
 import { H1, H3 } from "../components/Layout/Headers";
 import Main from "../components/Main";
@@ -28,19 +23,21 @@ const PAGE_SIZE = 20;
 type ResponsibleWorkerSelectProps = SelectProps & {
   allWorkers: WorkerRead[] | WorkerBrief[];
   nullable?: boolean;
+  emptyLabel?: string;
 };
 
 function ResponsibleWorkerSelect({
   id,
   allWorkers,
   nullable = true,
+  emptyLabel = "Немає",
   value,
   label,
   onChange,
 }: ResponsibleWorkerSelectProps) {
   return (
     <Select label={label} id={id} value={value} onChange={onChange}>
-      {nullable && <option value="-1">Немає</option>}
+      {nullable && <option value="-1">{emptyLabel}</option>}
       {allWorkers.map((worker) => (
         <option key={worker.id} value={worker.id}>
           {"account" in worker
@@ -75,6 +72,33 @@ function ImageSelect({
   );
 }
 
+type ExhibitionSort = "title" | "start_date" | "end_date" | "responsible_id";
+type ExhibitionDirection = "asc" | "desc";
+type SortOption =
+  | "start_date-desc"
+  | "start_date-asc"
+  | "title-asc"
+  | "title-desc";
+
+type ExhibitionFilters = {
+  title?: string;
+  start_date?: string;
+  end_date?: string;
+  responsible_id?: number;
+};
+
+type ExhibitionSearch = {
+  filters: ExhibitionFilters;
+  sort: ExhibitionSort;
+  direction: ExhibitionDirection;
+};
+
+const EMPTY_SEARCH: ExhibitionSearch = {
+  filters: {},
+  sort: "start_date",
+  direction: "desc",
+};
+
 function ExhibitionsPage() {
   const context = useContext(AppContext);
   if (!context) throw new Error("AppContext is missing.");
@@ -82,6 +106,9 @@ function ExhibitionsPage() {
 
   const [loadedExhibitions, setLoadedExhibition] =
     useState<ExhibitionPage | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [searchError, setSearchError] = useState("");
+  const [refreshKey, setRefreshKey] = useState(0);
 
   const [selectedExhibition, setSelectedExhibition] =
     useState<ExhibitionRead | null>(null);
@@ -97,20 +124,52 @@ function ExhibitionsPage() {
   const [createError, setCreateError] = useState("");
   const [createSuccess, setCreateSuccess] = useState("");
 
+  const [filterTitle, setFilterTitle] = useState("");
+  const [filterStartDate, setFilterStartDate] = useState("");
+  const [filterEndDate, setFilterEndDate] = useState("");
+  const [filterResponsibleId, setFilterResponsibleId] = useState("-1");
+  const [sortOption, setSortOption] = useState<SortOption>("start_date-desc");
+  const [search, setSearch] = useState<ExhibitionSearch>(EMPTY_SEARCH);
+  const [page, setPage] = useState(1);
+
   useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setSearchError("");
+
     const getExhibitions = async () => {
       try {
         const exhibitions = await api.get("/api/staff/exhibitions/", {
-          query: { page_size: PAGE_SIZE },
+          query: {
+            ...search.filters,
+            page,
+            page_size: PAGE_SIZE,
+            sort: search.sort,
+            direction: search.direction,
+          },
         });
+        if (cancelled) return;
         setLoadedExhibition(exhibitions);
+        setSelectedExhibition((selected) =>
+          selected
+            ? (exhibitions.items.find((item) => item.id === selected.id) ?? null)
+            : null,
+        );
       } catch (error) {
+        if (cancelled) return;
         console.error(error);
+        setLoadedExhibition(null);
+        setSearchError("Не вдалося завантажити виставки. Спробуйте ще раз.");
+      } finally {
+        if (!cancelled) setLoading(false);
       }
     };
 
-    getExhibitions();
-  }, [api]);
+    void getExhibitions();
+    return () => {
+      cancelled = true;
+    };
+  }, [api, page, refreshKey, search]);
 
   useEffect(() => {
     const getWorkers = async () => {
@@ -142,22 +201,68 @@ function ExhibitionsPage() {
 
   const pageCount = Math.max(
     1,
-    Math.ceil(loadedExhibitions?.items.length ?? 1 / PAGE_SIZE),
+    Math.ceil((loadedExhibitions?.total ?? 0) / PAGE_SIZE),
   );
 
+  function submitSearch(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const parsedResponsibleId =
+      filterResponsibleId === "-1" ? undefined : Number(filterResponsibleId);
+    if (
+      parsedResponsibleId !== undefined &&
+      (!Number.isSafeInteger(parsedResponsibleId) || parsedResponsibleId < 0)
+    ) {
+      setSearchError("Оберіть коректного відповідального.");
+      return;
+    }
+
+    const filters: ExhibitionFilters = {};
+    if (filterTitle.trim()) filters.title = filterTitle.trim();
+    if (filterStartDate) filters.start_date = filterStartDate;
+    if (filterEndDate) filters.end_date = filterEndDate;
+    if (parsedResponsibleId !== undefined)
+      filters.responsible_id = parsedResponsibleId;
+
+    const [sort, direction] = sortOption.split("-") as [
+      ExhibitionSort,
+      ExhibitionDirection,
+    ];
+    setSearchError("");
+    setPage(1);
+    setSearch({ filters, sort, direction });
+    setSelectedExhibition(null);
+  }
+
+  function clearSearch() {
+    setFilterTitle("");
+    setFilterStartDate("");
+    setFilterEndDate("");
+    setFilterResponsibleId("-1");
+    setSortOption("start_date-desc");
+    setSearchError("");
+    setPage(1);
+    setSearch(EMPTY_SEARCH);
+    setSelectedExhibition(null);
+  }
+
   function onRemoveExhibition(exhibitionId: number) {
+    const nextTotal = Math.max(0, (loadedExhibitions?.total ?? 0) - 1);
+    const nextPageCount = Math.max(1, Math.ceil(nextTotal / PAGE_SIZE));
     setLoadedExhibition((current) =>
       current
         ? {
             ...current,
             items: current.items.filter((item) => item.id !== exhibitionId),
-            total: Math.max(0, current.total - 1),
+            total: nextTotal,
           }
         : current,
     );
+    if (page > nextPageCount) setPage(nextPageCount);
     setSelectedExhibition((current) =>
       current?.id === exhibitionId ? null : current,
     );
+    setRefreshKey((current) => current + 1);
   }
 
   function onUpdateExhibition(exhibition: ExhibitionRead) {
@@ -172,6 +277,7 @@ function ExhibitionsPage() {
         : current,
     );
     setSelectedExhibition(exhibition);
+    setRefreshKey((current) => current + 1);
   }
 
   async function createExhibition(event: FormEvent<HTMLFormElement>) {
@@ -227,16 +333,9 @@ function ExhibitionsPage() {
       }
 
       const exhibition = response.data;
-      setLoadedExhibition((current) =>
-        current
-          ? {
-              ...current,
-              items: [exhibition, ...current.items].slice(0, current.page_size),
-              total: current.total + 1,
-            }
-          : { items: [exhibition], page: 1, page_size: PAGE_SIZE, total: 1 },
-      );
       setSelectedExhibition(exhibition);
+      setPage(1);
+      setRefreshKey((current) => current + 1);
       setTitle("");
       setStartDate("");
       setEndDate("");
@@ -322,44 +421,101 @@ function ExhibitionsPage() {
         )}
         <Card className="col-span-2 flex flex-row gap-5 pl-10 items-center justify-between">
           <H3>Знайти виставки</H3>
-          <div className="flex flex-row gap-5 items-end">
+          <form
+            onSubmit={submitSearch}
+            className="grid flex-1 grid-cols-6 items-end gap-3"
+          >
             <Input
               type="text"
               id="title-input"
               label="Назва"
               placeholder="Введіть назву"
+              maxLength={150}
+              value={filterTitle}
+              onChange={(event) => setFilterTitle(event.target.value)}
             />
-            <Input id="start-date-input" type="date" label="Початок" />
-            <Input id="end-date-input" type="date" label="Кінець" />
+            <Input
+              id="start-date-input"
+              type="date"
+              label="Початок"
+              value={filterStartDate}
+              onChange={(event) => setFilterStartDate(event.target.value)}
+            />
+            <Input
+              id="end-date-input"
+              type="date"
+              label="Кінець"
+              value={filterEndDate}
+              onChange={(event) => setFilterEndDate(event.target.value)}
+            />
             <ResponsibleWorkerSelect
               id="select-worker"
               allWorkers={workers}
               label="Відповідальний"
+              emptyLabel="Усі відповідальні"
+              value={filterResponsibleId}
+              onChange={(event) => setFilterResponsibleId(event.target.value)}
             />
-            <Select id="sort-select" label="Сортування">
-              <option value="sort-new">Початок (спочатку нові)</option>
-              <option value="sort-old">Початок (спочатку старі)</option>
-              <option value="title-a-z">Назва (А-Я)</option>
-              <option value="title-z-a">Назва (Я-А)</option>
+            <Select
+              id="sort-select"
+              label="Сортування"
+              value={sortOption}
+              onChange={(event) =>
+                setSortOption(event.target.value as SortOption)
+              }
+            >
+              <option value="start_date-desc">Початок (спочатку нові)</option>
+              <option value="start_date-asc">Початок (спочатку старі)</option>
+              <option value="title-asc">Назва (А-Я)</option>
+              <option value="title-desc">Назва (Я-А)</option>
             </Select>
-            <Input
-              value={loadedExhibitions?.page}
-              label="Сторінка"
-              type="number"
-              id="page-input"
-              min={1}
-              max={pageCount}
-            />
-          </div>
+            <div className="flex gap-2">
+              <Button type="submit" color="blue">Знайти</Button>
+              <Button type="button" variant="secondary" onClick={clearSearch}>
+                Очистити
+              </Button>
+            </div>
+          </form>
         </Card>
-        <div className="grid grid-cols-1">
-          {loadedExhibitions?.items.length === 0 ? (
-            <p>Експонати не завантажились</p>
+        {searchError && (
+          <p className="col-span-2 text-center text-sm text-rose-600" role="alert">
+            {searchError}
+          </p>
+        )}
+        <div className="grid grid-cols-1 gap-3">
+          {loading ? (
+            <p className="py-8 text-center" role="status">Завантаження виставок…</p>
+          ) : searchError ? (
+            <p className="py-8 text-center">Не вдалося завантажити результати.</p>
+          ) : loadedExhibitions?.items.length === 0 ? (
+            <p>За цими фільтрами виставок не знайдено.</p>
           ) : (
             loadedExhibitions?.items.map((exhibition) => (
               <ExhibitionBrief key={exhibition.id} exhibition={exhibition} />
             ))
           )}
+          <div className="flex items-center justify-between gap-3">
+            <span>Результатів: {loadedExhibitions?.total ?? 0}</span>
+            <div className="flex items-center gap-2">
+              <span>Сторінка {page} з {pageCount}</span>
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={page <= 1 || loading}
+                onClick={() => setPage((current) => Math.max(1, current - 1))}
+              >
+                Попередня
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={page >= pageCount || loading}
+                onClick={() => setPage((current) => Math.min(pageCount, current + 1))}
+              >
+                Наступна
+              </Button>
+            </div>
+          </div>
         </div>
         <ExhibitionFullInfo className="col-start-2" />
       </Main>

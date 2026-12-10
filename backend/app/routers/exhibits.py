@@ -2,18 +2,24 @@ import logging
 from typing import Annotated, cast
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from pydantic import ValidationError
 from sqlalchemy import delete, select
 from sqlalchemy.engine import CursorResult
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core import auth
-from app.core.exhibits import list_exhibits
-from app.core.files import get_photo, load_photo
+from app.core.exhibits import list_exhibits, load_exhibit_details
+from app.core.files import get_photo
 from app.db import get_db
 from app.models.exhibit_query import ExhibitQuery
 from app.models.exhibits import ExhibitCreate, ExhibitPage, ExhibitRead
-from app.routers.helpers import NonNegativeInt, db_write, get_login_from_nullable_account, require_staff_session
+from app.routers.helpers import (
+    NonNegativeInt,
+    db_write,
+    get_login_from_nullable_account,
+    require_staff_session,
+)
 from app.schemas.exhibits import Exhibit
 from app.schemas.halls import Hall
 from app.schemas.workers import Worker
@@ -39,7 +45,7 @@ def exhibit_scheme_to_model(exhibit: Exhibit):
     """Converts Exhibit SQLALchemy scheme to Pydantic model. Raises HTTPException if validation fails."""
     try:
         return ExhibitRead.model_validate(exhibit)
-    except ValueError as e:
+    except ValidationError as e:
         logger.error(e)
         raise HTTPException(500, "Error during output validation.") from e
 
@@ -56,7 +62,7 @@ async def get_exhibits(
 ) -> ExhibitPage:
 
     try:
-        items, total = await list_exhibits(db, query)
+        items, total = await list_exhibits(db, query, include_details=True)
         return ExhibitPage(
             items=[ExhibitRead.model_validate(item) for item in items],
             page=query.page,
@@ -73,7 +79,12 @@ async def get_exhibits(
         raise HTTPException(500, "SQLAlchemy error.") from e
 
 
-@router.post("/", status_code=201, dependencies=[Depends(require_exhibit_permission)])
+@router.post(
+    "/",
+    status_code=201,
+    response_model=ExhibitRead,
+    dependencies=[Depends(require_exhibit_permission)],
+)
 async def create_exhibit(
     payload: ExhibitCreate,
     db: Annotated[AsyncSession, Depends(get_db)],
@@ -103,23 +114,36 @@ async def create_exhibit(
 
         exhibit = await db.scalar(
             select(Exhibit)
-            .options(load_photo(Exhibit.photo))
+            .options(*load_exhibit_details())
             .where(Exhibit.id == new_exhibit.id)
             .execution_options(populate_existing=True)
         )
         assert exhibit is not None
         actor = await auth.get_current_account(db, token)
-        logger.info("User %s added exhibit %s.", get_login_from_nullable_account(actor), exhibit.name)
+        logger.info(
+            "User %s added exhibit %s.",
+            get_login_from_nullable_account(actor),
+            exhibit.name,
+        )
         return exhibit_scheme_to_model(exhibit)
 
 
-@router.get("/{id}", status_code=200, dependencies=[Depends(require_staff_session)])
+@router.get(
+    "/{id}",
+    status_code=200,
+    response_model=ExhibitRead,
+    dependencies=[Depends(require_staff_session)],
+)
 async def get_exhibit_by_id(
     id: NonNegativeInt,
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ExhibitRead:
 
-    stmt = select(Exhibit).options(load_photo(Exhibit.photo)).where(Exhibit.id == id)
+    stmt = (
+        select(Exhibit)
+        .options(*load_exhibit_details())
+        .where(Exhibit.id == id)
+    )
     result = await db.scalar(stmt)
 
     if result is None:
@@ -129,7 +153,10 @@ async def get_exhibit_by_id(
 
 
 @router.put(
-    "/{id}", status_code=200, dependencies=[Depends(require_exhibit_permission)]
+    "/{id}",
+    status_code=200,
+    response_model=ExhibitRead,
+    dependencies=[Depends(require_exhibit_permission)],
 )
 async def update_exhibit(
     id: NonNegativeInt,
@@ -159,13 +186,17 @@ async def update_exhibit(
         await db.flush()
         exhibit = await db.scalar(
             select(Exhibit)
-            .options(load_photo(Exhibit.photo))
+            .options(*load_exhibit_details())
             .where(Exhibit.id == id)
             .execution_options(populate_existing=True)
         )
         assert exhibit is not None
         actor = await auth.get_current_account(db, token)
-        logger.info("User %s updated exhibit %s.", get_login_from_nullable_account(actor), exhibit.name)
+        logger.info(
+            "User %s updated exhibit %s.",
+            get_login_from_nullable_account(actor),
+            exhibit.name,
+        )
         return exhibit_scheme_to_model(exhibit)
 
 
@@ -184,8 +215,10 @@ async def remove_exhibit(
         )  # cast тут просто аби лінтер не сварився, бо rowcount оголошений у його підкласі
 
         if result.rowcount == 0:
-            raise HTTPException(404, "Position not found.")
+            raise HTTPException(404, "Exhibit not found.")
         actor = await auth.get_current_account(db, token)
-        logger.info("User %s deleted exhibit %s.", get_login_from_nullable_account(actor), id)
+        logger.info(
+            "User %s deleted exhibit %s.", get_login_from_nullable_account(actor), id
+        )
 
     return Response(status_code=204)

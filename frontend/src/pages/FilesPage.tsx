@@ -235,7 +235,6 @@ function FilesHTMLPage() {
                 onChange={(event) => setPageNumber(event.target.value)}
                 type="number"
                 min={1}
-                max={(files?.total || 0) / (files?.page_size || 1)}
                 id="page-number"
                 label="Сторінка"
               />

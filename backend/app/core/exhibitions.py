@@ -6,13 +6,13 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from app.core.exhibits import load_exhibit_details
 from app.core.files import load_photo
 from app.models.exhibitions import (
     ExhibitionQuery,
     ExhibitionRead,
 )
 from app.schemas.exhibitions import Exhibition
-from app.schemas.exhibits import Exhibit
 from app.schemas.workers import Worker
 
 SORT_COLUMNS = {
@@ -39,7 +39,7 @@ def read_exhibition(exhibition: Exhibition) -> ExhibitionRead:
 def load_exhibition_details():
     return (
         load_photo(Exhibition.photo),
-        selectinload(Exhibition.exhibits).options(load_photo(Exhibit.photo)),
+        selectinload(Exhibition.exhibits).options(*load_exhibit_details()),
         selectinload(Exhibition.responsible).selectinload(Worker.position),
     )
 

@@ -3,6 +3,8 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, NonNegativeInt
 
 from .files import FileRead, PublicFileBrief
+from .hall_brief import HallBrief
+from .worker_brief import WorkerBrief
 
 ExhibitCondition = Literal[
     "Потребує реставрації", "Задовільний", "Хороший", "Відмінний"
@@ -30,6 +32,9 @@ class ExhibitRead(BaseModel):
     condition: ExhibitCondition
     hall_id: NonNegativeInt
     responsible_id: NonNegativeInt | None
+
+    responsible: WorkerBrief | None
+    hall: HallBrief
 
 
 class PublicExhibitBrief(BaseModel):

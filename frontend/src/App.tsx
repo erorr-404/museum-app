@@ -25,6 +25,7 @@ import FindTicketsPage from "./pages/TicketsSubpages/FindTicket";
 import ActivateTicketPage from "./pages/TicketsSubpages/ActivateTicketPage";
 import IssueTicketPage from "./pages/TicketsSubpages/IssueTicketPage";
 import RefundTicketPage from "./pages/TicketsSubpages/RefundTicketPage";
+import ExhibitsPage from "./pages/ExhibitsPage";
 
 function App() {
   const [currentAccount, setCurrentAccount] = useState<AccountRead | null>(
@@ -147,6 +148,7 @@ function App() {
             <Route path="issue" element={<IssueTicketPage />} />
             <Route path="refund" element={<RefundTicketPage />} />
           </Route>
+          <Route path="exhibits" element={<ExhibitsPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

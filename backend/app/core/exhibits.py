@@ -1,10 +1,12 @@
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import InstrumentedAttribute
+from sqlalchemy.orm import InstrumentedAttribute, selectinload
 
 from app.core.files import load_photo
 from app.models.exhibit_query import ExhibitQuery
 from app.schemas.exhibits import Exhibit
+from app.schemas.halls import Hall
+from app.schemas.workers import Worker
 
 # Словник відповідностей значень сортування до полів схеми
 SORT_COLUMNS: dict[str, InstrumentedAttribute] = {
@@ -15,8 +17,17 @@ SORT_COLUMNS: dict[str, InstrumentedAttribute] = {
 }
 
 
+def load_exhibit_details():
+    """Loads the relations required by the ExhibitRead response model."""
+    return (
+        load_photo(Exhibit.photo),
+        selectinload(Exhibit.hall).options(load_photo(Hall.photo)),
+        selectinload(Exhibit.responsible).selectinload(Worker.position),
+    )
+
+
 async def list_exhibits(
-    db: AsyncSession, query: ExhibitQuery
+    db: AsyncSession, query: ExhibitQuery, *, include_details: bool = False
 ) -> tuple[list[Exhibit], int]:
     """Конструює набір фільтрів із запиту. Звертається до SQLAlchemy за файлами."""
     filters = []
@@ -34,10 +45,13 @@ async def list_exhibits(
 
     sort_column = SORT_COLUMNS[query.sort]
     order = sort_column.asc() if query.direction == "asc" else sort_column.desc()
+    options = (
+        load_exhibit_details() if include_details else (load_photo(Exhibit.photo),)
+    )
 
     stmt = (
         select(Exhibit)
-        .options(load_photo(Exhibit.photo))
+        .options(*options)
         .where(*filters)
         .order_by(order, Exhibit.id.asc())
         .offset((query.page - 1) * query.page_size)

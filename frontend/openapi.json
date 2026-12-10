@@ -2890,7 +2890,14 @@
               { "type": "null" }
             ],
             "title": "Responsible Id"
-          }
+          },
+          "responsible": {
+            "anyOf": [
+              { "$ref": "#/components/schemas/WorkerBrief" },
+              { "type": "null" }
+            ]
+          },
+          "hall": { "$ref": "#/components/schemas/HallBrief" }
         },
         "additionalProperties": false,
         "type": "object",
@@ -2901,7 +2908,9 @@
           "period",
           "condition",
           "hall_id",
-          "responsible_id"
+          "responsible_id",
+          "responsible",
+          "hall"
         ],
         "title": "ExhibitRead"
       },
@@ -3076,6 +3085,22 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "HallBrief": {
+        "properties": {
+          "id": { "type": "integer", "minimum": 0.0, "title": "Id" },
+          "photo": {
+            "anyOf": [
+              { "$ref": "#/components/schemas/FileRead" },
+              { "type": "null" }
+            ]
+          },
+          "name": { "type": "string", "maxLength": 100, "title": "Name" }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": ["id", "photo", "name"],
+        "title": "HallBrief"
       },
       "HallCreate": {
         "properties": {

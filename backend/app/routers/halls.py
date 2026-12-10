@@ -9,11 +9,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.core import auth
+from app.core.exhibits import load_exhibit_details
 from app.core.files import get_photo, load_photo
 from app.db import get_db
 from app.models.halls import HallCreate, HallRead
 from app.routers.helpers import NonNegativeInt, db_write, get_login_from_nullable_account, require_staff_session
-from app.schemas.exhibits import Exhibit
 from app.schemas.halls import Hall
 from app.schemas.workers import Worker
 
@@ -49,7 +49,7 @@ async def get_halls(db: Annotated[AsyncSession, Depends(get_db)]) -> list[HallRe
         .options(
             load_photo(Hall.photo),
             selectinload(Hall.responsible).selectinload(Worker.position),
-            selectinload(Hall.exhibits).options(load_photo(Exhibit.photo)),
+            selectinload(Hall.exhibits).options(*load_exhibit_details()),
         )
         .order_by(Hall.id)
     )
@@ -66,7 +66,7 @@ async def get_hall(
         options=[
             load_photo(Hall.photo),
             selectinload(Hall.responsible).selectinload(Worker.position),
-            selectinload(Hall.exhibits).options(load_photo(Exhibit.photo)),
+            selectinload(Hall.exhibits).options(*load_exhibit_details()),
         ],
     )
     if hall is None:
@@ -90,7 +90,7 @@ async def create_hall(
             .options(
                 load_photo(Hall.photo),
                 selectinload(Hall.responsible).selectinload(Worker.position),
-                selectinload(Hall.exhibits).options(load_photo(Exhibit.photo)),
+                selectinload(Hall.exhibits).options(*load_exhibit_details()),
             )
         )
         hall_read = read_hall(result.one())
@@ -114,7 +114,7 @@ async def update_hall(
             options=[
                 load_photo(Hall.photo),
                 selectinload(Hall.responsible).selectinload(Worker.position),
-                selectinload(Hall.exhibits).options(load_photo(Exhibit.photo)),
+                selectinload(Hall.exhibits).options(*load_exhibit_details()),
             ],
         )
         if hall is None:

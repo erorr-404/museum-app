@@ -91,6 +91,7 @@ export namespace Schemas {
     uploaded_by: AccountBrief;
     is_public: boolean;
   };
+  export type HallBrief = { id: number; photo: FileRead | null; name: string };
   export type ExhibitRead = {
     id: number;
     photo: FileRead | null;
@@ -99,6 +100,8 @@ export namespace Schemas {
     condition: "Потребує реставрації" | "Задовільний" | "Хороший" | "Відмінний";
     hall_id: number;
     responsible_id: number | null;
+    responsible: WorkerBrief | null;
+    hall: HallBrief;
   };
   export type ExhibitPage = {
     items: Array<ExhibitRead>;

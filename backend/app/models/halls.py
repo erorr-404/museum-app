@@ -1,5 +1,6 @@
 from pydantic import BaseModel, ConfigDict, Field, NonNegativeInt
 
+from app.models.hall_brief import HallBrief
 from app.models.exhibits import ExhibitRead
 from app.models.worker_brief import WorkerBrief
 

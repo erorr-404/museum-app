@@ -128,6 +128,13 @@ export const FileRead = z.strictObject({
   is_public: z.boolean(),
 });
 
+export type HallBrief = __TypedOpenapi.Schemas.HallBrief;
+export const HallBrief = z.strictObject({
+  id: z.number().int().min(0),
+  photo: FileRead.nullable(),
+  name: z.string().max(100),
+});
+
 export type ExhibitRead = __TypedOpenapi.Schemas.ExhibitRead;
 export const ExhibitRead = z.strictObject({
   id: z.number().int().min(0),
@@ -142,6 +149,8 @@ export const ExhibitRead = z.strictObject({
   ]),
   hall_id: z.number().int().min(0),
   responsible_id: z.number().int().min(0).nullable(),
+  responsible: WorkerBrief.nullable(),
+  hall: HallBrief,
 });
 
 export type ExhibitPage = __TypedOpenapi.Schemas.ExhibitPage;
