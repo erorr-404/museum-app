@@ -13,7 +13,7 @@ from app.core.files import get_photo, load_photo
 from app.db import get_db
 from app.models.exhibit_query import ExhibitQuery
 from app.models.exhibits import ExhibitCreate, ExhibitPage, ExhibitRead
-from app.routers.helpers import NonNegativeInt, db_write, require_staff_session
+from app.routers.helpers import NonNegativeInt, db_write, get_login_from_nullable_account, require_staff_session
 from app.schemas.exhibits import Exhibit
 from app.schemas.halls import Hall
 from app.schemas.workers import Worker
@@ -77,6 +77,7 @@ async def get_exhibits(
 async def create_exhibit(
     payload: ExhibitCreate,
     db: Annotated[AsyncSession, Depends(get_db)],
+    token: Annotated[str, Depends(require_staff_session)],
 ) -> ExhibitRead:
     async with db_write(db):
         photo = await get_photo(db, payload.photo)
@@ -107,6 +108,8 @@ async def create_exhibit(
             .execution_options(populate_existing=True)
         )
         assert exhibit is not None
+        actor = await auth.get_current_account(db, token)
+        logger.info("User %s added exhibit %s.", get_login_from_nullable_account(actor), exhibit.name)
         return exhibit_scheme_to_model(exhibit)
 
 
@@ -132,6 +135,7 @@ async def update_exhibit(
     id: NonNegativeInt,
     payload: ExhibitCreate,
     db: Annotated[AsyncSession, Depends(get_db)],
+    token: Annotated[str, Depends(require_staff_session)],
 ) -> ExhibitRead:
     async with db_write(db):
         exhibit = await db.scalar(select(Exhibit).where(Exhibit.id == id))
@@ -160,6 +164,8 @@ async def update_exhibit(
             .execution_options(populate_existing=True)
         )
         assert exhibit is not None
+        actor = await auth.get_current_account(db, token)
+        logger.info("User %s updated exhibit %s.", get_login_from_nullable_account(actor), exhibit.name)
         return exhibit_scheme_to_model(exhibit)
 
 
@@ -169,6 +175,7 @@ async def update_exhibit(
 async def remove_exhibit(
     id: NonNegativeInt,
     db: Annotated[AsyncSession, Depends(get_db)],
+    token: Annotated[str, Depends(require_staff_session)],
 ):
     async with db_write(db):
         stmt = delete(Exhibit).where(Exhibit.id == id)
@@ -178,5 +185,7 @@ async def remove_exhibit(
 
         if result.rowcount == 0:
             raise HTTPException(404, "Position not found.")
+        actor = await auth.get_current_account(db, token)
+        logger.info("User %s deleted exhibit %s.", get_login_from_nullable_account(actor), id)
 
     return Response(status_code=204)

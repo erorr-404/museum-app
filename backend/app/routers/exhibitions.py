@@ -22,7 +22,12 @@ from app.models.exhibitions import (
     ExhibitionRead,
     ExhibitionsCreate,
 )
-from app.routers.helpers import NonNegativeInt, db_write, require_staff_session
+from app.routers.helpers import (
+    NonNegativeInt,
+    db_write,
+    get_login_from_nullable_account,
+    require_staff_session,
+)
 from app.schemas.exhibitions import Exhibition
 from app.schemas.exhibitions_exhibits_bond import ExhibitionToExhibitBond
 from app.schemas.exhibits import Exhibit
@@ -75,6 +80,7 @@ async def get_exhibitions(
 async def create_exhibition(
     payload: ExhibitionsCreate,
     db: Annotated[AsyncSession, Depends(get_db)],
+    token: Annotated[str, Depends(require_staff_session)],
 ) -> ExhibitionRead:
     async with db_write(db):
         photo = await get_photo(db, payload.photo)
@@ -89,6 +95,12 @@ async def create_exhibition(
             .options(*load_exhibition_details())
         )
         result = read_exhibition(created_exhibition.one())
+
+        creator = await auth.get_current_account(db, token)
+        logger.info(
+            f"User {get_login_from_nullable_account(creator)} added exhibition {result.title}."
+        )
+
     return result
 
 
@@ -110,6 +122,7 @@ async def edit_exhibition(
     id: NonNegativeInt,
     payload: ExhibitionsCreate,
     db: Annotated[AsyncSession, Depends(get_db)],
+    token: Annotated[str, Depends(require_staff_session)],
 ) -> ExhibitionRead:
     async with db_write(db):
         exhibition = await db.get(
@@ -129,6 +142,12 @@ async def edit_exhibition(
 
         await db.flush()
         result = read_exhibition(exhibition)
+        actor = await auth.get_current_account(db, token)
+        logger.info(
+            "User %s updated exhibition %s.",
+            get_login_from_nullable_account(actor),
+            result.title,
+        )
     return result
 
 
@@ -138,6 +157,7 @@ async def edit_exhibition(
 async def remove_exhibition(
     id: NonNegativeInt,
     db: Annotated[AsyncSession, Depends(get_db)],
+    token: Annotated[str, Depends(require_staff_session)],
 ) -> Response:
     async with db_write(db):
         result = cast(
@@ -146,6 +166,10 @@ async def remove_exhibition(
         )
         if result.rowcount == 0:
             raise HTTPException(404, "Exhibition not found.")
+        actor = await auth.get_current_account(db, token)
+        logger.info(
+            "User %s deleted exhibition %s.", get_login_from_nullable_account(actor), id
+        )
     return Response(status_code=204)
 
 
@@ -158,6 +182,7 @@ async def add_exhibit_to_exhibition(
     exhibition_id: NonNegativeInt,
     exhibit_id: NonNegativeInt,
     db: Annotated[AsyncSession, Depends(get_db)],
+    token: Annotated[str, Depends(require_staff_session)],
 ) -> Response:
     async with db_write(db):
         if await db.get(Exhibition, exhibition_id) is None:
@@ -166,6 +191,13 @@ async def add_exhibit_to_exhibition(
             raise HTTPException(404, "Exhibit not found.")
         db.add(
             ExhibitionToExhibitBond(exhibition_id=exhibition_id, exhibit_id=exhibit_id)
+        )
+        actor = await auth.get_current_account(db, token)
+        logger.info(
+            "User %s added exhibit %s to exhibition %s.",
+            get_login_from_nullable_account(actor),
+            exhibit_id,
+            exhibition_id,
         )
     return Response(status_code=204)
 
@@ -179,6 +211,7 @@ async def remove_exhibit_from_exhibition(
     exhibition_id: NonNegativeInt,
     exhibit_id: NonNegativeInt,
     db: Annotated[AsyncSession, Depends(get_db)],
+    token: Annotated[str, Depends(require_staff_session)],
 ) -> Response:
     stmt = delete(ExhibitionToExhibitBond).where(
         ExhibitionToExhibitBond.exhibition_id == exhibition_id,
@@ -188,4 +221,11 @@ async def remove_exhibit_from_exhibition(
         result = cast(CursorResult, await db.execute(stmt))
         if result.rowcount == 0:
             raise HTTPException(404, "Exhibit link not found.")
+        actor = await auth.get_current_account(db, token)
+        logger.info(
+            "User %s removed exhibit %s from exhibition %s.",
+            get_login_from_nullable_account(actor),
+            exhibit_id,
+            exhibition_id,
+        )
     return Response(status_code=204)

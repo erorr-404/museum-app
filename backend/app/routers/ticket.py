@@ -1,6 +1,7 @@
+import logging
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
@@ -16,13 +17,20 @@ from app.core.tickets import (
 )
 from app.db import get_db
 from app.models.tickets import TicketCreate, TicketQuery, TicketRead, TicketsPage
-from app.routers.helpers import NonNegativeInt, require_staff_session
+from app.routers.helpers import (
+    NonNegativeInt,
+    get_host_from_request,
+    get_login_from_nullable_account,
+    require_staff_session,
+)
 from app.schemas.tickets import Ticket
 
 router = APIRouter(
     prefix="/api/staff/tickets",
     tags=["tickets", "staff"],
 )
+
+logger = logging.getLogger(__name__)
 
 
 async def require_tickets_permission(
@@ -90,17 +98,27 @@ async def get_ticket_by_id(
 )
 async def post_ticket(
     payload: TicketCreate,
+    request: Request,
     token: Annotated[str, Depends(require_staff_session)],
     db: Annotated[AsyncSession, Depends(get_db)],
 ):
+    """Issue a ticket. Must have permission to do that."""
     try:
         ticket: TicketRead = await issue_ticket(payload, token, db)
+
+        account = await auth.get_current_account(db, token)
+        logger.info(
+            f"User {get_login_from_nullable_account(account)} issued a ticket from {get_host_from_request(request)}"
+        )
+
         return ticket
 
     except (ValidationError, ValueError) as e:
+        logger.exception("Failed to issue a ticket, due to output validation.")
         raise HTTPException(500, "Output validation error.") from e
 
     except SQLAlchemyError as e:
+        logger.exception("Failed to issue a ticket, due to SQLAlchemy exception.")
         raise HTTPException(500, "Internal SQLAlchemy exception") from e
 
 
@@ -112,13 +130,17 @@ async def post_ticket(
 async def activate_ticket_by_id(
     id: NonNegativeInt,
     db: Annotated[AsyncSession, Depends(get_db)],
+    request: Request,
+    token: Annotated[str, Depends(require_staff_session)],
 ):
 
     try:
-        success = await activate_ticket(id, db)
+        await activate_ticket(id, db)
 
-        if not success:
-            raise HTTPException(400, "Failed to issue a ticket.")
+        account = await auth.get_current_account(db, token)
+        logger.info(
+            f"User {get_login_from_nullable_account(account)} activated ticket from {get_host_from_request(request)}."
+        )
 
     except ValueError as e:
         raise HTTPException(409, "Used or refunded ticket can not be activated.") from e
@@ -135,12 +157,16 @@ async def activate_ticket_by_id(
 async def refund_ticket_by_id(
     id: NonNegativeInt,
     db: Annotated[AsyncSession, Depends(get_db)],
+    request: Request,
+    token: Annotated[str, Depends(require_staff_session)],
 ):
     try:
-        success = await refund_ticket(id, db)
+        await refund_ticket(id, db)
 
-        if not success:
-            raise HTTPException(400, "Failed to issue a ticket.")
+        account = await auth.get_current_account(db, token)
+        logger.info(
+            f"User {get_login_from_nullable_account(account)} refunded ticket from {get_host_from_request(request)}."
+        )
 
     except ValueError as e:
         raise HTTPException(409, "Used or refunded ticket can not be refunded.") from e

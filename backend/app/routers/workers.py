@@ -14,7 +14,7 @@ from app.db import get_db
 from app.models.files import PublicFileBrief
 from app.models.positions import PositionRead
 from app.models.workers import WorkerAccountRead, WorkerCreate, WorkerRead
-from app.routers.helpers import NonNegativeInt, db_write, require_staff_session
+from app.routers.helpers import NonNegativeInt, db_write, get_login_from_nullable_account, require_staff_session
 from app.schemas.accounts import Account
 from app.schemas.files import File
 from app.schemas.workers import Worker
@@ -113,7 +113,8 @@ async def get_worker(
 
 @router.post("/", status_code=201, dependencies=[Depends(require_worker_permission)])
 async def create_worker(
-    payload: WorkerCreate, db: Annotated[AsyncSession, Depends(get_db)]
+    payload: WorkerCreate, db: Annotated[AsyncSession, Depends(get_db)],
+    token: Annotated[str, Depends(require_staff_session)],
 ) -> WorkerRead:
     async with db_write(db):
         photo = await get_photo(db, payload.photo)
@@ -121,6 +122,8 @@ async def create_worker(
         db.add(worker)
         await db.flush()
         await db.refresh(worker, attribute_names=["position"])
+        actor = await auth.get_current_account(db, token)
+        logger.info("User %s added worker %s %s.", get_login_from_nullable_account(actor), worker.first_name, worker.second_name)
         return read_worker(worker, None)
 
 
@@ -129,6 +132,7 @@ async def update_worker(
     id: NonNegativeInt,
     payload: WorkerCreate,
     db: Annotated[AsyncSession, Depends(get_db)],
+    token: Annotated[str, Depends(require_staff_session)],
 ) -> WorkerRead:
     async with db_write(db):
         stmt = (
@@ -148,6 +152,8 @@ async def update_worker(
 
         await db.flush()
         await db.refresh(worker, attribute_names=["position"])
+        actor = await auth.get_current_account(db, token)
+        logger.info("User %s updated worker %s %s.", get_login_from_nullable_account(actor), worker.first_name, worker.second_name)
         return read_worker(worker, account)
 
 
@@ -155,11 +161,14 @@ async def update_worker(
     "/{id}", status_code=204, dependencies=[Depends(require_worker_permission)]
 )
 async def remove_worker(
-    id: NonNegativeInt, db: Annotated[AsyncSession, Depends(get_db)]
+    id: NonNegativeInt, db: Annotated[AsyncSession, Depends(get_db)],
+    token: Annotated[str, Depends(require_staff_session)],
 ) -> Response:
     async with db_write(db):
         stmt = delete(Worker).where(Worker.id == id)
         result = cast(CursorResult, await db.execute(stmt))
         if result.rowcount == 0:
             raise HTTPException(404, "Worker not found.")
+        actor = await auth.get_current_account(db, token)
+        logger.info("User %s deleted worker %s.", get_login_from_nullable_account(actor), id)
     return Response(status_code=204)

@@ -10,7 +10,12 @@ from app.core import auth
 from app.db import get_db
 from app.models.accounts import AccountRead
 from app.models.auth import LoginRequest
-from app.routers.helpers import require_staff_session, validate_token_from_cookies
+from app.routers.helpers import (
+    get_host_from_request,
+    get_login_from_nullable_account,
+    require_staff_session,
+    validate_token_from_cookies,
+)
 
 router = APIRouter(prefix="/api/staff/auth", tags=["auth", "staff"])
 
@@ -26,28 +31,36 @@ def verify_origin(request: Request):
 @router.post("/login", status_code=204, dependencies=[Depends(verify_origin)])
 async def login(
     payload: LoginRequest,
+    request: Request,
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> Response:
     # * перевіряє пароль по хешу
-    # * якщо хеші збігаються
-    # * в бд Sessions записується токен
-    # * в Cookies зберігається токен сесії
+    # * якщо хеші збігаються:
+    # *     в бд Sessions записується токен
+    # *     в Cookies зберігається токен сесії
 
     try:
         token = await auth.login(db, payload.login, payload.password.get_secret_value())
 
     except auth.InvalidCredentials as exc:
-        raise HTTPException(401, "Invalid login or password") from exc
+        logger.warning(
+            f"Failed login for username: {payload.login} from {get_host_from_request(request)}."
+        )
+        raise HTTPException(401, "Invalid login or password.") from exc
 
     response = Response(status_code=204)
     response.set_cookie(
         SESSION_COOKIE_NAME,
         value=token,
         httponly=True,
-        secure=False,  # TODO: змінити це пізніше
+        secure=True,
         samesite="lax",
         max_age=auth.SESSION_TTL_SECONDS,
         path=SESSION_COOKIE_PATH,
+    )
+
+    logger.info(
+        f"Successful login for {payload.login} from {get_host_from_request(request)}."
     )
 
     return response
@@ -63,10 +76,15 @@ async def logout(
     token = request.cookies.get(SESSION_COOKIE_NAME, None)
 
     if token is not None and token.isascii():
+        account = await auth.get_current_account(db, token)
+        logger.info(
+            f"User {get_login_from_nullable_account(account)} logged out from {get_host_from_request(request)}."
+        )
         await auth.logout(db, token)
 
     response = Response(status_code=204)
     response.delete_cookie(key=SESSION_COOKIE_NAME, path=SESSION_COOKIE_PATH)
+
     return response
 
 

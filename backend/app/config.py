@@ -2,6 +2,8 @@ import os
 import socket
 from typing import Literal
 
+# ? === LOGGING ===
+
 
 def get_local_ip():
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -9,16 +11,22 @@ def get_local_ip():
         # Connects to a public DNS IP without actually sending data
         s.connect(("8.8.8.8", 80))
         local_ip = s.getsockname()[0]
-    except Exception:
+    except Exception:  # noqa: BLE001
         local_ip = "127.0.0.1"
     finally:
         s.close()
     return local_ip
 
 
+LOG_SQL_STATEMENTS: bool = False
+
+# ? === NETWORKING ===
+
+
 ALLOWED_ORIGINS = {
     "http://localhost:8080",
     "http://127.0.0.1:8080",
+    "http://192.168.0.208:8080",
     f"http://{get_local_ip()}:8080",
 }
 

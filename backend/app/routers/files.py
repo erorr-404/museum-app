@@ -98,6 +98,7 @@ async def create_upload_file(
 
     # ця помилка сигналізує, що хтось в налаштування не вказав директорію для збереження файлів
     except ValueError as e:
+        logger.error("Failed to save file. Maybe UPLOAD_DIR is no specified?")
         raise HTTPException(500, "Server failed to save your image.") from e
 
     try:
@@ -121,17 +122,21 @@ async def create_upload_file(
             # валідуємо вихід і повертаємо його
             try:
                 file_model = FileRead.model_validate(loaded_file)
+                logger.info(f"User {account.login} uploaded file {filename}.")
 
             except ValidationError as e:
+                logger.exception("Error during output validation.")
                 raise HTTPException(500, "Error during output validation.") from e
 
     # якщо під час обробки фото чи збереження метаданих в бд виникла помилка, то її треба видалити з диску
     except HTTPException:
         try:
             await run_in_threadpool(delete_photo, photo)
+            logger.warning(f"User {account.login} failed to upload a file {filename}.")
+
         except OSError:
             logger.exception(
-                "Could not remove image after failed upload: %s", photo.path
+                f"Could not remove image after failed upload: {photo.path}"
             )
         raise
 
@@ -140,12 +145,12 @@ async def create_upload_file(
 
 @router.patch(
     "/staff/files/{id}/visibility",
-    dependencies=[Depends(require_files_permission)],
 )
 async def update_file_visibility(
     id: NonNegativeInt,
     visibility: FileVisibilityUpdate,
     db: Annotated[AsyncSession, Depends(get_db)],
+    account: Annotated[Account, Depends(require_files_permission)],
 ) -> FileVisibilityUpdate:
     """This route allows authenticated users to change file visibility."""
     async with db_write(db):
@@ -153,6 +158,11 @@ async def update_file_visibility(
         if file is None:
             raise HTTPException(404, "File not found.")
         file.is_public = visibility.is_public
+
+        logger.info(
+            f"User {account.login} changed visibility of file '{file.original_name}' to {'public' if visibility.is_public else 'private'}."
+        )
+
     return visibility
 
 
@@ -184,22 +194,30 @@ async def get_file(
 @router.delete(
     "/staff/files/{id}",
     status_code=204,
-    dependencies=[Depends(require_files_permission)],
 )
-async def delete_file(id: NonNegativeInt, db: Annotated[AsyncSession, Depends(get_db)]):
+async def delete_file(
+    id: NonNegativeInt,
+    db: Annotated[AsyncSession, Depends(get_db)],
+    account: Annotated[Account, Depends(require_files_permission)],
+):
     file = await db.scalar(select(File).where(File.id == id))
 
     if file is None:
         raise HTTPException(404, "File not found.")
 
     file_path = file.file_path
+    original_filename = file.original_name
     async with db_write(db):
         await db.delete(file)
         await db.flush()
+        logger.info(f"User {account.login} deleted file {original_filename}.")
 
     try:
         delete_photo(file_path)
+        logger.info(
+            f"Deleted file {file_path} (original name: {original_filename}) from disk."
+        )
 
     except OSError:
-        logger.exception("Could not remove image: %s", file_path)
+        logger.exception(f"Could not remove file {file_path} from disk.")
         raise HTTPException(500, "File metadata was deleted, but image cleanup failed.")

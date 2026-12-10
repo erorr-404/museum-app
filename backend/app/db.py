@@ -5,6 +5,8 @@ from dataclasses import dataclass
 from sqlalchemy import URL
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
+from app.config import LOG_SQL_STATEMENTS
+
 
 @dataclass
 class DBCredentials:
@@ -55,7 +57,7 @@ def construct_url(creds: DBCredentials) -> URL:
 def get_engine(creds: DBCredentials):
     engine = create_async_engine(
         construct_url(creds),
-        echo=True,
+        echo=LOG_SQL_STATEMENTS,
         pool_pre_ping=True,
         pool_recycle=3600,
     )

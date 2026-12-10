@@ -1,3 +1,4 @@
+import logging
 from typing import Annotated, cast
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
@@ -8,13 +9,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core import auth
 from app.db import get_db
 from app.models.positions import PositionCreate, PositionRead
-from app.routers.helpers import NonNegativeInt, db_write, require_staff_session
+from app.routers.helpers import NonNegativeInt, db_write, get_login_from_nullable_account, require_staff_session
 from app.schemas.positions import Position
 
 router = APIRouter(
     prefix="/api/staff/positions",
     tags=["positions", "staff"],
 )
+
+logger = logging.getLogger(__name__)
 
 
 async def require_positions_permission(
@@ -64,7 +67,8 @@ async def get_position(
     "/{id}", status_code=202, dependencies=[Depends(require_positions_permission)]
 )
 async def remove_position(
-    id: NonNegativeInt, db: Annotated[AsyncSession, Depends(get_db)]
+    id: NonNegativeInt, db: Annotated[AsyncSession, Depends(get_db)],
+    token: Annotated[str, Depends(require_staff_session)],
 ) -> Response:
     async with db_write(db):
         stmt = delete(Position).where(Position.id == id)
@@ -74,6 +78,9 @@ async def remove_position(
 
         if result.rowcount == 0:
             raise HTTPException(404, "Position not found.")
+
+        actor = await auth.get_current_account(db, token)
+        logger.info("User %s deleted position %s.", get_login_from_nullable_account(actor), id)
 
         return Response(status_code=204)
 
@@ -85,6 +92,7 @@ async def update_position(
     id: NonNegativeInt,
     payload: PositionCreate,
     db: Annotated[AsyncSession, Depends(get_db)],
+    token: Annotated[str, Depends(require_staff_session)],
 ) -> PositionRead:
     async with db_write(db):
         position = await db.scalar(select(Position).where(Position.id == id))
@@ -95,6 +103,8 @@ async def update_position(
         position.title = payload.title
 
         await db.flush()
+        actor = await auth.get_current_account(db, token)
+        logger.info("User %s updated position %s.", get_login_from_nullable_account(actor), position.title)
         return position_scheme_to_model(position)
 
 
@@ -102,6 +112,7 @@ async def update_position(
 async def create_position(
     payload: PositionCreate,
     db: Annotated[AsyncSession, Depends(get_db)],
+    token: Annotated[str, Depends(require_staff_session)],
 ) -> PositionRead:
     async with db_write(db):
         new_position = Position(title=payload.title)
@@ -109,5 +120,8 @@ async def create_position(
         await db.flush()  # INSERT виконується, і new_position.id вже доступний
 
         position_model = position_scheme_to_model(new_position)
+
+        actor = await auth.get_current_account(db, token)
+        logger.info("User %s added position %s.", get_login_from_nullable_account(actor), new_position.title)
 
         return position_model

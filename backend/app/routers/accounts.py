@@ -1,3 +1,4 @@
+import logging
 from typing import Annotated, cast
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
@@ -17,11 +18,18 @@ from app.models.accounts import (
     AccountRead,
     AccountUpdate,
 )
-from app.routers.helpers import NonNegativeInt, db_write, require_staff_session
+from app.routers.helpers import (
+    NonNegativeInt,
+    db_write,
+    get_login_from_nullable_account,
+    require_staff_session,
+)
 from app.schemas.accounts import Account
 from app.schemas.workers import Worker
 
 router = APIRouter(prefix="/api/staff/accounts", tags=["accounts", "staff"])
+
+logger = logging.getLogger(__name__)
 
 BOOLEAN_COLUMNS = {
     "is_active": Account.is_active,
@@ -93,20 +101,30 @@ async def get_accounts(
 async def create_account(
     payload: AccountCreate,
     db: Annotated[AsyncSession, Depends(get_db)],
+    token: Annotated[str, Depends(require_staff_session)],
 ) -> AccountRead:
     password_hash = await hash_password(payload.password.get_secret_value())
     account = Account(
         **payload.model_dump(exclude={"password"}), password_hash=password_hash
     )
+
     async with db_write(db):
         db.add(account)
         await db.flush()
+
         stmt = (
             select(Account)
             .options(selectinload(Account.worker).selectinload(Worker.position))
             .where(Account.id == account.id)
         )
         account_with_worker = (await db.scalars(stmt)).one()
+
+        creator = await auth.get_current_account(db, token)
+
+        logger.info(
+            f"User {get_login_from_nullable_account(creator)} created account {account_with_worker.login} for {account_with_worker.worker.first_name} {account_with_worker.worker.second_name}."
+        )
+
         return AccountRead.model_validate(account_with_worker)
 
 
@@ -119,7 +137,7 @@ async def change_my_password(
     async with db_write(db):
         current_account = await auth.get_current_account(db, token)
         if current_account is None:
-            raise HTTPException(401, "Invalid or expired session.")
+            raise HTTPException(403, "Invalid or expired session.")
 
         # with_for_updates тут додає до SQL запиту FOR UPDATE
         # FOR UPDATE блокує записи в бд для запису, аби не було стану race condition
@@ -127,7 +145,7 @@ async def change_my_password(
             Account, current_account.id, populate_existing=True, with_for_update=True
         )
         if account is None or not account.is_active:
-            raise HTTPException(401, "Invalid or expired session.")
+            raise HTTPException(403, "Invalid or expired session.")
 
         stored_hash = account.password_hash
 
@@ -141,6 +159,8 @@ async def change_my_password(
         account.password_hash = await hash_password(
             payload.new_password.get_secret_value()
         )
+
+        logger.info(f"User {account.login} changed his password.")
 
     return Response(status_code=204)
 
@@ -187,11 +207,18 @@ async def update_account(
 async def remove_account(
     id: NonNegativeInt,
     db: Annotated[AsyncSession, Depends(get_db)],
+    token: Annotated[str, Depends(require_staff_session)],
 ) -> Response:
     async with db_write(db):
         stmt = delete(Account).where(Account.id == id)
         result = cast(CursorResult, await db.execute(stmt))
+
         if result.rowcount == 0:
             raise HTTPException(404, "Account not found.")
+
+        deleter = await auth.get_current_account(db, token)
+        logger.warning(
+            f"User {get_login_from_nullable_account(deleter)} removed account with id={id}."
+        )
 
     return Response(status_code=204)

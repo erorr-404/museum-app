@@ -12,7 +12,7 @@ from app.core import auth
 from app.core.files import get_photo, load_photo
 from app.db import get_db
 from app.models.halls import HallCreate, HallRead
-from app.routers.helpers import NonNegativeInt, db_write, require_staff_session
+from app.routers.helpers import NonNegativeInt, db_write, get_login_from_nullable_account, require_staff_session
 from app.schemas.exhibits import Exhibit
 from app.schemas.halls import Hall
 from app.schemas.workers import Worker
@@ -76,7 +76,8 @@ async def get_hall(
 
 @router.post("/", status_code=201, dependencies=[Depends(require_hall_permission)])
 async def create_hall(
-    payload: HallCreate, db: Annotated[AsyncSession, Depends(get_db)]
+    payload: HallCreate, db: Annotated[AsyncSession, Depends(get_db)],
+    token: Annotated[str, Depends(require_staff_session)],
 ) -> HallRead:
     async with db_write(db):
         photo = await get_photo(db, payload.photo)
@@ -92,7 +93,10 @@ async def create_hall(
                 selectinload(Hall.exhibits).options(load_photo(Exhibit.photo)),
             )
         )
-        return read_hall(result.one())
+        hall_read = read_hall(result.one())
+        actor = await auth.get_current_account(db, token)
+        logger.info("User %s added hall %s.", get_login_from_nullable_account(actor), hall_read.name)
+        return hall_read
 
 
 @router.put("/{id}", status_code=200, dependencies=[Depends(require_hall_permission)])
@@ -100,6 +104,7 @@ async def update_hall(
     id: NonNegativeInt,
     payload: HallCreate,
     db: Annotated[AsyncSession, Depends(get_db)],
+    token: Annotated[str, Depends(require_staff_session)],
 ) -> HallRead:
     async with db_write(db):
         hall = await db.get(
@@ -120,18 +125,24 @@ async def update_hall(
             setattr(hall, field, value)
 
         await db.flush()
-        return read_hall(hall)
+        hall_read = read_hall(hall)
+        actor = await auth.get_current_account(db, token)
+        logger.info("User %s updated hall %s.", get_login_from_nullable_account(actor), hall_read.name)
+        return hall_read
 
 
 @router.delete(
     "/{id}", status_code=204, dependencies=[Depends(require_hall_permission)]
 )
 async def remove_hall(
-    id: NonNegativeInt, db: Annotated[AsyncSession, Depends(get_db)]
+    id: NonNegativeInt, db: Annotated[AsyncSession, Depends(get_db)],
+    token: Annotated[str, Depends(require_staff_session)],
 ) -> Response:
     async with db_write(db):
         stmt = delete(Hall).where(Hall.id == id)
         result = cast(CursorResult, await db.execute(stmt))
         if result.rowcount == 0:
             raise HTTPException(404, "Hall not found.")
+        actor = await auth.get_current_account(db, token)
+        logger.info("User %s deleted hall %s.", get_login_from_nullable_account(actor), id)
     return Response(status_code=204)

@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import SESSION_COOKIE_NAME
 from app.core import auth
 from app.db import get_db
+from app.schemas.accounts import Account
 
 DEFAULT_RESPONSES: dict[int | str, dict[str, str]] = {
     404: {"description": "Not found"},
@@ -16,6 +17,14 @@ DEFAULT_RESPONSES: dict[int | str, dict[str, str]] = {
     409: {"description": "Conflict"},
     500: {"description": "Internal server error"},
 }
+
+
+def get_host_from_request(req: Request) -> str:
+    return req.client.host if req.client is not None else "?.?.?.?"
+
+
+def get_login_from_nullable_account(account: Account | None) -> str:
+    return account.login if account is not None else ""
 
 
 def validate_token_from_cookies(request: Request) -> str:

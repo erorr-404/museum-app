@@ -1,5 +1,8 @@
+import logging
+
 from fastapi import FastAPI
 
+from app.logger import setup_logging
 from app.routers import (
     accounts,
     auth,
@@ -13,6 +16,10 @@ from app.routers import (
     ticket,
     workers,
 )
+
+setup_logging()
+
+logger = logging.getLogger(__name__)
 
 app = FastAPI(
     title="Museum API",
