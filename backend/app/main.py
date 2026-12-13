@@ -13,6 +13,7 @@ from app.routers import (
     helpers,
     positions,
     public,
+    statistics,
     ticket,
     workers,
 )
@@ -44,3 +45,4 @@ app.include_router(workers.router)
 app.include_router(ticket.router)
 app.include_router(files.router)
 app.include_router(public.router)
+app.include_router(statistics.router)

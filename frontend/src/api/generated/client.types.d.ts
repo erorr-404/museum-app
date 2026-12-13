@@ -143,6 +143,32 @@ export namespace Schemas {
     page_size: number;
     total: number;
   };
+  export type TicketsPerCategory = {
+    adult: number;
+    student: number;
+    child: number;
+    pilga: number;
+  };
+  export type IncomePerCategory = {
+    adult: string;
+    student: string;
+    child: string;
+    pilga: string;
+  };
+  export type FinanceStatistics = {
+    start: string;
+    end: string;
+    sold_tickets: number;
+    per_category: TicketsPerCategory;
+    income_per_category: IncomePerCategory;
+    total_income: string;
+    refunded_count: number;
+    /**
+     * Total price of refunded tickets.
+     */
+    refunded_price: string;
+    average_ticket_cost: string;
+  };
   export type ValidationError = {
     loc: Array<string | number>;
     msg: string;
@@ -190,6 +216,17 @@ export namespace Schemas {
     page: number;
     page_size: number;
     total: number;
+  };
+  export type SalesDynamicsPoint = {
+    period: string;
+    sold_tickets: number;
+    total_income: string;
+  };
+  export type SalesDynamics = {
+    start: string;
+    end: string;
+    sampling: "day" | "week" | "month" | "year";
+    data: Array<SalesDynamicsPoint>;
   };
   export type TicketCreate = {
     exhibition_id?: number | null;
@@ -1217,6 +1254,45 @@ export namespace Endpoints {
       500: unknown;
     };
   };
+  export type get_Finance_statistics_api_staff_statistics_finance_general_get =
+    {
+      method: "GET";
+      path: "/api/staff/statistics/finance/general";
+      requestFormat: "json";
+      responseFormat: "json";
+      parameters: {
+        query: { start: string; end: string };
+      };
+      responses: {
+        200: Schemas.FinanceStatistics;
+        403: unknown;
+        404: unknown;
+        409: unknown;
+        422: Schemas.HTTPValidationError;
+        500: unknown;
+      };
+    };
+  export type get_Sells_dynamics_api_staff_statistics_finance_dynamics_get = {
+    method: "GET";
+    path: "/api/staff/statistics/finance/dynamics";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      query: {
+        start: string;
+        end: string;
+        sampling: "day" | "week" | "month" | "year";
+      };
+    };
+    responses: {
+      200: Schemas.SalesDynamics;
+      403: unknown;
+      404: unknown;
+      409: unknown;
+      422: Schemas.HTTPValidationError;
+      500: unknown;
+    };
+  };
 
   // </Endpoints>
 }
@@ -1245,6 +1321,8 @@ export type EndpointByMethod = {
     "/api/files/{id}": Endpoints.get_Get_file_api_files__id__get;
     "/api/exhibits": Endpoints.get_Get_exhibits_api_exhibits_get;
     "/api/exhibitions": Endpoints.get_Get_exhibitions_api_exhibitions_get;
+    "/api/staff/statistics/finance/general": Endpoints.get_Finance_statistics_api_staff_statistics_finance_general_get;
+    "/api/staff/statistics/finance/dynamics": Endpoints.get_Sells_dynamics_api_staff_statistics_finance_dynamics_get;
   };
   post: {
     "/api/staff/exhibitions/": Endpoints.post_Create_exhibition_api_staff_exhibitions__post;

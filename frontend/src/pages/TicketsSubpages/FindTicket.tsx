@@ -11,7 +11,11 @@ import Input from "../../components/Input";
 import { H2, H4 } from "../../components/Layout/Headers";
 import Select from "../../components/Select";
 import { AppContext } from "../../features/AppContext";
-import { formatPrice, formatDateTime } from "../../features/helpers";
+import {
+  formatPrice,
+  formatDateTime,
+  toIsoDateTime,
+} from "../../features/helpers";
 
 const PAGE_SIZE = 25;
 
@@ -104,13 +108,6 @@ const STATUS_LABELS: Record<TicketRead["status"], string> = {
   used: "Активований",
   refunded: "Повернений",
 };
-
-// необхідно для узгодження формату передачі часу між фронтендом і бекендом
-function toIsoDateTime(value: string): string | undefined {
-  if (!value) return undefined;
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
-}
 
 function FindTicketsPage() {
   const context = useContext(AppContext);

@@ -2568,6 +2568,102 @@
           }
         }
       }
+    },
+    "/api/staff/statistics/finance/general": {
+      "get": {
+        "tags": ["statistics", "staff"],
+        "summary": "Finance Statistics",
+        "operationId": "finance_statistics_api_staff_statistics_finance_general_get",
+        "parameters": [
+          {
+            "name": "start",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "format": "date", "title": "Start" }
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "format": "date", "title": "End" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/FinanceStatistics" }
+              }
+            }
+          },
+          "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/staff/statistics/finance/dynamics": {
+      "get": {
+        "tags": ["statistics", "staff"],
+        "summary": "Sells Dynamics",
+        "operationId": "sells_dynamics_api_staff_statistics_finance_dynamics_get",
+        "parameters": [
+          {
+            "name": "start",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "format": "date", "title": "Start" }
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "format": "date", "title": "End" }
+          },
+          {
+            "name": "sampling",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": ["day", "week", "month", "year"],
+              "type": "string",
+              "title": "Sampling"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/SalesDynamics" }
+              }
+            }
+          },
+          "404": { "description": "Not found" },
+          "403": { "description": "Forbidden" },
+          "409": { "description": "Conflict" },
+          "500": { "description": "Internal server error" },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3147,6 +3243,40 @@
         "required": ["items", "page", "page_size", "total"],
         "title": "FilesPage"
       },
+      "FinanceStatistics": {
+        "properties": {
+          "start": { "type": "string", "format": "date", "title": "Start" },
+          "end": { "type": "string", "format": "date", "title": "End" },
+          "sold_tickets": { "type": "integer", "title": "Sold Tickets" },
+          "per_category": { "$ref": "#/components/schemas/TicketsPerCategory" },
+          "income_per_category": { "$ref": "#/components/schemas/IncomePerCategory" },
+          "total_income": { "type": "string", "title": "Total Income" },
+          "refunded_count": { "type": "integer", "title": "Refunded Count" },
+          "refunded_price": {
+            "type": "string",
+            "title": "Refunded Price",
+            "description": "Total price of refunded tickets."
+          },
+          "average_ticket_cost": {
+            "type": "string",
+            "title": "Average Ticket Cost"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "start",
+          "end",
+          "sold_tickets",
+          "per_category",
+          "income_per_category",
+          "total_income",
+          "refunded_count",
+          "refunded_price",
+          "average_ticket_cost"
+        ],
+        "title": "FinanceStatistics"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -3359,6 +3489,37 @@
         "title": "PublicFileBrief",
         "description": "Обрізана модель файлу, яка має використовуватись у публічних маршрутах."
       },
+      "SalesDynamics": {
+        "properties": {
+          "start": { "type": "string", "format": "date", "title": "Start" },
+          "end": { "type": "string", "format": "date", "title": "End" },
+          "sampling": {
+            "type": "string",
+            "enum": ["day", "week", "month", "year"],
+            "title": "Sampling"
+          },
+          "data": {
+            "items": { "$ref": "#/components/schemas/SalesDynamicsPoint" },
+            "type": "array",
+            "title": "Data"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": ["start", "end", "sampling", "data"],
+        "title": "SalesDynamics"
+      },
+      "SalesDynamicsPoint": {
+        "properties": {
+          "period": { "type": "string", "format": "date", "title": "Period" },
+          "sold_tickets": { "type": "integer", "title": "Sold Tickets" },
+          "total_income": { "type": "string", "title": "Total Income" }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": ["period", "sold_tickets", "total_income"],
+        "title": "SalesDynamicsPoint"
+      },
       "TicketCreate": {
         "properties": {
           "exhibition_id": {
@@ -3451,6 +3612,30 @@
         "type": "object",
         "required": ["items", "page", "page_size", "total"],
         "title": "TicketsPage"
+      },
+      "TicketsPerCategory": {
+        "properties": {
+          "adult": { "type": "integer", "title": "Adult" },
+          "student": { "type": "integer", "title": "Student" },
+          "child": { "type": "integer", "title": "Child" },
+          "pilga": { "type": "integer", "title": "Pilga" }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": ["adult", "student", "child", "pilga"],
+        "title": "TicketsPerCategory"
+      },
+      "IncomePerCategory": {
+        "properties": {
+          "adult": { "type": "string", "title": "Adult" },
+          "student": { "type": "string", "title": "Student" },
+          "child": { "type": "string", "title": "Child" },
+          "pilga": { "type": "string", "title": "Pilga" }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": ["adult", "student", "child", "pilga"],
+        "title": "IncomePerCategory"
       },
       "ValidationError": {
         "properties": {

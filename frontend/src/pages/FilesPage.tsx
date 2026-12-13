@@ -10,6 +10,7 @@ import Button from "../components/Button";
 import Card from "../components/Card";
 import FileInfo from "../components/Files/FileInfo";
 import { SelectedFileContext } from "../features/SelectedFileContext";
+import { toIsoDateTime } from "../features/helpers";
 
 type SortWithDirection = {
   sort: "id" | "name" | "uploaded_at" | "size";
@@ -39,13 +40,6 @@ function inputToSortAndDirection(combinedSort: string): SortWithDirection {
     default:
       return { sort: "name", direction: "asc" };
   }
-}
-
-function toIsoDateTime(value: string): string | null {
-  if (!value) return null;
-
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? null : date.toISOString();
 }
 
 function FilesHTMLPage() {

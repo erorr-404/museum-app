@@ -26,6 +26,10 @@ import ActivateTicketPage from "./pages/TicketsSubpages/ActivateTicketPage";
 import IssueTicketPage from "./pages/TicketsSubpages/IssueTicketPage";
 import RefundTicketPage from "./pages/TicketsSubpages/RefundTicketPage";
 import ExhibitsPage from "./pages/ExhibitsPage";
+import StatisticsPage from "./pages/StatisticsPage";
+import StatisticsDashboardSubpage from "./pages/StatisticsSubpages.tsx/StatisticsDashboardSubpage";
+import FinanceStatisticsPage from "./pages/StatisticsSubpages.tsx/StatisticsFinanceSubpage";
+import StatisticsExhibitsSubpage from "./pages/StatisticsSubpages.tsx/StatisticsExhibitsSubpage";
 
 function App() {
   const [currentAccount, setCurrentAccount] = useState<AccountRead | null>(
@@ -149,6 +153,16 @@ function App() {
             <Route path="refund" element={<RefundTicketPage />} />
           </Route>
           <Route path="exhibits" element={<ExhibitsPage />} />
+          <Route path="statistics" element={<StatisticsPage />}>
+            <Route
+              index
+              path="dashboard"
+              element={<StatisticsDashboardSubpage />}
+            />
+            <Route path="finance" element={<FinanceStatisticsPage />} />
+            <Route path="exhibits" element={<StatisticsExhibitsSubpage />} />
+          </Route>
+
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

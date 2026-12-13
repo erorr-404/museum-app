@@ -205,6 +205,35 @@ export const FilesPage = z.strictObject({
   total: z.number().int(),
 });
 
+export type TicketsPerCategory = __TypedOpenapi.Schemas.TicketsPerCategory;
+export const TicketsPerCategory = z.strictObject({
+  adult: z.number().int(),
+  student: z.number().int(),
+  child: z.number().int(),
+  pilga: z.number().int(),
+});
+
+export type IncomePerCategory = __TypedOpenapi.Schemas.IncomePerCategory;
+export const IncomePerCategory = z.strictObject({
+  adult: z.string(),
+  student: z.string(),
+  child: z.string(),
+  pilga: z.string(),
+});
+
+export type FinanceStatistics = __TypedOpenapi.Schemas.FinanceStatistics;
+export const FinanceStatistics = z.strictObject({
+  start: z.iso.date(),
+  end: z.iso.date(),
+  sold_tickets: z.number().int(),
+  per_category: TicketsPerCategory,
+  income_per_category: IncomePerCategory,
+  total_income: z.string(),
+  refunded_count: z.number().int(),
+  refunded_price: z.string(),
+  average_ticket_cost: z.string(),
+});
+
 export type ValidationError = __TypedOpenapi.Schemas.ValidationError;
 export const ValidationError = z.strictObject({
   loc: z.array(z.union([z.string(), z.number().int()])),
@@ -276,6 +305,21 @@ export const PublicExhibitPage = z.strictObject({
   page: z.number().int(),
   page_size: z.number().int(),
   total: z.number().int(),
+});
+
+export type SalesDynamicsPoint = __TypedOpenapi.Schemas.SalesDynamicsPoint;
+export const SalesDynamicsPoint = z.strictObject({
+  period: z.iso.date(),
+  sold_tickets: z.number().int(),
+  total_income: z.string(),
+});
+
+export type SalesDynamics = __TypedOpenapi.Schemas.SalesDynamics;
+export const SalesDynamics = z.strictObject({
+  start: z.iso.date(),
+  end: z.iso.date(),
+  sampling: z.enum(["day", "week", "month", "year"]),
+  data: z.array(SalesDynamicsPoint),
 });
 
 export type TicketCreate = __TypedOpenapi.Schemas.TicketCreate;
@@ -1465,6 +1509,50 @@ export const get_Get_exhibitions_api_exhibitions_get = {
   },
 };
 
+export type get_Finance_statistics_api_staff_statistics_finance_general_get =
+  __TypedOpenapi.Endpoints.get_Finance_statistics_api_staff_statistics_finance_general_get;
+export const get_Finance_statistics_api_staff_statistics_finance_general_get = {
+  method: z.literal("GET"),
+  path: z.literal("/api/staff/statistics/finance/general"),
+  requestFormat: z.literal("json"),
+  responseFormat: z.literal("json"),
+  parameters: {
+    query: z.strictObject({ start: z.iso.date(), end: z.iso.date() }),
+  },
+  responses: {
+    200: FinanceStatistics,
+    403: z.unknown(),
+    404: z.unknown(),
+    409: z.unknown(),
+    422: HTTPValidationError,
+    500: z.unknown(),
+  },
+};
+
+export type get_Sells_dynamics_api_staff_statistics_finance_dynamics_get =
+  __TypedOpenapi.Endpoints.get_Sells_dynamics_api_staff_statistics_finance_dynamics_get;
+export const get_Sells_dynamics_api_staff_statistics_finance_dynamics_get = {
+  method: z.literal("GET"),
+  path: z.literal("/api/staff/statistics/finance/dynamics"),
+  requestFormat: z.literal("json"),
+  responseFormat: z.literal("json"),
+  parameters: {
+    query: z.strictObject({
+      start: z.iso.date(),
+      end: z.iso.date(),
+      sampling: z.enum(["day", "week", "month", "year"]),
+    }),
+  },
+  responses: {
+    200: SalesDynamics,
+    403: z.unknown(),
+    404: z.unknown(),
+    409: z.unknown(),
+    422: HTTPValidationError,
+    500: z.unknown(),
+  },
+};
+
 // </Endpoints>
 
 // <EndpointByMethod>
@@ -1494,6 +1582,10 @@ export const EndpointByMethod = {
     "/api/files/{id}": get_Get_file_api_files__id__get,
     "/api/exhibits": get_Get_exhibits_api_exhibits_get,
     "/api/exhibitions": get_Get_exhibitions_api_exhibitions_get,
+    "/api/staff/statistics/finance/general":
+      get_Finance_statistics_api_staff_statistics_finance_general_get,
+    "/api/staff/statistics/finance/dynamics":
+      get_Sells_dynamics_api_staff_statistics_finance_dynamics_get,
   },
   post: {
     "/api/staff/exhibitions/":
@@ -1774,6 +1866,19 @@ export const endpointParameterStyles = {
         page_size: { style: "form", explode: true, allowReserved: false },
         sort: { style: "form", explode: true, allowReserved: false },
         direction: { style: "form", explode: true, allowReserved: false },
+      },
+    },
+    "/api/staff/statistics/finance/general": {
+      query: {
+        start: { style: "form", explode: true, allowReserved: false },
+        end: { style: "form", explode: true, allowReserved: false },
+      },
+    },
+    "/api/staff/statistics/finance/dynamics": {
+      query: {
+        start: { style: "form", explode: true, allowReserved: false },
+        end: { style: "form", explode: true, allowReserved: false },
+        sampling: { style: "form", explode: true, allowReserved: false },
       },
     },
   },

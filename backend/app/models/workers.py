@@ -43,3 +43,4 @@ class WorkerRead(BaseModel):
     photo: PublicFileBrief | None
     account: WorkerAccountRead | None
     position: PositionRead | None
+    # TODO: add responsible exhibits, exhibitions and halls

@@ -9,7 +9,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core import auth
 from app.db import get_db
 from app.models.positions import PositionCreate, PositionRead
-from app.routers.helpers import NonNegativeInt, db_write, get_login_from_nullable_account, require_staff_session
+from app.routers.helpers import (
+    NonNegativeInt,
+    db_write,
+    get_login_from_nullable_account,
+    require_staff_session,
+)
 from app.schemas.positions import Position
 
 router = APIRouter(
@@ -67,7 +72,8 @@ async def get_position(
     "/{id}", status_code=202, dependencies=[Depends(require_positions_permission)]
 )
 async def remove_position(
-    id: NonNegativeInt, db: Annotated[AsyncSession, Depends(get_db)],
+    id: NonNegativeInt,
+    db: Annotated[AsyncSession, Depends(get_db)],
     token: Annotated[str, Depends(require_staff_session)],
 ) -> Response:
     async with db_write(db):
@@ -80,7 +86,9 @@ async def remove_position(
             raise HTTPException(404, "Position not found.")
 
         actor = await auth.get_current_account(db, token)
-        logger.info("User %s deleted position %s.", get_login_from_nullable_account(actor), id)
+        logger.info(
+            "User %s deleted position %s.", get_login_from_nullable_account(actor), id
+        )
 
         return Response(status_code=204)
 
@@ -104,7 +112,11 @@ async def update_position(
 
         await db.flush()
         actor = await auth.get_current_account(db, token)
-        logger.info("User %s updated position %s.", get_login_from_nullable_account(actor), position.title)
+        logger.info(
+            "User %s updated position %s.",
+            get_login_from_nullable_account(actor),
+            position.title,
+        )
         return position_scheme_to_model(position)
 
 
@@ -122,6 +134,10 @@ async def create_position(
         position_model = position_scheme_to_model(new_position)
 
         actor = await auth.get_current_account(db, token)
-        logger.info("User %s added position %s.", get_login_from_nullable_account(actor), new_position.title)
+        logger.info(
+            "User %s added position %s.",
+            get_login_from_nullable_account(actor),
+            new_position.title,
+        )
 
         return position_model
