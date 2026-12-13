@@ -7,7 +7,6 @@ import Input from "../components/Input";
 import Button from "../components/Button";
 import Main from "../components/Main";
 
-// TODO: додати перевірку прав
 function PositionsPage() {
   const context = useContext(AppContext);
   if (!context) throw new Error("AppContext is missing.");
@@ -88,6 +87,11 @@ function PositionsPage() {
     );
   }
 
+  function onPositionRemoved(removedPositionId: number) {
+    const filtered = positions.filter((pos) => pos.id != removedPositionId);
+    setPositions(filtered);
+  }
+
   return (
     <Main>
       <H1>Посади</H1>
@@ -118,6 +122,7 @@ function PositionsPage() {
               key={position.id}
               position={position}
               onPositionUpdated={onPositionUpdated}
+              onPositionDeleted={onPositionRemoved}
             />
           ))
         )}

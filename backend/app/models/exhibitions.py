@@ -13,6 +13,7 @@ class ExhibitionsCreate(BaseModel):
 
     photo: NonNegativeInt | None
     title: str = Field(max_length=150)
+    description: str = Field(default="", max_length=500)
     start_date: date
     end_date: date
     responsible_id: NonNegativeInt | None
@@ -30,6 +31,7 @@ class ExhibitionRead(BaseModel):
     id: NonNegativeInt
     photo: FileRead | None
     title: str = Field(max_length=150)
+    description: str = Field(max_length=500)
     start_date: date
     end_date: date
     responsible_id: NonNegativeInt | None
@@ -42,6 +44,7 @@ class ExhibitionQuery(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
     title: str | None = Field(default=None, min_length=1, max_length=150)
+    description: str | None = Field(default=None, min_length=1, max_length=500)
     start_date: date | None = None
     end_date: date | None = None
     responsible_id: NonNegativeInt | None = None

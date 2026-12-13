@@ -14,6 +14,7 @@ import type {
   WorkerRead,
 } from "../../api/generated/client";
 import ExhibitionExhibitsEdit from "./ExhibitionsExhibitsEdit";
+import TextArea from "../TextArea";
 
 type Categories = "Дорослий" | "Студент" | "Дитячий" | "Пільговий";
 
@@ -148,6 +149,7 @@ function ExhibitionFullInfo({ className = "" }: ExhibitionFullInfoType) {
   const [workers, setWorkers] = useState<WorkerRead[]>([]);
   const [photos, setPhotos] = useState<FileRead[]>([]);
   const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [responsibleId, setResponsibleId] = useState(-1);
@@ -159,6 +161,7 @@ function ExhibitionFullInfo({ className = "" }: ExhibitionFullInfoType) {
 
   function resetFields() {
     setTitle(selectedExhibition?.title ?? "");
+    setDescription(selectedExhibition?.description ?? "");
     setStartDate(selectedExhibition?.start_date.slice(0, 10) ?? "");
     setEndDate(selectedExhibition?.end_date.slice(0, 10) ?? "");
     setResponsibleId(selectedExhibition?.responsible_id ?? -1);
@@ -216,6 +219,7 @@ function ExhibitionFullInfo({ className = "" }: ExhibitionFullInfoType) {
         path: { id: selectedExhibition.id },
         body: {
           title: title.trim(),
+          description: description.trim(),
           start_date: startDate,
           end_date: endDate,
           responsible_id: responsibleId < 0 ? null : responsibleId,
@@ -322,6 +326,13 @@ function ExhibitionFullInfo({ className = "" }: ExhibitionFullInfoType) {
               value={startDate}
               onChange={(event) => setStartDate(event.target.value)}
             />
+            <TextArea
+              id="exhibition-edit-description"
+              label="Опис"
+              maxLength={500}
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+            />
             <Input
               id="exhibition-edit-end-date"
               label="Кінець"
@@ -362,6 +373,11 @@ function ExhibitionFullInfo({ className = "" }: ExhibitionFullInfoType) {
         ) : (
           <>
             <H3>{selectedExhibition.title}</H3>
+            {selectedExhibition.description && (
+              <p className="whitespace-pre-wrap">
+                {selectedExhibition.description}
+              </p>
+            )}
             <p>
               Із {selectedExhibition.start_date} по{" "}
               {selectedExhibition.end_date}

@@ -245,7 +245,6 @@ function WorkersPage() {
     // оновлюємо кеш, якшо змінилась одна із цих змінних
   }, [workers, name, login, positionId, accountStatus, activeStatus, sort]);
 
-  // TODO: поширити maxPageCount й на інші сторінки
   const pageCount = Math.max(1, Math.ceil(filteredWorkers.length / PAGE_SIZE));
 
   const page = Math.min(

@@ -35,6 +35,9 @@ class Exhibit(Base):
         nullable=True,
     )
     name: Mapped[str] = mapped_column(String(150), nullable=False)
+    description: Mapped[str] = mapped_column(
+        String(500), nullable=False, default="", server_default=""
+    )
     period: Mapped[str] = mapped_column(String(100), nullable=False)
 
     condition: Mapped[ExhibitCondition] = mapped_column(

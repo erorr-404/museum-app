@@ -43,6 +43,7 @@ async def get_exhibits(
                             else None
                         ),
                         "name": item.name,
+                        "description": item.description,
                         "period": item.period,
                         "condition": item.condition,
                         "hall_id": item.hall_id,

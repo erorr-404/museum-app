@@ -28,6 +28,11 @@ function ExhibitionBrief({ exhibition, className }: ExhibitionBriefProps) {
       />
       <div className="p-5 flex flex-col gap-2">
         <H3 className="text-left">{exhibition.title}</H3>
+        {exhibition.description && (
+          <p className="line-clamp-3 text-sm text-slate-700">
+            {exhibition.description}
+          </p>
+        )}
         <p>
           Із {exhibition.start_date} по {exhibition.end_date}
         </p>

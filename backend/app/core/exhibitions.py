@@ -50,6 +50,10 @@ async def list_exhibitions(
     filters = []
     if query.title is not None:
         filters.append(Exhibition.title.contains(query.title, autoescape=True))
+    if query.description is not None:
+        filters.append(
+            Exhibition.description.contains(query.description, autoescape=True)
+        )
     if query.start_date is not None:
         filters.append(Exhibition.start_date == query.start_date)
     if query.end_date is not None:

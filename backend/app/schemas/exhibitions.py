@@ -36,6 +36,9 @@ class Exhibition(Base):
         nullable=True,
     )
     title: Mapped[str] = mapped_column(String(150), nullable=False)
+    description: Mapped[str] = mapped_column(
+        String(500), nullable=False, default="", server_default=""
+    )
     start_date: Mapped[date] = mapped_column(Date(), nullable=False)
     end_date: Mapped[date] = mapped_column(Date(), nullable=False)
     responsible_id: Mapped[int | None] = mapped_column(

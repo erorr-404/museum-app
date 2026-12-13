@@ -30,6 +30,9 @@ function PublicExhibitsPage() {
   const [exhibitPage, setExhibitPage] = useState<number>(1);
   const [sortMethod, setSortMethod] = useState<string | null>(null);
   const [nameFilter, setNameFilter] = useState<string | null>(null);
+  const [descriptionFilter, setDescriptionFilter] = useState<string | null>(
+    null,
+  );
   const [periodFilter, setPeriodFilter] = useState<string | null>(null);
   const [conditionFilter, setConditionFilter] =
     useState<ExhibitCondition>(null);
@@ -45,6 +48,7 @@ function PublicExhibitsPage() {
             page_size: 15,
             condition: conditionFilter,
             name: nameFilter,
+            description: descriptionFilter,
             period: periodFilter,
             sort: limitSortMethods(sortMethod),
           },
@@ -57,12 +61,27 @@ function PublicExhibitsPage() {
     };
 
     fetchExhibits();
-  }, [conditionFilter, nameFilter, periodFilter, sortMethod, exhibitPage]);
+  }, [
+    conditionFilter,
+    descriptionFilter,
+    nameFilter,
+    periodFilter,
+    sortMethod,
+    exhibitPage,
+  ]);
 
   return (
     <Main>
       <H1>Експонати</H1>
       <FilterPanel>
+        <Input
+          onChange={(e) => {
+            setDescriptionFilter(e.target.value || null);
+          }}
+          label="Опис"
+          id="description-filter"
+          fullWidth
+        />
         <Input
           onChange={(e) => {
             setNameFilter(e.target.value || null);
@@ -137,6 +156,7 @@ function PublicExhibitsPage() {
             id={exh.id}
             photo={exh.photo}
             name={exh.name}
+            description={exh.description}
             period={exh.period}
             condition={exh.condition}
             hall_id={exh.hall_id}

@@ -17,6 +17,7 @@ import { getWorkerShortName, getWorkerWithLogin } from "../features/helpers";
 import Button from "../components/Button";
 import { ExhibitionContext } from "../features/ExhibitionContext";
 import ExhibitionFullInfo from "../components/Exhibitions/ExhibitionsFullInfo";
+import TextArea from "../components/TextArea";
 
 const PAGE_SIZE = 20;
 
@@ -82,6 +83,7 @@ type SortOption =
 
 type ExhibitionFilters = {
   title?: string;
+  description?: string;
   start_date?: string;
   end_date?: string;
   responsible_id?: number;
@@ -116,6 +118,7 @@ function ExhibitionsPage() {
   const [workers, setWorkers] = useState<WorkerRead[]>([]);
   const [photos, setPhotos] = useState<FileRead[]>([]);
   const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [responsibleId, setResponsibleId] = useState("-1");
@@ -125,6 +128,7 @@ function ExhibitionsPage() {
   const [createSuccess, setCreateSuccess] = useState("");
 
   const [filterTitle, setFilterTitle] = useState("");
+  const [filterDescription, setFilterDescription] = useState("");
   const [filterStartDate, setFilterStartDate] = useState("");
   const [filterEndDate, setFilterEndDate] = useState("");
   const [filterResponsibleId, setFilterResponsibleId] = useState("-1");
@@ -152,7 +156,8 @@ function ExhibitionsPage() {
         setLoadedExhibition(exhibitions);
         setSelectedExhibition((selected) =>
           selected
-            ? (exhibitions.items.find((item) => item.id === selected.id) ?? null)
+            ? (exhibitions.items.find((item) => item.id === selected.id) ??
+              null)
             : null,
         );
       } catch (error) {
@@ -219,6 +224,8 @@ function ExhibitionsPage() {
 
     const filters: ExhibitionFilters = {};
     if (filterTitle.trim()) filters.title = filterTitle.trim();
+    if (filterDescription.trim())
+      filters.description = filterDescription.trim();
     if (filterStartDate) filters.start_date = filterStartDate;
     if (filterEndDate) filters.end_date = filterEndDate;
     if (parsedResponsibleId !== undefined)
@@ -236,6 +243,7 @@ function ExhibitionsPage() {
 
   function clearSearch() {
     setFilterTitle("");
+    setFilterDescription("");
     setFilterStartDate("");
     setFilterEndDate("");
     setFilterResponsibleId("-1");
@@ -295,6 +303,7 @@ function ExhibitionsPage() {
       const response = await api.post("/api/staff/exhibitions/", {
         body: {
           title: title.trim(),
+          description: description.trim(),
           start_date: startDate,
           end_date: endDate,
           responsible_id: responsibleId === "-1" ? null : Number(responsibleId),
@@ -337,6 +346,7 @@ function ExhibitionsPage() {
       setPage(1);
       setRefreshKey((current) => current + 1);
       setTitle("");
+      setDescription("");
       setStartDate("");
       setEndDate("");
       setResponsibleId("-1");
@@ -361,11 +371,11 @@ function ExhibitionsPage() {
     >
       <Main className="grid grid-cols-[2fr_1fr] gap-5 ">
         <H1 className="my-5 col-span-2">Виставки</H1>
-        <Card className="col-span-2 flex flex-row gap-5 pl-10 items-center justify-between">
+        <Card className="col-span-2 flex flex-col gap-5">
           <H3>Додати виставку</H3>
           <form
             onSubmit={createExhibition}
-            className="flex flex-row gap-5 items-end"
+            className="grid grid-cols-1 items-end gap-3 md:grid-cols-3"
           >
             <Input
               maxLength={150}
@@ -406,7 +416,21 @@ function ExhibitionsPage() {
               value={photoId}
               onChange={(event) => setPhotoId(event.target.value)}
             />
-            <Button type="submit" color="green" disabled={creating}>
+            <TextArea
+              id="create-description-input"
+              label="Опис"
+              placeholder="Короткий опис виставки"
+              maxLength={500}
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+              containerClassName="md:col-span-3"
+            />
+            <Button
+              className="col-start-2"
+              type="submit"
+              color="green"
+              disabled={creating}
+            >
               {creating ? "Додавання…" : "Додати"}
             </Button>
           </form>
@@ -419,11 +443,11 @@ function ExhibitionsPage() {
             {createError || createSuccess}
           </p>
         )}
-        <Card className="col-span-2 flex flex-row gap-5 pl-10 items-center justify-between">
+        <Card className="col-span-2 flex flex-col gap-5">
           <H3>Знайти виставки</H3>
           <form
             onSubmit={submitSearch}
-            className="grid flex-1 grid-cols-6 items-end gap-3"
+            className="grid flex-1 grid-cols-1 items-end gap-3 md:grid-cols-4 xl:grid-cols-7"
           >
             <Input
               type="text"
@@ -433,6 +457,15 @@ function ExhibitionsPage() {
               maxLength={150}
               value={filterTitle}
               onChange={(event) => setFilterTitle(event.target.value)}
+            />
+            <Input
+              type="text"
+              id="description-input"
+              label="Опис"
+              placeholder="Введіть опис"
+              maxLength={500}
+              value={filterDescription}
+              onChange={(event) => setFilterDescription(event.target.value)}
             />
             <Input
               id="start-date-input"
@@ -470,7 +503,9 @@ function ExhibitionsPage() {
               <option value="title-desc">Назва (Я-А)</option>
             </Select>
             <div className="flex gap-2">
-              <Button type="submit" color="blue">Знайти</Button>
+              <Button type="submit" color="blue">
+                Знайти
+              </Button>
               <Button type="button" variant="secondary" onClick={clearSearch}>
                 Очистити
               </Button>
@@ -478,15 +513,22 @@ function ExhibitionsPage() {
           </form>
         </Card>
         {searchError && (
-          <p className="col-span-2 text-center text-sm text-rose-600" role="alert">
+          <p
+            className="col-span-2 text-center text-sm text-rose-600"
+            role="alert"
+          >
             {searchError}
           </p>
         )}
         <div className="grid grid-cols-1 gap-3">
           {loading ? (
-            <p className="py-8 text-center" role="status">Завантаження виставок…</p>
+            <p className="py-8 text-center" role="status">
+              Завантаження виставок…
+            </p>
           ) : searchError ? (
-            <p className="py-8 text-center">Не вдалося завантажити результати.</p>
+            <p className="py-8 text-center">
+              Не вдалося завантажити результати.
+            </p>
           ) : loadedExhibitions?.items.length === 0 ? (
             <p>За цими фільтрами виставок не знайдено.</p>
           ) : (
@@ -497,7 +539,9 @@ function ExhibitionsPage() {
           <div className="flex items-center justify-between gap-3">
             <span>Результатів: {loadedExhibitions?.total ?? 0}</span>
             <div className="flex items-center gap-2">
-              <span>Сторінка {page} з {pageCount}</span>
+              <span>
+                Сторінка {page} з {pageCount}
+              </span>
               <Button
                 type="button"
                 variant="secondary"
@@ -510,7 +554,9 @@ function ExhibitionsPage() {
                 type="button"
                 variant="secondary"
                 disabled={page >= pageCount || loading}
-                onClick={() => setPage((current) => Math.min(pageCount, current + 1))}
+                onClick={() =>
+                  setPage((current) => Math.min(pageCount, current + 1))
+                }
               >
                 Наступна
               </Button>

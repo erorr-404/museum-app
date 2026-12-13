@@ -19,6 +19,11 @@ function Exhibition({ exhibition }: ExhibitionProps) {
       />
       <div className="flex flex-col">
         <H3 className="text-left">{exhibition.title}</H3>
+        {exhibition.description && (
+          <p className="mt-2 line-clamp-4 text-slate-700">
+            {exhibition.description}
+          </p>
+        )}
         <p className="mt-2 text-sm text-slate-600">
           {exhibition.start_date} — {exhibition.end_date}
         </p>

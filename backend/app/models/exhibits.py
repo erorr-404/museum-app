@@ -16,6 +16,7 @@ class ExhibitCreate(BaseModel):
 
     photo: NonNegativeInt | None = Field(default=None)
     name: str = Field(max_length=150)
+    description: str = Field(default="", max_length=500)
     period: str = Field(max_length=100)
     condition: ExhibitCondition
     hall_id: NonNegativeInt
@@ -28,6 +29,7 @@ class ExhibitRead(BaseModel):
     id: NonNegativeInt
     photo: FileRead | None
     name: str = Field(max_length=150)
+    description: str = Field(max_length=500)
     period: str = Field(max_length=100)
     condition: ExhibitCondition
     hall_id: NonNegativeInt
@@ -42,6 +44,7 @@ class PublicExhibitBrief(BaseModel):
     id: NonNegativeInt
     photo: PublicFileBrief | None
     name: str = Field(max_length=150)
+    description: str = Field(max_length=500)
     period: str = Field(max_length=100)
     condition: ExhibitCondition
     hall_id: NonNegativeInt

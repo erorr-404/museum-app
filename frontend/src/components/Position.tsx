@@ -9,10 +9,14 @@ import Input from "./Input";
 type PositionBriefProps = {
   position: PositionRead;
   onPositionUpdated: (updatedPosition: PositionRead) => void;
+  onPositionDeleted: (deletedPositionId: number) => void;
 };
 
-// TODO: посада не зникає при успішному видаленні
-function PositionBrief({ position, onPositionUpdated }: PositionBriefProps) {
+function PositionBrief({
+  position,
+  onPositionUpdated,
+  onPositionDeleted,
+}: PositionBriefProps) {
   const context = useContext(AppContext);
   if (!context) throw new Error("AppContext is missing.");
   const { api } = context;
@@ -63,6 +67,7 @@ function PositionBrief({ position, onPositionUpdated }: PositionBriefProps) {
 
       if (response.ok) {
         alert("Посаду видалено.");
+        onPositionDeleted(position.id);
         return;
       }
 

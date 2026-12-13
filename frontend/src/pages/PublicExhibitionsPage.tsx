@@ -30,7 +30,8 @@ function PublicExhibitionPage() {
 
   const [page, setPage] = useState(1);
   const [title, setTitle] = useState<string | null>(null);
-  const [startDate, setStartDate] = useState<string | null>(null); // TODO: встановлювати початкову дату як сьогодні
+  const [description, setDescription] = useState<string | null>(null);
+  const [startDate, setStartDate] = useState<string | null>();
   const [endDate, setEndDate] = useState<string | null>(null);
   const [sortMethod, setSortMethod] = useState<string | null>("title");
   const [exhibitions, setExhibitions] = useState<ExhibitionPage["items"]>([]);
@@ -43,6 +44,7 @@ function PublicExhibitionPage() {
             page,
             page_size: 15,
             title,
+            description,
             start_date: startDate,
             end_date: endDate,
             sort: limitSortMethod(sortMethod),
@@ -57,7 +59,7 @@ function PublicExhibitionPage() {
     };
 
     fetchExhibitions();
-  }, [api, endDate, page, sortMethod, startDate, title]);
+  }, [api, description, endDate, page, sortMethod, startDate, title]);
 
   return (
     <Main>
@@ -69,6 +71,15 @@ function PublicExhibitionPage() {
           label="Назва"
           onChange={(event) => {
             setTitle(event.target.value || null);
+            setPage(1);
+          }}
+          fullWidth
+        />
+        <Input
+          id="exhibition-description-filter"
+          label="Опис"
+          onChange={(event) => {
+            setDescription(event.target.value || null);
             setPage(1);
           }}
           fullWidth

@@ -23,6 +23,7 @@ type Direction = "asc" | "desc";
 
 type Filters = {
   name?: string;
+  description?: string;
   period?: string;
   condition?: ExhibitRead["condition"];
   hall_id?: number;
@@ -47,12 +48,14 @@ function ExhibitsPage() {
   const { api } = context;
 
   const [exhibits, setExhibits] = useState<ExhibitRead[]>([]);
-  const [selectedExhibit, setSelectedExhibit] =
-    useState<ExhibitRead | null>(null);
+  const [selectedExhibit, setSelectedExhibit] = useState<ExhibitRead | null>(
+    null,
+  );
   const [halls, setHalls] = useState<HallRead[]>([]);
   const [workers, setWorkers] = useState<WorkerRead[]>([]);
 
   const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
   const [period, setPeriod] = useState("");
   const [condition, setCondition] = useState("");
   const [hallId, setHallId] = useState("");
@@ -152,6 +155,7 @@ function ExhibitsPage() {
 
     const filters: Filters = {};
     if (name.trim()) filters.name = name.trim();
+    if (description.trim()) filters.description = description.trim();
     if (period.trim()) filters.period = period.trim();
     if (condition) filters.condition = condition as ExhibitRead["condition"];
     if (parsedHallId !== undefined) filters.hall_id = parsedHallId;
@@ -166,6 +170,7 @@ function ExhibitsPage() {
 
   function clearSearch() {
     setName("");
+    setDescription("");
     setPeriod("");
     setCondition("");
     setHallId("");
@@ -222,155 +227,167 @@ function ExhibitsPage() {
         <Card className="col-span-2 flex flex-col">
           <H4 className="mb-5">Пошук</H4>
           <form onSubmit={submitSearch}>
-          <div className="grid grid-cols-7 gap-3">
-            <Input
-              id="exhibit-name-search"
-              label="Назва"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-            />
-            <Input
-              id="exhibit-period-search"
-              label="Період"
-              value={period}
-              onChange={(event) => setPeriod(event.target.value)}
-            />
-            <Select
-              id="exhibit-condition-search"
-              label="Стан"
-              value={condition}
-              onChange={(event) => setCondition(event.target.value)}
-            >
-              <option value="">Усі стани</option>
-              <option value="Потребує реставрації">Потребує реставрації</option>
-              <option value="Задовільний">Задовільний</option>
-              <option value="Хороший">Хороший</option>
-              <option value="Відмінний">Відмінний</option>
-            </Select>
-            <Select
-              id="exhibit-hall-search"
-              label="Зал"
-              value={hallId}
-              onChange={(event) => setHallId(event.target.value)}
-            >
-              <option value="">Усі зали</option>
-              {halls.map((hall) => (
-                <option key={hall.id} value={hall.id}>
-                  {hall.name}
+            <div className="grid grid-cols-8 gap-3">
+              <Input
+                id="exhibit-name-search"
+                label="Назва"
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+              />
+              <Input
+                id="exhibit-description-search"
+                label="Опис"
+                value={description}
+                onChange={(event) => setDescription(event.target.value)}
+              />
+              <Input
+                id="exhibit-period-search"
+                label="Період"
+                value={period}
+                onChange={(event) => setPeriod(event.target.value)}
+              />
+              <Select
+                id="exhibit-condition-search"
+                label="Стан"
+                value={condition}
+                onChange={(event) => setCondition(event.target.value)}
+              >
+                <option value="">Усі стани</option>
+                <option value="Потребує реставрації">
+                  Потребує реставрації
                 </option>
-              ))}
-            </Select>
-            <Select
-              id="exhibit-responsible-search"
-              label="Відповідальний"
-              value={responsibleId}
-              onChange={(event) => setResponsibleId(event.target.value)}
-            >
-              <option value="">Усі працівники</option>
-              {workers.map((worker) => (
-                <option key={worker.id} value={worker.id}>
-                  {worker.first_name} {worker.second_name}
-                </option>
-              ))}
-            </Select>
-            <Select
-              id="exhibit-sort-search"
-              label="Сортування"
-              value={sort}
-              onChange={(event) => setSort(event.target.value as Sort)}
-            >
-              <option value="name">Назва</option>
-              <option value="period">Період</option>
-              <option value="condition">Стан</option>
-              <option value="hall_id">Зал</option>
-            </Select>
-            <Select
-              id="exhibit-sort-direction"
-              label="Порядок"
-              value={direction}
-              onChange={(event) =>
-                setDirection(event.target.value as Direction)
-              }
-            >
-              <option value="asc">За зростанням</option>
-              <option value="desc">За спаданням</option>
-            </Select>
-          </div>
+                <option value="Задовільний">Задовільний</option>
+                <option value="Хороший">Хороший</option>
+                <option value="Відмінний">Відмінний</option>
+              </Select>
+              <Select
+                id="exhibit-hall-search"
+                label="Зал"
+                value={hallId}
+                onChange={(event) => setHallId(event.target.value)}
+              >
+                <option value="">Усі зали</option>
+                {halls.map((hall) => (
+                  <option key={hall.id} value={hall.id}>
+                    {hall.name}
+                  </option>
+                ))}
+              </Select>
+              <Select
+                id="exhibit-responsible-search"
+                label="Відповідальний"
+                value={responsibleId}
+                onChange={(event) => setResponsibleId(event.target.value)}
+              >
+                <option value="">Усі працівники</option>
+                {workers.map((worker) => (
+                  <option key={worker.id} value={worker.id}>
+                    {worker.first_name} {worker.second_name}
+                  </option>
+                ))}
+              </Select>
+              <Select
+                id="exhibit-sort-search"
+                label="Сортування"
+                value={sort}
+                onChange={(event) => setSort(event.target.value as Sort)}
+              >
+                <option value="name">Назва</option>
+                <option value="period">Період</option>
+                <option value="condition">Стан</option>
+                <option value="hall_id">Зал</option>
+              </Select>
+              <Select
+                id="exhibit-sort-direction"
+                label="Порядок"
+                value={direction}
+                onChange={(event) =>
+                  setDirection(event.target.value as Direction)
+                }
+              >
+                <option value="asc">За зростанням</option>
+                <option value="desc">За спаданням</option>
+              </Select>
+            </div>
 
-          {searchError && (
-            <p className="mt-3 text-sm text-rose-600" role="alert">
-              {searchError}
-            </p>
-          )}
+            {searchError && (
+              <p className="mt-3 text-sm text-rose-600" role="alert">
+                {searchError}
+              </p>
+            )}
 
-          <div className="mt-5 flex flex-wrap gap-3">
-            <Button type="submit">Знайти експонати</Button>
-            <Button type="button" variant="secondary" onClick={clearSearch}>
-              Очистити фільтри
-            </Button>
-          </div>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <Button type="submit">Знайти експонати</Button>
+              <Button type="button" variant="secondary" onClick={clearSearch}>
+                Очистити фільтри
+              </Button>
+            </div>
           </form>
         </Card>
 
-      <div>
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-          <span className="ml-5 mb-0 text-sm text-slate-600 ">
-            Результати: {total}
-          </span>
-          <div className="flex items-center gap-2 text-sm text-slate-600">
-            <span>
-              Сторінка {page} з {pageCount}
+        <div>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+            <span className="ml-5 mb-0 text-sm text-slate-600 ">
+              Результати: {total}
             </span>
-            <Button
-              size="sm"
-              variant="secondary"
-              disabled={page <= 1 || loading}
-              onClick={() => setPage((current) => Math.max(1, current - 1))}
-            >
-              Попередня
-            </Button>
-            <Button
-              size="sm"
-              variant="secondary"
-              disabled={page >= pageCount || loading}
-              onClick={() =>
-                setPage((current) => Math.min(pageCount, current + 1))
-              }
-            >
-              Наступна
-            </Button>
+            <div className="flex items-center gap-2 text-sm text-slate-600">
+              <span>
+                Сторінка {page} з {pageCount}
+              </span>
+              <Button
+                size="sm"
+                variant="secondary"
+                disabled={page <= 1 || loading}
+                onClick={() => setPage((current) => Math.max(1, current - 1))}
+              >
+                Попередня
+              </Button>
+              <Button
+                size="sm"
+                variant="secondary"
+                disabled={page >= pageCount || loading}
+                onClick={() =>
+                  setPage((current) => Math.min(pageCount, current + 1))
+                }
+              >
+                Наступна
+              </Button>
+            </div>
           </div>
+
+          {loading ? (
+            <p className="py-8 text-center text-slate-600" role="status">
+              Завантаження експонатів…
+            </p>
+          ) : searchError && exhibits.length === 0 ? (
+            <p className="py-8 text-center text-slate-600" role="status">
+              Результати не завантажені. Перевірте повідомлення біля фільтрів.
+            </p>
+          ) : exhibits.length === 0 ? (
+            <p className="py-8 text-center text-slate-600">
+              За цими фільтрами експонатів не знайдено.
+            </p>
+          ) : (
+            <div className="grid grid-cols-5">
+              {exhibits.map((exhibit) => (
+                <ExhibitBrief
+                  key={exhibit.id}
+                  exhibit={exhibit}
+                  isSelected={selectedExhibit?.id === exhibit.id}
+                  onSelect={() => setSelectedExhibit(exhibit)}
+                />
+              ))}
+            </div>
+          )}
         </div>
 
-        {loading ? (
-          <p className="py-8 text-center text-slate-600" role="status">
-            Завантаження експонатів…
-          </p>
-        ) : searchError && exhibits.length === 0 ? (
-          <p className="py-8 text-center text-slate-600" role="status">
-            Результати не завантажені. Перевірте повідомлення біля фільтрів.
-          </p>
-        ) : exhibits.length === 0 ? (
-          <p className="py-8 text-center text-slate-600">
-            За цими фільтрами експонатів не знайдено.
-          </p>
-        ) : (
-          <div className="grid grid-cols-5">
-            {exhibits.map((exhibit) => (
-              <ExhibitBrief
-                key={exhibit.id}
-                exhibit={exhibit}
-                isSelected={selectedExhibit?.id === exhibit.id}
-                onSelect={() => setSelectedExhibit(exhibit)}
-              />
-            ))}
-          </div>
-        )}
-      </div>
-
-      <aside>
-        <ExhibitFullInfo halls={halls} workers={workers} />
-      </aside>
+        <aside>
+          <ExhibitFullInfo
+            className="sticky top-5"
+            halls={halls}
+            workers={workers}
+          />
+        </aside>
       </Main>
     </ExhibitContext>
   );

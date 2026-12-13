@@ -5,7 +5,7 @@ import Input from "../components/Input";
 import Main from "../components/Main";
 import Select from "../components/Select";
 import { AppContext } from "../features/AppContext";
-import type { AccountRead, FileRead, FilesPage } from "../api/generated/client";
+import type { AccountRead, FileRead } from "../api/generated/client";
 import Button from "../components/Button";
 import Card from "../components/Card";
 import FileInfo from "../components/Files/FileInfo";
@@ -30,10 +30,10 @@ function inputToSortAndDirection(combinedSort: string): SortWithDirection {
     case "size-rev":
       return { sort: "size", direction: "desc" };
 
-    case "date":
+    case "date-rev":
       return { sort: "uploaded_at", direction: "asc" };
 
-    case "date-rev":
+    case "date":
       return { sort: "uploaded_at", direction: "desc" };
 
     default:
@@ -53,7 +53,6 @@ function FilesHTMLPage() {
   if (!context) throw new Error("AppContext is missing.");
   const { api } = context;
 
-  const [files, setFiles] = useState<FilesPage | null>(null);
   const [accounts, setAccounts] = useState<AccountRead[]>([]);
   const [fileName, setFileName] = useState("");
   const [visibility, setVisibility] = useState("both");
@@ -66,19 +65,11 @@ function FilesHTMLPage() {
   const [sort, setSort] = useState("name");
 
   const [selectedFile, setSelectedFile] = useState<FileRead | null>(null);
+  const [filesVersion, setFilesVersion] = useState(0);
 
-  useEffect(() => {
-    const getFiles = async () => {
-      try {
-        const files = await api.get("/api/staff/files", { query: {} });
-        setFiles(files);
-      } catch (error) {
-        console.error(error);
-      }
-    };
-
-    getFiles();
-  }, []);
+  function refreshFiles() {
+    setFilesVersion((version) => version + 1);
+  }
 
   useEffect(() => {
     const getAccounts = async () => {
@@ -106,7 +97,7 @@ function FilesHTMLPage() {
     try {
       const response = await api.post("/api/staff/files/image", {
         body: {
-          file: file as unknown as string, // TODO: fix that in future
+          file: file as unknown as string,
           title: title || null,
           is_public: isPublic,
         },
@@ -116,8 +107,8 @@ function FilesHTMLPage() {
 
       if (response.ok) {
         alert("Файл завантажено.");
-        event.currentTarget.reset(); // очищення полів форми
-        // TODO: update file list
+        refreshFiles();
+        event.target.reset();
         return;
       }
 
@@ -130,7 +121,9 @@ function FilesHTMLPage() {
   }
 
   return (
-    <SelectedFileContext value={{ selectedFile, setSelectedFile }}>
+    <SelectedFileContext
+      value={{ selectedFile, setSelectedFile, refreshFiles }}
+    >
       <div className="grid grid-cols-[3fr_1fr]">
         <H1 className="col-span-2">Файли</H1>
         <Main className="min-w-0 mr-0">
@@ -254,6 +247,7 @@ function FilesHTMLPage() {
             </div>
           </Card>
           <FilesExplorer
+            refreshKey={filesVersion}
             uploaded_by={uploaderId ? [Number(uploaderId)] : []}
             original_name={fileName.trim() || null}
             is_public={visibility === "both" ? null : visibility === "public"}
@@ -267,7 +261,7 @@ function FilesHTMLPage() {
             direction={inputToSortAndDirection(sort).direction}
           />
         </Main>
-        <FileInfo className="min-w-0 h-max" />
+        <FileInfo className="min-w-0 h-max sticky top-5" />
       </div>
     </SelectedFileContext>
   );

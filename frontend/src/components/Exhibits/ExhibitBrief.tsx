@@ -91,6 +91,11 @@ function ExhibitBrief({
       />
       <div className="p-5 flex flex-col gap-2">
         <H6 className="text-left">{exhibit.name}</H6>
+        {exhibit.description && (
+          <p className="line-clamp-3 text-sm text-slate-700">
+            {exhibit.description}
+          </p>
+        )}
         <small className="text-gray-600">{exhibit.period}</small>
         <p>Розташування: {exhibit.hall.name}</p>
         <ExhibitCondition condition={exhibit.condition} />

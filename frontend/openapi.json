@@ -45,6 +45,18 @@
             }
           },
           {
+            "name": "description",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                { "type": "string", "minLength": 1, "maxLength": 500 },
+                { "type": "null" }
+              ],
+              "title": "Description"
+            }
+          },
+          {
             "name": "start_date",
             "in": "query",
             "required": false,
@@ -467,6 +479,18 @@
                 { "type": "null" }
               ],
               "title": "Name"
+            }
+          },
+          {
+            "name": "description",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                { "type": "string", "minLength": 1, "maxLength": 500 },
+                { "type": "null" }
+              ],
+              "title": "Description"
             }
           },
           {
@@ -2272,6 +2296,18 @@
             }
           },
           {
+            "name": "description",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                { "type": "string", "minLength": 1, "maxLength": 500 },
+                { "type": "null" }
+              ],
+              "title": "Description"
+            }
+          },
+          {
             "name": "period",
             "in": "query",
             "required": false,
@@ -2413,6 +2449,18 @@
                 { "type": "null" }
               ],
               "title": "Title"
+            }
+          },
+          {
+            "name": "description",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                { "type": "string", "minLength": 1, "maxLength": 500 },
+                { "type": "null" }
+              ],
+              "title": "Description"
             }
           },
           {
@@ -2816,6 +2864,12 @@
             "title": "Photo"
           },
           "name": { "type": "string", "maxLength": 150, "title": "Name" },
+          "description": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Description",
+            "default": ""
+          },
           "period": { "type": "string", "maxLength": 100, "title": "Period" },
           "condition": {
             "type": "string",
@@ -2872,6 +2926,11 @@
             ]
           },
           "name": { "type": "string", "maxLength": 150, "title": "Name" },
+          "description": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Description"
+          },
           "period": { "type": "string", "maxLength": 100, "title": "Period" },
           "condition": {
             "type": "string",
@@ -2905,6 +2964,7 @@
           "id",
           "photo",
           "name",
+          "description",
           "period",
           "condition",
           "hall_id",
@@ -2939,6 +2999,11 @@
             ]
           },
           "title": { "type": "string", "maxLength": 150, "title": "Title" },
+          "description": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Description"
+          },
           "start_date": {
             "type": "string",
             "format": "date",
@@ -2974,6 +3039,7 @@
           "id",
           "photo",
           "title",
+          "description",
           "start_date",
           "end_date",
           "responsible_id",
@@ -2992,6 +3058,12 @@
             "title": "Photo"
           },
           "title": { "type": "string", "maxLength": 150, "title": "Title" },
+          "description": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Description",
+            "default": ""
+          },
           "start_date": {
             "type": "string",
             "format": "date",
@@ -3228,6 +3300,11 @@
             ]
           },
           "name": { "type": "string", "maxLength": 150, "title": "Name" },
+          "description": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Description"
+          },
           "period": { "type": "string", "maxLength": 100, "title": "Period" },
           "condition": {
             "type": "string",
@@ -3243,7 +3320,15 @@
         },
         "additionalProperties": false,
         "type": "object",
-        "required": ["id", "photo", "name", "period", "condition", "hall_id"],
+        "required": [
+          "id",
+          "photo",
+          "name",
+          "description",
+          "period",
+          "condition",
+          "hall_id"
+        ],
         "title": "PublicExhibitBrief"
       },
       "PublicExhibitPage": {

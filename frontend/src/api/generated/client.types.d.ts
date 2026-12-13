@@ -76,6 +76,7 @@ export namespace Schemas {
   export type ExhibitCreate = {
     photo?: number | null;
     name: string;
+    description?: string;
     period: string;
     condition: "Потребує реставрації" | "Задовільний" | "Хороший" | "Відмінний";
     hall_id: number;
@@ -96,6 +97,7 @@ export namespace Schemas {
     id: number;
     photo: FileRead | null;
     name: string;
+    description: string;
     period: string;
     condition: "Потребує реставрації" | "Задовільний" | "Хороший" | "Відмінний";
     hall_id: number;
@@ -113,6 +115,7 @@ export namespace Schemas {
     id: number;
     photo: FileRead | null;
     title: string;
+    description: string;
     start_date: string;
     end_date: string;
     responsible_id: number | null;
@@ -128,6 +131,7 @@ export namespace Schemas {
   export type ExhibitionsCreate = {
     photo: number | null;
     title: string;
+    description?: string;
     start_date: string;
     end_date: string;
     responsible_id: number | null;
@@ -176,6 +180,7 @@ export namespace Schemas {
     id: number;
     photo: PublicFileBrief | null;
     name: string;
+    description: string;
     period: string;
     condition: "Потребує реставрації" | "Задовільний" | "Хороший" | "Відмінний";
     hall_id: number;
@@ -266,6 +271,7 @@ export namespace Endpoints {
     parameters: {
       query?: Partial<{
         title: string | null;
+        description: string | null;
         start_date: string | null;
         end_date: string | null;
         responsible_id: number | null;
@@ -460,6 +466,7 @@ export namespace Endpoints {
     parameters: {
       query?: Partial<{
         name: string | null;
+        description: string | null;
         period: string | null;
         condition:
           | ("Потребує реставрації" | "Задовільний" | "Хороший" | "Відмінний")
@@ -1161,6 +1168,7 @@ export namespace Endpoints {
     parameters: {
       query?: Partial<{
         name: string | null;
+        description: string | null;
         period: string | null;
         condition:
           | ("Потребує реставрації" | "Задовільний" | "Хороший" | "Відмінний")
@@ -1190,6 +1198,7 @@ export namespace Endpoints {
     parameters: {
       query?: Partial<{
         title: string | null;
+        description: string | null;
         start_date: string | null;
         end_date: string | null;
         responsible_id: number | null;

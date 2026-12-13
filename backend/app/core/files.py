@@ -15,8 +15,6 @@ from app.schemas.accounts import Account
 from app.schemas.files import File
 from app.schemas.workers import Worker
 
-# TODO: delete file, when nothing refers to it
-
 SORT_COLUMNS: dict[
     Literal["id", "name", "size", "uploaded_at"], InstrumentedAttribute
 ] = {

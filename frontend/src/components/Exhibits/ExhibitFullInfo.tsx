@@ -13,6 +13,7 @@ import Card from "../Card";
 import Input from "../Input";
 import { H3 } from "../Layout/Headers";
 import Select from "../Select";
+import TextArea from "../TextArea";
 
 type ExhibitFullInfoProps = {
   halls: HallRead[];
@@ -36,10 +37,10 @@ function ExhibitFullInfo({
   const [photos, setPhotos] = useState<FileRead[]>([]);
   const [isEdit, setIsEdit] = useState(false);
   const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
   const [period, setPeriod] = useState("");
-  const [condition, setCondition] = useState<ExhibitRead["condition"]>(
-    "Задовільний",
-  );
+  const [condition, setCondition] =
+    useState<ExhibitRead["condition"]>("Задовільний");
   const [hallId, setHallId] = useState(-1);
   const [responsibleId, setResponsibleId] = useState(-1);
   const [photoId, setPhotoId] = useState(-1);
@@ -56,6 +57,7 @@ function ExhibitFullInfo({
 
   function resetFields() {
     setName(selectedExhibit?.name ?? "");
+    setDescription(selectedExhibit?.description ?? "");
     setPeriod(selectedExhibit?.period ?? "");
     setCondition(selectedExhibit?.condition ?? "Задовільний");
     setHallId(selectedExhibit?.hall_id ?? -1);
@@ -109,6 +111,7 @@ function ExhibitFullInfo({
         body: {
           photo: photoId < 0 ? null : photoId,
           name: name.trim(),
+          description: description.trim(),
           period: period.trim(),
           condition,
           hall_id: hallId,
@@ -142,9 +145,7 @@ function ExhibitFullInfo({
 
   async function deleteExhibit() {
     if (!selectedExhibit || deleting) return;
-    if (
-      !window.confirm(`Видалити експонат «${selectedExhibit.name}»?`)
-    ) {
+    if (!window.confirm(`Видалити експонат «${selectedExhibit.name}»?`)) {
       return;
     }
 
@@ -189,7 +190,7 @@ function ExhibitFullInfo({
   return (
     <Card className={`h-max p-0! ${className}`}>
       <img
-        className="max-h-56 w-full rounded-t-xl object-cover"
+        className="max-h-56 hover:max-h-128 w-full rounded-t-xl object-cover transition-[max-height] duration-300 ease-in-out"
         src={selectedExhibit.photo?.url || NoPhoto}
         alt={`Фото експоната ${selectedExhibit.name}`}
       />
@@ -215,6 +216,13 @@ function ExhibitFullInfo({
               required
               value={period}
               onChange={(event) => setPeriod(event.target.value)}
+            />
+            <TextArea
+              id="exhibit-edit-description"
+              label="Опис"
+              maxLength={500}
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
             />
             <Select
               id="exhibit-edit-condition"
@@ -246,9 +254,7 @@ function ExhibitFullInfo({
               id="exhibit-edit-responsible"
               label="Відповідальний працівник"
               value={responsibleId}
-              onChange={(event) =>
-                setResponsibleId(Number(event.target.value))
-              }
+              onChange={(event) => setResponsibleId(Number(event.target.value))}
             >
               <option value={-1}>Не призначено</option>
               {workers.map((worker) => (
@@ -274,11 +280,17 @@ function ExhibitFullInfo({
         ) : (
           <>
             <H3>{selectedExhibit.name}</H3>
+            {selectedExhibit.description && (
+              <p className="whitespace-pre-wrap">
+                {selectedExhibit.description}
+              </p>
+            )}
             <p>Період: {selectedExhibit.period}</p>
             <p>Стан: {selectedExhibit.condition}</p>
             <p>Зал: {selectedExhibit.hall.name}</p>
             <p>
-              Відповідальний: {selectedExhibit.responsible
+              Відповідальний:{" "}
+              {selectedExhibit.responsible
                 ? `${selectedExhibit.responsible.first_name} ${selectedExhibit.responsible.second_name}`
                 : "Не призначено"}
             </p>

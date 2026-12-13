@@ -48,6 +48,11 @@ function Exhibit(exhibitData: PublicExhibitBrief) {
       />
       <div className="px-3 flex flex-col gap-1.5 justify-between mt-2">
         <H4 className="text-left">{exhibitData.name}</H4>
+        {exhibitData.description && (
+          <p className="line-clamp-4 text-sm text-gray-700">
+            {exhibitData.description}
+          </p>
+        )}
         <p className="text-xs text-gray-600">{exhibitData.period}</p>
         <ExhibitCondition condition={exhibitData.condition.toString()} />
       </div>

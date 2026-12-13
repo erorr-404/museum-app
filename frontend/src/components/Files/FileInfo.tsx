@@ -12,7 +12,7 @@ type FileInfoProps = {
 function FileInfo({ className }: FileInfoProps) {
   const selectedFileContext = useContext(SelectedFileContext);
   if (!selectedFileContext) throw new Error("SelectedFileContext is missing.");
-  const { selectedFile } = selectedFileContext;
+  const { selectedFile, setSelectedFile, refreshFiles } = selectedFileContext;
 
   const context = useContext(AppContext);
   if (!context) throw new Error("AppContext is missing.");
@@ -39,6 +39,10 @@ function FileInfo({ className }: FileInfoProps) {
       });
 
       if (response.ok) {
+        setSelectedFile((file) =>
+          file ? { ...file, is_public: response.data.is_public } : file,
+        );
+        refreshFiles();
         if (response.data.is_public) {
           alert("Файл зроблено публічним.");
         } else {
@@ -75,6 +79,8 @@ function FileInfo({ className }: FileInfoProps) {
 
       if (response.ok) {
         alert("Файл видалено.");
+        setSelectedFile(null);
+        refreshFiles();
         return;
       }
 

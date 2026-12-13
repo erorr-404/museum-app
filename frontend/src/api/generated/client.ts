@@ -105,6 +105,7 @@ export type ExhibitCreate = __TypedOpenapi.Schemas.ExhibitCreate;
 export const ExhibitCreate = z.strictObject({
   photo: z.number().int().min(0).nullable().optional(),
   name: z.string().max(150),
+  description: z.string().max(500).default(""),
   period: z.string().max(100),
   condition: z.enum([
     "Потребує реставрації",
@@ -140,6 +141,7 @@ export const ExhibitRead = z.strictObject({
   id: z.number().int().min(0),
   photo: FileRead.nullable(),
   name: z.string().max(150),
+  description: z.string().max(500),
   period: z.string().max(100),
   condition: z.enum([
     "Потребує реставрації",
@@ -166,6 +168,7 @@ export const ExhibitionRead = z.strictObject({
   id: z.number().int().min(0),
   photo: FileRead.nullable(),
   title: z.string().max(150),
+  description: z.string().max(500),
   start_date: z.iso.date(),
   end_date: z.iso.date(),
   responsible_id: z.number().int().min(0).nullable(),
@@ -185,6 +188,7 @@ export type ExhibitionsCreate = __TypedOpenapi.Schemas.ExhibitionsCreate;
 export const ExhibitionsCreate = z.strictObject({
   photo: z.number().int().min(0).nullable(),
   title: z.string().max(150),
+  description: z.string().max(500).default(""),
   start_date: z.iso.date(),
   end_date: z.iso.date(),
   responsible_id: z.number().int().min(0).nullable(),
@@ -255,6 +259,7 @@ export const PublicExhibitBrief = z.strictObject({
   id: z.number().int().min(0),
   photo: PublicFileBrief.nullable(),
   name: z.string().max(150),
+  description: z.string().max(500),
   period: z.string().max(100),
   condition: z.enum([
     "Потребує реставрації",
@@ -366,6 +371,7 @@ export const get_Get_exhibitions_api_staff_exhibitions__get = {
     query: z
       .strictObject({
         title: z.string().min(1).max(150).nullable(),
+        description: z.string().min(1).max(500).nullable(),
         start_date: z.iso.date().nullable(),
         end_date: z.iso.date().nullable(),
         responsible_id: z.coerce.number().int().min(0).nullable(),
@@ -596,6 +602,7 @@ export const get_Get_exhibits_api_staff_exhibits__get = {
     query: z
       .strictObject({
         name: z.string().min(1).max(150).nullable(),
+        description: z.string().min(1).max(500).nullable(),
         period: z.string().min(1).max(100).nullable(),
         condition: z
           .enum(["Потребує реставрації", "Задовільний", "Хороший", "Відмінний"])
@@ -1396,6 +1403,7 @@ export const get_Get_exhibits_api_exhibits_get = {
     query: z
       .strictObject({
         name: z.string().min(1).max(150).nullable(),
+        description: z.string().min(1).max(500).nullable(),
         period: z.string().min(1).max(100).nullable(),
         condition: z
           .enum(["Потребує реставрації", "Задовільний", "Хороший", "Відмінний"])
@@ -1433,6 +1441,7 @@ export const get_Get_exhibitions_api_exhibitions_get = {
     query: z
       .strictObject({
         title: z.string().min(1).max(150).nullable(),
+        description: z.string().min(1).max(500).nullable(),
         start_date: z.iso.date().nullable(),
         end_date: z.iso.date().nullable(),
         responsible_id: z.coerce.number().int().min(0).nullable(),
@@ -1606,6 +1615,7 @@ export const endpointParameterStyles = {
     "/api/staff/exhibitions/": {
       query: {
         title: { style: "form", explode: true, allowReserved: false },
+        description: { style: "form", explode: true, allowReserved: false },
         start_date: { style: "form", explode: true, allowReserved: false },
         end_date: { style: "form", explode: true, allowReserved: false },
         responsible_id: { style: "form", explode: true, allowReserved: false },
@@ -1621,6 +1631,7 @@ export const endpointParameterStyles = {
     "/api/staff/exhibits/": {
       query: {
         name: { style: "form", explode: true, allowReserved: false },
+        description: { style: "form", explode: true, allowReserved: false },
         period: { style: "form", explode: true, allowReserved: false },
         condition: { style: "form", explode: true, allowReserved: false },
         hall_id: { style: "form", explode: true, allowReserved: false },
@@ -1741,6 +1752,7 @@ export const endpointParameterStyles = {
     "/api/exhibits": {
       query: {
         name: { style: "form", explode: true, allowReserved: false },
+        description: { style: "form", explode: true, allowReserved: false },
         period: { style: "form", explode: true, allowReserved: false },
         condition: { style: "form", explode: true, allowReserved: false },
         hall_id: { style: "form", explode: true, allowReserved: false },
@@ -1754,6 +1766,7 @@ export const endpointParameterStyles = {
     "/api/exhibitions": {
       query: {
         title: { style: "form", explode: true, allowReserved: false },
+        description: { style: "form", explode: true, allowReserved: false },
         start_date: { style: "form", explode: true, allowReserved: false },
         end_date: { style: "form", explode: true, allowReserved: false },
         responsible_id: { style: "form", explode: true, allowReserved: false },

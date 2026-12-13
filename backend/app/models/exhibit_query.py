@@ -14,6 +14,7 @@ class ExhibitQuery(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
     name: str | None = Field(default=None, min_length=1, max_length=150)
+    description: str | None = Field(default=None, min_length=1, max_length=500)
     period: str | None = Field(default=None, min_length=1, max_length=100)
     condition: ExhibitCondition | None = None
     hall_id: NonNegativeInt | None = None

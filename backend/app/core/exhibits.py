@@ -34,6 +34,8 @@ async def list_exhibits(
 
     if query.name is not None:
         filters.append(Exhibit.name.contains(query.name, autoescape=True))
+    if query.description is not None:
+        filters.append(Exhibit.description.contains(query.description, autoescape=True))
     if query.period is not None:
         filters.append(Exhibit.period.contains(query.period, autoescape=True))
     if query.condition is not None:

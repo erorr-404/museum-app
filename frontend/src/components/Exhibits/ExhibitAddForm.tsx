@@ -11,6 +11,7 @@ import Input from "../Input";
 import { H4 } from "../Layout/Headers";
 import Select from "../Select";
 import { AppContext } from "../../features/AppContext";
+import TextArea from "../TextArea";
 
 type ExhibitAddFormProps = {
   halls: HallRead[];
@@ -25,6 +26,7 @@ function ExhibitAddForm({ halls, workers, onCreated }: ExhibitAddFormProps) {
 
   const [photos, setPhotos] = useState<FileRead[]>([]);
   const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
   const [period, setPeriod] = useState("");
   const [condition, setCondition] = useState("");
   const [hallId, setHallId] = useState("");
@@ -85,6 +87,7 @@ function ExhibitAddForm({ halls, workers, onCreated }: ExhibitAddFormProps) {
         body: {
           photo: photoId === "" ? null : Number(photoId),
           name: name.trim(),
+          description: description.trim(),
           period: period.trim(),
           condition: condition as ExhibitRead["condition"],
           hall_id: parsedHallId,
@@ -109,6 +112,7 @@ function ExhibitAddForm({ halls, workers, onCreated }: ExhibitAddFormProps) {
 
       setSuccess("Експонат додано.");
       setName("");
+      setDescription("");
       setPeriod("");
       setCondition("");
       setHallId("");
@@ -210,6 +214,15 @@ function ExhibitAddForm({ halls, workers, onCreated }: ExhibitAddFormProps) {
             </option>
           ))}
         </Select>
+        <TextArea
+          id="exhibit-description-add"
+          label="Опис"
+          placeholder="Короткий опис експоната"
+          maxLength={500}
+          value={description}
+          onChange={(event) => setDescription(event.target.value)}
+          containerClassName="md:col-span-3"
+        />
         <div className="md:col-span-3">
           {error && (
             <p className="mb-3 text-sm text-rose-600" role="alert">
