@@ -1,11 +1,9 @@
-
 CREATE DATABASE IF NOT EXISTS `museum_is`;
 USE `museum_is`;
 
--- MuseumIS — Percona Server for MySQL 8.4.
--- Execute in the database selected by MYSQL_DATABASE in Docker Compose,
--- or select the target database in the SQL client before running this file.
+
 SET NAMES utf8mb4;
+
 
 CREATE TABLE `Files` (
     `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -21,6 +19,7 @@ CREATE TABLE `Files` (
     CONSTRAINT `chk_files_is_public` CHECK (`is_public` IN (0, 1))
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci;
 
+
 CREATE TABLE `Positions` (
     `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `title` VARCHAR(40) NOT NULL,
@@ -28,8 +27,7 @@ CREATE TABLE `Positions` (
     UNIQUE KEY `uq_positions_title` (`title`)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci;
 
--- Photos are optional. The Python application validates their MIME types.
--- To delete an attached file, first clear or replace its photo references.
+
 CREATE TABLE `Workers` (
     `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `photo_id` INT UNSIGNED NULL,
@@ -47,11 +45,11 @@ CREATE TABLE `Workers` (
         REFERENCES `Positions` (`id`) ON DELETE SET NULL
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci;
 
+
 CREATE TABLE `Accounts` (
     `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `login` VARCHAR(32) NOT NULL,
-    `is_active` BOOLEAN NOT NULL DEFAULT TRUE,
-    -- NULL disables password login until a hash is provisioned.
+    `is_active` BOOLEAN NOT NULL DEFAULT TRUE, -- NULL disables password login until a hash is provisioned.
     `password_hash` VARCHAR(255) CHARACTER SET ascii COLLATE ascii_bin NULL,
     `worker_id` INT UNSIGNED NOT NULL,
     `can_manage_workers` BOOLEAN NOT NULL DEFAULT FALSE,
@@ -59,7 +57,6 @@ CREATE TABLE `Accounts` (
     `can_manage_accounts` BOOLEAN NOT NULL DEFAULT FALSE,
     `can_manage_halls` BOOLEAN NOT NULL DEFAULT FALSE,
     `can_manage_exhibits` BOOLEAN NOT NULL DEFAULT FALSE,
-    -- Includes the links in Exhibition_exhibits.
     `can_manage_exhibitions` BOOLEAN NOT NULL DEFAULT FALSE,
     `can_manage_tickets` BOOLEAN NOT NULL DEFAULT FALSE,
     `can_manage_files` BOOLEAN NOT NULL DEFAULT FALSE,
@@ -82,10 +79,12 @@ CREATE TABLE `Accounts` (
     )
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci;
 
--- Accounts references Workers, which already references Files.
+
+-- На момент створення таблиці Files, таблиці Accounts ще не існує
 ALTER TABLE `Files`
     ADD CONSTRAINT `fk_files_uploaded_by` FOREIGN KEY (`uploaded_by`)
         REFERENCES `Accounts` (`id`) ON DELETE RESTRICT;
+
 
 CREATE TABLE `Sessions` (
     `token_hash` BINARY(32) NOT NULL,
@@ -100,6 +99,7 @@ CREATE TABLE `Sessions` (
         ON DELETE CASCADE
 ) ENGINE = InnoDB;
 
+
 CREATE TABLE `Halls` (
     `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `photo_id` INT UNSIGNED NULL,
@@ -113,6 +113,7 @@ CREATE TABLE `Halls` (
     CONSTRAINT `fk_halls_responsible` FOREIGN KEY (`responsible_id`)
         REFERENCES `Workers` (`id`) ON DELETE SET NULL
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci;
+
 
 CREATE TABLE `Exhibits` (
     `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -132,6 +133,7 @@ CREATE TABLE `Exhibits` (
         REFERENCES `Workers` (`id`) ON DELETE SET NULL
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci;
 
+
 CREATE TABLE `Exhibitions` (
     `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `photo_id` INT UNSIGNED NULL,
@@ -148,6 +150,7 @@ CREATE TABLE `Exhibitions` (
         REFERENCES `Workers` (`id`) ON DELETE SET NULL
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci;
 
+
 CREATE TABLE `Exhibition_exhibits` (
     `exhibit_id` INT UNSIGNED NOT NULL,
     `exhibition_id` INT UNSIGNED NOT NULL,
@@ -157,6 +160,7 @@ CREATE TABLE `Exhibition_exhibits` (
     CONSTRAINT `fk_exhibition_exhibits_exhibition` FOREIGN KEY (`exhibition_id`)
         REFERENCES `Exhibitions` (`id`) ON DELETE CASCADE
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci;
+
 
 CREATE TABLE `Tickets` (
     `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -176,14 +180,11 @@ CREATE TABLE `Tickets` (
         REFERENCES `Workers` (`id`) ON DELETE RESTRICT
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci;
 
--- The initial admin needs a worker because Accounts.worker_id is mandatory.
--- These worker values are placeholders. The number is reserved for bootstrap.
--- The admin has full permissions and password login is disabled until
--- password_hash is set to an Argon2id hash generated outside this file.
--- Provision with a parameterized UPDATE through an administrative script,
--- or replace the placeholder in this SQL template using a trusted SQL client:
--- UPDATE `Accounts` SET `password_hash` = '<encoded Argon2id hash>'
--- WHERE `login` = 'admin' AND `password_hash` IS NULL;
+
+-- Створення адміна, із root правами
+-- Початковий пароль: 1n1tpwdf0r@dm1n
+-- У таблиці збережений хеш цього паролю
+-- ПОЧАТКОВИЙ ПАРОЛЬ МАЄ БУТИ ОБОВ'ЯЗКОВО ЗМІНЕНИЙ
 START TRANSACTION;
 
 INSERT INTO `Workers` (`first_name`, `second_name`, `date_of_birth`, `number`)
