@@ -14,6 +14,7 @@ CREATE TABLE `Files` (
     `uploaded_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `uploaded_by` INT UNSIGNED NOT NULL,
     `is_public` BOOLEAN NOT NULL DEFAULT FALSE,
+    `hash` VARCHAR(255) CHARACTER SET ascii,
     PRIMARY KEY (`id`),
     CONSTRAINT `chk_files_size_positive` CHECK (`size_bytes` > 0),
     CONSTRAINT `chk_files_is_public` CHECK (`is_public` IN (0, 1))
@@ -185,6 +186,7 @@ CREATE TABLE `Tickets` (
 -- Початковий пароль: 1n1tpwdf0r@dm1n
 -- У таблиці збережений хеш цього паролю
 -- ПОЧАТКОВИЙ ПАРОЛЬ МАЄ БУТИ ОБОВ'ЯЗКОВО ЗМІНЕНИЙ
+-- створення виконується однією транзакцією, аби при помилці зміни відкотилися
 START TRANSACTION;
 
 INSERT INTO `Workers` (`first_name`, `second_name`, `date_of_birth`, `number`)

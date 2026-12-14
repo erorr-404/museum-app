@@ -1,3 +1,4 @@
+import hashlib
 import logging
 from pathlib import Path
 from typing import Annotated
@@ -36,6 +37,32 @@ router = APIRouter(
     prefix="/api",
     tags=["files", "staff"],
 )
+
+
+def get_file_hash(file_path: str | Path) -> str:
+    """Обчислює хеш файлу."""
+    digest = hashlib.sha256()
+
+    # Читаємо бінарний файл частинами, щоб не завантажувати його весь у пам'ять.
+    with open(file_path, "rb") as f:
+        while chunk := f.read(1024 * 1024):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+async def add_files_hashes(db: AsyncSession):
+    """Використовувалась для міграції, після додавання атрибуту `hash` до таблиці `Files`."""
+    files = (await db.scalars(select(File))).all()
+
+    # Спочатку читаємо всі файли, щоб помилка доступу не залишила часткових змін.
+    hashes = []
+    for file in files:
+        file_hash = await run_in_threadpool(get_file_hash, file.file_path)
+        hashes.append((file, file_hash))
+
+    for file, file_hash in hashes:
+        file.hash = file_hash
+    await db.flush()
 
 
 async def require_files_permission(
@@ -78,6 +105,7 @@ async def create_upload_file(
 ) -> FileRead:
 
     filename = title or file.filename
+    account_login = account.login
 
     # в БД в нас поле original_name це varchar(50), тому перевіряємо це перед тим, як турбувати бд
     if filename and len(filename) > MAX_ORIGINAL_FILENAME_LENGTH:
@@ -102,7 +130,24 @@ async def create_upload_file(
         raise HTTPException(500, "Server failed to save your image.") from e
 
     try:
+        try:
+            # Хешуємо саме збережене зображення, так само як add_files_hashes.
+            file_hash = await run_in_threadpool(get_file_hash, photo.path)
+        except OSError as e:
+            raise HTTPException(500, "Server failed to hash your image.") from e
+
+        logger.info("File hash: %s", file_hash)
+
         async with db_write(db):
+            # пошук у бд
+            existing_file_id = await db.scalar(
+                select(File.id).where(File.hash == file_hash).limit(1)
+            )
+
+            if existing_file_id is not None:
+                logger.warning("Uploaded file is a duplicate of %s", existing_file_id)
+                raise HTTPException(409, "File hash must be unique.")
+
             new_file = File(
                 mime=photo.mime,
                 file_path=str(photo.path),
@@ -110,6 +155,7 @@ async def create_upload_file(
                 size_bytes=photo.size_bytes,
                 uploaded_by=account.id,
                 is_public=is_public,
+                hash=file_hash,
             )
 
             # зберігаємо метадані у бд
@@ -122,7 +168,7 @@ async def create_upload_file(
             # валідуємо вихід і повертаємо його
             try:
                 file_model = FileRead.model_validate(loaded_file)
-                logger.info(f"User {account.login} uploaded file {filename}.")
+                logger.info("User %s uploaded file %s.", account_login, filename)
 
             except ValidationError as e:
                 logger.exception("Error during output validation.")
@@ -132,7 +178,9 @@ async def create_upload_file(
     except HTTPException:
         try:
             await run_in_threadpool(delete_photo, photo)
-            logger.warning(f"User {account.login} failed to upload a file {filename}.")
+            logger.warning(
+                "User %s failed to upload a file %s.", account_login, filename
+            )
 
         except OSError:
             logger.exception(

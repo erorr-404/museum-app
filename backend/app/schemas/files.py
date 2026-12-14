@@ -48,4 +48,6 @@ class File(Base):
     is_public: Mapped[bool] = mapped_column(server_default=false())
     # все-таки на кібербезпеці вчусь
 
+    hash: Mapped[str | None] = mapped_column(String(255), nullable=True)
+
     uploader: Mapped[Account] = relationship(back_populates="files", lazy="raise")

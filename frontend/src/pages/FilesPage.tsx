@@ -106,6 +106,13 @@ function FilesHTMLPage() {
         return;
       }
 
+      if (response.status === 409) {
+        alert("Файл має бути унікальним (хеш збігається з іншим файлом.)");
+        console.warn("File hash duplicates.");
+        event.target.reset();
+        return;
+      }
+
       alert("Помилка завантаження файлу");
       console.warn(response);
     } catch (error) {

@@ -1,32 +1,42 @@
-# React + TypeScript + Vite
+# Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Клієнтська частина застосунку музею, створена на React і TypeScript. Відвідувачам доступні каталог експонатів і виставок. Для працівників передбачені сторінки керування експонатами, виставками, залами, файлами, працівниками, посадами, квитками та статистикою.
 
-Currently, two official plugins are available:
+## Запуск у складі проєкту
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Рекомендований спосіб запуску — з кореневої директорії через Docker Compose:
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+docker compose up --build
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Інтерфейс буде доступний на <http://localhost:8080>. Vite перенаправляє запити `/api` до сервісу backend.
+
+## Локальна розробка
+
+Потрібен Node.js і npm. З директорії `frontend/` встановіть залежності й запустіть dev-сервер:
+
+```bash
+npm ci
+npm run dev
+```
+
+Для локальної роботи API має бути доступне за адресою `http://api:8000` відповідно до проксі в `vite.config.ts`; поза Docker цю адресу може знадобитися змінити на адресу локального backend.
+
+## Команди
+
+- `npm run dev` — запуск Vite dev-сервера;
+- `npm run build` — перевірка TypeScript і production-збірка у `dist/`;
+- `npm run preview` — попередній перегляд готової збірки;
+- `npm run lint` — статична перевірка Oxlint;
+- `npm run generate:api` — генерація клієнтського коду за `openapi.json`.
+
+## Кодова структура
+
+- `src/pages/` — сторінки публічної та службової частин;
+- `src/components/` — повторно використовувані компоненти інтерфейсу;
+- `src/layouts/` — загальні макети сторінок;
+- `src/features/` — спільний стан і допоміжна логіка функціональних частин;
+- `src/api/` — типи й згенерований клієнт API.
+
+Маршрути налаштовані в `src/App.tsx`. Специфікація API для генерації клієнта зберігається у `openapi.json`.
